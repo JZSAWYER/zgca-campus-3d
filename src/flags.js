@@ -73,9 +73,27 @@ export function flag(index){
  weave??=threads()
  const mat=new T.MeshPhysicalMaterial({
   map:tex,roughness:.74,metalness:0,side:T.DoubleSide,
-  specularIntensity:.27,sheen:.27,sheenColor:0xd8dbe6,sheenRoughness:.67,
-  emissiveMap:tex,emissive:0x575757,bumpMap:weave,bumpScale:.00054
+  specularIntensity:.19,sheen:.22,sheenColor:0xd9dbe2,sheenRoughness:.81,
+  emissiveMap:tex,emissive:0x414141,bumpMap:weave,bumpScale:.00054
  })
+ // Resolve the crossed warp and weft near the camera, then smoothly filter
+ // out the threads as they become smaller than one screen pixel.
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec2 st=vMapUv*vec2(420.,280.);
+   float yarn=sin(st.x*6.28318)*.46+sin(st.y*6.28318)*.54;
+   float mask=1.-smoothstep(.14,.72,max(fwidth(st.x),fwidth(st.y)));
+   float fleck=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+   float twist=sin(vMapUv.y*41.+vMapUv.x*10.+cos(9.*vMapUv.x))+cos(vMapUv.x*24.-vMapUv.y*19.);
+   diffuseColor.rgb*=.842+.16*yarn*mask+.08*fleck+.027*twist;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.23,.67,.10))),.077);`)
+   .replace('#include <opaque_fragment>',`
+   vec3 toSun=normalize(mat3(viewMatrix)*vec3(-.67,.88,.65));
+   float scatter=pow(max(dot(-normal,toSun),0.),1.43);
+   outgoingLight+=diffuseColor.rgb*scatter*.51;
+   outgoingLight+=vec3(.007,.006,.006)*(.82+fleck);
+   #include <opaque_fragment>`)
+ }
  const g=new T.PlaneGeometry(WIDTH,HEIGHT,NX,NY)
  g.attributes.position.setUsage(T.DynamicDrawUsage)
  g.attributes.normal.setUsage(T.DynamicDrawUsage)

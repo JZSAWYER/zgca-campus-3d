@@ -27,7 +27,9 @@ const sky=new T.Mesh(new T.SphereGeometry(1000,48,24),new T.ShaderMaterial({
  }`
 }))
 sky.renderOrder=-50;scenes.add(sky)
-const flags=new T.Group()
+const flags=new T.Group(),mask=new T.Group()
+scenes.add(mask)
+const depthOnly=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide})
 scenes.add(flags)
 let current=null,request=0
 const canShow=id=>Boolean(window.pictures[id])
@@ -46,13 +48,30 @@ export async function enter(id){
  image.src=window.pictures[id]
  try{await image.decode()}catch{if(n===request)throw Error('pano');return}
  if(n!==request)return
- let tex=new T.Texture(image)
+ let bitmap=image
+ const max=Math.min(renderer.capabilities.maxTextureSize,small?4096:8192)
+ if(image.width>max){
+  const tmp=document.createElement('canvas')
+  tmp.width=max;tmp.height=max/2
+  const c=tmp.getContext('2d')
+  c.imageSmoothingQuality='high';c.drawImage(image,0,0,max,max/2)
+  bitmap=tmp
+ }
+ let tex=new T.Texture(bitmap)
  tex.wrapS=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace
  tex.anisotropy=small?2:4;tex.needsUpdate=true
  sky.material.uniforms.photo.value=tex
  current=id
  if(!flags.children.length)for(let m of model.children)if(m.name.startsWith('Flag '))flags.add(m.clone())
- flags.visible=id==='entry'||id==='square'||id==='sign'
+ // The right wing hides part of the distant flags from the courtyard.
+ mask.visible=id==='bridge'
+ if(mask.visible&&!mask.children.length)for(let m of model.children){
+  if(['C5-1','C5-2','C5 · pergola'].includes(m.userData.group)&&['solid','glass'].includes(m.userData.kind)){
+   const cutout=new T.Mesh(m.geometry,depthOnly)
+   cutout.renderOrder=-20;mask.add(cutout)
+  }
+ }
+ flags.visible=['entry','square','flags','bridge'].includes(id)
  return true
 }
 export function render(){

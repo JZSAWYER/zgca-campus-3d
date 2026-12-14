@@ -66,7 +66,7 @@ function wall(w,n,near,side,dark){
 function residence(x,z,w,d,n,a,brown,near=false){
  at(x,z,a,()=>{
   const h=n*3.05,c=pick(brown?clay:cladding)
-  block(0,0,w+.5,d+.86,h+1,0,false)
+  block(0,0,w+.5,d+.86,h+1)
   slab(0,.025,0,w+6,d+6,'b6b3ab','pave',5)
   shade(0,0,d*1.54,.03,w*1.42)
   box(0,-.076,0,w,h+.076,d,c,'solid',.55)
@@ -369,7 +369,7 @@ function pavilion(x,z,angle,cafe){
    const a=(i+j/5)*PI/2
    pts.push([(i===0||i===3?1:-1)*(w/2-r)+Math.cos(a)*r,(i<2?1:-1)*(d/2-r)+Math.sin(a)*r])
   }
-  block(0,0,w,d,12.3,0,false)
+  block(0,0,w,d,12.3)
   poly(pts,12.5,'d4d2c9','roof',0,5)
   const offset=m=>pts.map(([u,v])=>[u*m,v*m])
   for(const [h,scale] of [[5.71,1.114],[12.62,1.042]])poly(offset(scale),h,'d1cfc3','solid',.28)

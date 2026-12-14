@@ -113,3 +113,13 @@ h1{font-size:21px;letter-spacing:4px;font-weight:550;margin:18px 0}
 @media(max-height:520px){
  #position{display:flex;top:64px}#stick,#altitude{bottom:112px}.panel{max-height:calc(100% - 80px)}
 }
+
+.daylight #spots button.hasPano{position:relative}
+.daylight #spots .hasPano:after{content:'';position:absolute;bottom:4px;width:4px;height:4px;background:var(--mint);border-radius:50%}
+.daylight #spots .hasPano.active:after{background:#246351}
+#stage canvas{outline:none}
+@media(max-width:365px){
+ .tools button,#sun{min-width:33px;padding:0 5px}
+ #zones button{padding:0 7px;min-width:35px}
+ #position{gap:6px}
+}

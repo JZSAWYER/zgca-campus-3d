@@ -1,0 +1,90 @@
+"""Re-render the web plates from the packed Blender 4.5 scene, in background mode."""
+from pathlib import Path
+import math
+import sys
+import bpy
+from mathutils import Vector
+
+# Three.js positions in metres, target width and sample ceiling.
+VIEWS = {
+    'entry':  ((4.8, 1.55, 18.45), 7168, 25),
+    'square': ((9, 1.88, 24.75), 6144, 19),
+    'bridge': ((-11.55, 1.7, -53.6), 5632, 18),
+    'flags':  ((5.1, 8.1, 13.27), 5632, 18),
+    'c2':     ((68, 6.6, -57), 5120, 15),
+    'd3':     ((-288.37, 1.72, -145.08), 5120, 15),
+    'd5':     ((-359.52, 1.72, -59.89), 6144, 20),
+    'joy':    ((510, 2.2, 113), 5632, 16)
+}
+LIVE_CLOTH = ('entry', 'square', 'flags', 'bridge')
+
+def cameras(scene):
+    group = bpy.data.collections.get('360°')
+    if group is None:
+        group = bpy.data.collections.new('360°')
+        scene.collection.children.link(group)
+    for key, ((x,y,z), _, _) in VIEWS.items():
+        name = '360 ' + key
+        obj = bpy.data.objects.get(name)
+        if obj is None:
+            obj = bpy.data.objects.new(name,bpy.data.cameras.new(name))
+            group.objects.link(obj)
+            obj.location = Vector((x,-z,y))
+            obj.rotation_euler = (math.pi/2,0,0)
+            obj.data.clip_end = 2500
+            obj.data.clip_start = .042
+            obj.data.type = 'PANO'
+            obj.data.panorama_type = 'EQUIRECTANGULAR'
+            obj.data.display_size = .5
+
+def render(keys, path):
+    if not bpy.app.background:
+        raise RuntimeError('Use Blender background mode to preserve scene settings')
+    scene = bpy.context.scene
+    if not all('Flag '+str(i) in scene.objects for i in (1,2,3)):
+        raise RuntimeError('Open ZGCA-Campus.blend first')
+    cameras(scene)
+    scene.frame_set(1)
+    scene.render.engine = 'CYCLES'
+    scene.cycles.use_denoising = True
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_min_samples = 4
+    scene.cycles.adaptive_threshold = .055
+    scene.cycles.max_bounces = 5
+    scene.cycles.transparent_max_bounces = 14
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 3
+    scene.render.resolution_percentage = 100
+    scene.render.use_stamp = False
+    scene.render.image_settings.file_format = 'JPEG'
+    scene.render.image_settings.color_mode = 'RGB'
+    for key in keys:
+        _, width, samples = VIEWS[key]
+        scene.camera = bpy.data.objects['360 '+key]
+        scene.render.resolution_x = width
+        scene.render.resolution_y = width // 2
+        scene.cycles.samples = samples
+        scene.render.image_settings.quality = 96 if key in ('entry','joy') else 94
+        for i in (1,2,3):
+            bpy.data.objects['Flag '+str(i)].hide_render = key in LIVE_CLOTH
+        scene.render.filepath = str(path / (key+'.jpg'))
+        bpy.ops.render.render(write_still=True)
+        strip_comments(Path(scene.render.filepath))
+
+def strip_comments(file):
+    # Omit Blender's JPEG comments with build path, time and camera info.
+    data = file.read_bytes()
+    parts = [data[:2]]
+    i = 2
+    while i < len(data) and data[i] == 255 and data[i+1] != 218:
+        end = i + 2 + int.from_bytes(data[i+2:i+4], 'big')
+        if data[i+1] != 254:
+            parts.append(data[i:end])
+        i = end
+    if data[i:i+2] != bytes([255,218]):
+        raise ValueError('Unexpected JPEG structure')
+    file.write_bytes(b''.join(parts)+data[i:])
+
+if __name__=='__main__':
+    args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    render(args or list(VIEWS),Path(__file__).resolve().parents[1]/'media')

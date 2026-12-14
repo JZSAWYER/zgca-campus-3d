@@ -53,7 +53,7 @@ const spots=[
  ['红墙入口','gate','red',[232,13,2],[288,16,31],43],
  ['商街连桥','bridge','annex',[220,14,127],[333,10,119],54]
 ]
-const groups=[[16,0,11,9,12,17],[0,1,19,20,3,4,2,5,6,7,8,9,10],[11,15,12,13,14],[17,21,22,18]]
+const groups=[[16,0,11,9,12,17,19,3,20],[0,1,19,20,3,4,2,5,6,7,8,9,10],[11,15,12,13,14],[17,21,22,18]]
 let group=1
 function tabs(g,move=false){
  group=g
@@ -69,7 +69,9 @@ function tabs(g,move=false){
 ;[...$('zones').children].forEach((b,i)=>b.onclick=()=>tabs(i,true))
 const nav=$('spots')
 spots.forEach(([n,k,hash],i)=>{
- const button=document.createElement('button');button.innerHTML=icon(k)+n;button.onclick=()=>jump(i);button.title=n;button.dataset.id=hash;nav.append(button)
+ const button=document.createElement('button');button.innerHTML=icon(k)+n;button.onclick=()=>jump(i);button.title=n;button.dataset.id=hash
+ if(window.pictures[hash]){button.classList.add('hasPano');button.title+=' · 360° 光追全景'}
+ nav.append(button)
 })
 nav.addEventListener('wheel',e=>{
  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();nav.scrollBy({left:e.deltaY,behavior:'instant'})}
@@ -140,7 +142,7 @@ function active(index){
  selected=index
  if(index>=0&&!groups[group].includes(index))tabs([1,2,3,0].find(n=>groups[n].includes(index)))
  toggleState()
- for(let [i,b] of [...nav.children].entries())b.classList.toggle('active',i===index)
+ for(let [i,b] of [...nav.children].entries()){b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))}
  if(index>=0){const b=nav.children[index];nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-(nav.clientWidth-b.clientWidth)/2,behavior:'smooth'})}
 }
 function fade(fn,ms=195){
@@ -155,6 +157,7 @@ function jump(i,animate=true){
   if(i===0&&cam.aspect<.9)place(p,[.37,7,2],63)
   orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t))}:null
   if(i===8&&cam.aspect<.9)place(p,t,66)
+  if(i===19&&cam.aspect<.9)place(p,[1.09,13.45,2.32],clamp(2*Math.atan(.425/cam.aspect)*180/PI,48,100)-clamp(1-cam.aspect,0,.6)*47)
   if(orbit&&cam.aspect<.9){orbit.r*=1.12;orbitCam()}
   try{history.replaceState(null,'','#'+hash)}catch{}
   present();dirty=true;updateUI()
@@ -211,7 +214,7 @@ function allowed(x,z){
 function land(){
  free()
  orbit=null
- if(hit(pos.x,pos.z,1.7)){msg('先移动到楼外空地');return}
+ if(pos.x < -545||pos.x>552||pos.z < -330||pos.z>305||hit(pos.x,pos.z,1.7)||footprints.some(poly=>inside(poly,pos.x,pos.z))){msg('先移动到楼外空地');return}
  let h=ground(pos.x,pos.z,pos.y-1.69)
  pos.y=h+1.7;walking=true;dirty=true
 }
@@ -225,12 +228,13 @@ function move(dt){
  if(turn&&!f&&!r&&!vert&&pano.showing()){yaw+=turn*dt;return}
  free()
  if(orbit){
-  pos.x=clamp(pos.x,-545,552);pos.z=clamp(pos.z,-330,305)
+  if(pos.y>455)pos.y=455
  }
  orbit=null;if(selected!==-1)active(-1);yaw+=turn*dt*1.43
  const speed=(has('r')?3:1)*dt*(walking?4.1:5.3+Math.min(Math.max(pos.y,0)*.34,29)),len=Math.max(1,Math.hypot(f,r))
  const dx=(r*Math.cos(yaw)-f*Math.sin(yaw))*speed/len,dz=(-r*Math.sin(yaw)-f*Math.cos(yaw))*speed/len
- let x=clamp(pos.x+dx,-545,552),z=clamp(pos.z+dz,-330,305)
+ const edge=clamp((pos.y-28)*1.5,0,405)
+ let x=clamp(pos.x+dx,-545-edge,552+edge),z=clamp(pos.z+dz,-330-edge,305+edge)
  if(allowed(x,pos.z))pos.x=x
  if(allowed(pos.x,z))pos.z=z
  let y=ground(pos.x,pos.z,pos.y-1.69)+1.7
@@ -251,6 +255,7 @@ for(let [k,panel] of [['sun','lightPanel'],['settings','prefs'],['locate','chart
  $(k).onclick=()=>{let show=$(panel).hidden;closePanels();$(panel).hidden=!show;$(k).classList.toggle('on',show);dirty=true;updateUI()}
 }
 function markOptions(){
+ $('hud').classList.toggle('daylight',time===0&&season===0)
  for(let [k,n] of [['times',time],['seasons',season],['quality',mode]])[...$(k).children].forEach((b,i)=>b.classList.toggle('active',i===n))
  $('lightName').textContent=['晴日','夕照','蓝调'][time]
 }
@@ -326,11 +331,17 @@ function inside(poly,x,z){
  }
  return result
 }
+const listed=[0,3,9,11,12,17]
 function map(){
  const c=$('plan').getContext('2d')
- c.fillStyle='#203548';c.fillRect(0,0,1220,720)
+ c.shadowBlur=0;c.fillStyle='#203548';c.fillRect(0,0,1220,720)
  c.strokeStyle='#9dcecf30';c.lineWidth=2
  for(let i=0;i<1220;i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i,720);c.moveTo(0,i);c.lineTo(1220,i);c.stroke()}
+ c.lineCap='round';c.lineJoin='round'
+ for(let line of [[[-522,51],[166,52],[267,-49],[280,-119]],[[-135,-250],[-135,72]],[[-504,59],[-501,-245],[322,-245]],[[270,-54],[529,-58],[535,235],[354,273],[164,50]]]){
+  c.beginPath();for(let [x,z] of line)c.lineTo(mx(x),mz(z))
+  c.lineWidth=11;c.strokeStyle='#3d5567';c.stroke()
+ }
  c.fillStyle='#152937';c.fillRect(mx(-39),mz(-71),60*scale,32*scale)
  for(let pts of footprints){
   c.beginPath();for(let [x,z] of pts)c.lineTo(mx(x),mz(z))
@@ -343,12 +354,21 @@ function map(){
  for(let [s,x,z] of [['C5',0,32],['C 区',74,-176],['C2 · C3',169,-23],['D 区',-313,-226],['D5',-355,-31],['D3',-284,-156],['大悦城',354,126]]){
   c.fillStyle='#fff';c.fillText(s,mx(x),mz(z))
  }
- c.save();c.translate(mx(pos.x),mz(pos.z));c.rotate(-yaw)
+ for(let i of listed){
+  let [x,,z]=spots[i][3]
+  c.fillStyle=i===selected?'#d1ffa8':'#213947';c.strokeStyle='#c6ffc4';c.lineWidth=3
+  c.beginPath();c.arc(mx(x),mz(z),9,0,tau);c.fill();c.stroke()
+ }
+ c.save();c.translate(clamp(mx(pos.x),12,1208),clamp(mz(pos.z),12,708));c.rotate(-yaw)
  c.fillStyle='#c6ffc461';c.beginPath();c.moveTo(0,0);c.lineTo(-27,-47);c.lineTo(27,-47);c.closePath();c.fill()
  c.fillStyle='#b6ffac';c.beginPath();c.arc(0,0,8,0,tau);c.fill();c.restore()
 }
 $('plan').onclick=e=>{
  let r=e.currentTarget.getBoundingClientRect(),x=((e.clientX-r.x)*1220/r.width-608)/scale,z=((e.clientY-r.y)*720/r.height-358)/scale
+ for(let i of listed){
+  let [u,,v]=spots[i][3]
+  if(Math.hypot(x-u,z-v)<(small?32:18)){jump(i);return}
+ }
  if(x < -545||x>552||z < -330||z>305||hit(x,z,1.7)||footprints.some(poly=>inside(poly,x,z))){msg('请选择楼外空地');return}
  endTour();free();orbit=null;active(-1)
  fade(()=>{pos.set(x,ground(x,z)+1.7,z);pitch=.035;walking=true;dirty=true});closePanels()
@@ -412,7 +432,7 @@ function frame(stamp){
  if(Math.abs(targetFov-cam.fov)>.035){cam.fov+=(targetFov-cam.fov)*(1-Math.exp(-dt*16));cam.updateProjectionMatrix();dirty=true}
  if(!dirty&&!moving&&stamp-lastFrame<1000/(pos.distanceToSquared(new V(0,12,2))<4900?42:5))return
  lastFrame=stamp
- if(stamp-windAt>15){wind(stamp*.001);windAt=stamp}
+ if(stamp-windAt>15&&(pos.distanceToSquared(new V(0,12,2))<22500||running)){wind(stamp*.001);windAt=stamp}
  orientation();display(mode===2||(mode===0&&(!small||!moving)&&adaptive>.64))
  if(stamp-lastH>95||dirty&&!moving){updateUI();lastH=stamp}
  dirty=false
@@ -436,6 +456,10 @@ async function start(){
  tabs(1)
  const idx=spots.findIndex(p=>p[2]===location.hash.slice(1))
  jump(idx<0?0:idx,false);relight();display(!small)
+ window.addEventListener('hashchange',()=>{
+  const id=spots.findIndex(p=>p[2]===location.hash.slice(1))
+  if(id>=0)jump(id)
+ })
  $('loading').style.opacity=0
  setTimeout(()=>$('loading')?.remove(),550)
  setTimeout(()=>$('help').style.opacity=0,7500)

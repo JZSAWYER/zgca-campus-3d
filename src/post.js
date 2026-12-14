@@ -4,12 +4,16 @@ import * as T from 'three'
 import {renderer,scene,cam} from './light.js'
 const rt=new T.WebGLRenderTarget(32,32,{samples:4,depthTexture:new T.DepthTexture(32,32),colorSpace:T.SRGBColorSpace})
 const uniforms={frameMap:{value:rt.texture},depthMap:{value:rt.depthTexture},frustum:{value:new T.Vector2()},px:{value:new T.Vector2()},k:{value:new T.Vector2(cam.near,cam.far)}}
+// Keep the same film response on touch devices while moving. The fast pass
+// resolves color only, without multisampling or screen-space occlusion.
+const fast=new T.WebGLRenderTarget(32,32,{samples:2,colorSpace:T.SRGBColorSpace})
+uniforms.detailed={value:true}
 const copy=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  depthWrite:false,depthTest:false,uniforms,
  vertexShader:`varying vec2 tex;void main(){tex=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  ${film}
- varying vec2 tex;uniform sampler2D frameMap,depthMap;uniform vec2 frustum,px,k;
+ varying vec2 tex;uniform bool detailed;uniform sampler2D frameMap,depthMap;uniform vec2 frustum,px,k;
  float depthAt(vec2 uv){float d=texture2D(depthMap,uv).r;return k.x*k.y/(k.y-d*(k.y-k.x));}
  float horizon(vec2 du,float z,float r){
   float h=z-depthAt(tex+du);
@@ -17,7 +21,7 @@ const copy=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  }
  void main(){
   vec3 rgb=texture2D(frameMap,tex).rgb;
-  float z=depthAt(tex),ao=0.;
+  float z=detailed?depthAt(tex):1000.,ao=0.;
   if(z<315.){
    float phi=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*.628;vec2 v=vec2(cos(phi),sin(phi));
    float base=px.y*frustum.y*z;
@@ -38,12 +42,15 @@ const copy=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
 }))
 const flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
 export function draw(quality=true){
- if(!quality){renderer.render(scene,cam);return}
+ const target=quality?rt:fast
+ uniforms.detailed.value=quality
+ uniforms.frameMap.value=target.texture
+ uniforms.depthMap.value=quality?rt.depthTexture:null
  const {width:w,height:h}=renderer.domElement
- if(rt.width!==w||rt.height!==h)rt.setSize(w,h)
+ if(target.width!==w||target.height!==h)target.setSize(w,h)
  uniforms.k.value.set(cam.near,cam.far)
  uniforms.px.value.set(1/w,1/h)
  uniforms.frustum.value.set(2/cam.projectionMatrix.elements[0],2/cam.projectionMatrix.elements[5])
- renderer.setRenderTarget(rt);renderer.render(scene,cam)
+ renderer.setRenderTarget(target);renderer.render(scene,cam)
  renderer.setRenderTarget(null);renderer.render(copy,flat)
 }
