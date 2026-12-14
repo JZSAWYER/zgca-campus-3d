@@ -151,3 +151,32 @@ h1{font-size:21px;letter-spacing:4px;font-weight:550;margin:18px 0}
 #pace{font:600 13px system-ui;min-width:34px;padding:0 6px;color:var(--mint)}
 @media(max-width:430px){#timeline>button{padding:0 5px;min-width:29px}#timeline{gap:2px}}
 @media(max-width:345px){.track{font-size:11px}#timeline>button{min-width:24px;padding:0 3px}}
+
+#query{width:100%;color:inherit;user-select:text;-webkit-user-select:text;font:inherit;background:#101e2fb8;border:1px solid #ffffff30;border-radius:11px;padding:10px 12px}
+#query::placeholder{color:#bdd0df}
+#query:focus-visible{outline:1px solid var(--mint)}
+#results{margin:10px -4px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;max-height:min(24vh,196px);overflow:auto;scrollbar-color:#b5d0ce6e transparent;scrollbar-width:thin}
+#results button{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:2px;min-height:53px;padding:5px 10px;white-space:normal;text-align:left;font-size:13px}
+#results small{font-size:11px;color:#bfd7dc;font-weight:400}
+#results+h2{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+@media(max-width:760px){
+ #query{font-size:16px}
+ #locate span{display:none}
+ #zones button{padding:0 4px;letter-spacing:0;flex:auto}
+ #zones{min-width:0}
+ #position{max-width:calc(100% - 2 * var(--pad))}
+ #position i,#renderMode{flex:none}
+ #level{white-space:nowrap}
+ #where{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #results button{padding:6px}
+}
+@media(max-width:398px){
+ #walkTour,#play{padding:0 6px;min-width:30px}
+ #walkTour svg{display:none}
+}
+@media(max-width:350px){
+ #walkTour{font-size:0;gap:0}#walkTour svg{display:block}
+ #zones button{padding:0 2px}
+}
+
+#layers{margin-bottom:10px}#layers button{min-height:32px}

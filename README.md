@@ -6,11 +6,25 @@
 
 场景覆盖海淀大悦信息科技园 C、D 两区，连同周边住宅、海淀大悦城、绿道和水渠。可以在 C5 门前绕看旗帜，穿过下沉庭院和空中步道，或从 D5 广场出发探索 D 区。
 
+## 找地点
+
+打开右上角的地图，输入楼号、店名或用途。搜索“茶室”能找到抱朴诚之茶舍，搜索“食堂”能进入学院餐厅。选择「学院 B1」或「公寓 B1」可以查看下沉层示意，点房间名进入室内。底栏的「下沉层」可以横向滑动。
+
+| 位置 | 漫游入口 |
+|---|---|
+| [C5 下沉广场](https://liwenyu2002.github.io/zgca-campus-3d/#court) | [学院餐厅](https://liwenyu2002.github.io/zgca-campus-3d/#dining) · [图书馆](https://liwenyu2002.github.io/zgca-campus-3d/#library) · [永丰派出所学院警务室](https://liwenyu2002.github.io/zgca-campus-3d/#police) · [AI 港湾](https://liwenyu2002.github.io/zgca-campus-3d/#harbor) · [Tims](https://liwenyu2002.github.io/zgca-campus-3d/#tims) |
+| [公寓下沉广场](https://liwenyu2002.github.io/zgca-campus-3d/#shops) | [卓悦游泳培训基地](https://liwenyu2002.github.io/zgca-campus-3d/#pool) · [悦力游泳健身俱乐部](https://liwenyu2002.github.io/zgca-campus-3d/#gym) · [SWANS 理发店](https://liwenyu2002.github.io/zgca-campus-3d/#salon) · [BINGHUN](https://liwenyu2002.github.io/zgca-campus-3d/#binghun) |
+| 学院街区 | [C5-2 门厅](https://liwenyu2002.github.io/zgca-campus-3d/#c52) · [抱朴诚之茶舍](https://liwenyu2002.github.io/zgca-campus-3d/#tea) · [茶舍内景](https://liwenyu2002.github.io/zgca-campus-3d/#tearoom) · [银河太空舱](https://liwenyu2002.github.io/zgca-campus-3d/#galbot) · [东侧入口](https://liwenyu2002.github.io/zgca-campus-3d/#east) |
+| 室内样本 | [报告厅](https://liwenyu2002.github.io/zgca-campus-3d/#lecture) · [共享学习区](https://liwenyu2002.github.io/zgca-campus-3d/#studio) |
+| 海淀大悦城 | [KKV 与 GAP](https://liwenyu2002.github.io/zgca-campus-3d/#southeast) · [SPECIALIZED](https://liwenyu2002.github.io/zgca-campus-3d/#bikes) · [微风草坪](https://liwenyu2002.github.io/zgca-campus-3d/#lawn) · [东北上车点](https://liwenyu2002.github.io/zgca-campus-3d/#ne) · [西南上车点](https://liwenyu2002.github.io/zgca-campus-3d/#sw) |
+
+![C5 下沉广场、学院餐厅和图书馆的模型渲染](media/court-view.jpg)
+
 ## 从学院走到海淀大悦城
 
-[从 C5 接驳口附近出发](https://liwenyu2002.github.io/zgca-campus-3d/#c5route)　·　[从 D1 看完整路线](https://liwenyu2002.github.io/zgca-campus-3d/#skyroute)　·　[俯看商场岔口](https://liwenyu2002.github.io/zgca-campus-3d/#fork)
+[从 C5 接驳口附近出发](https://liwenyu2002.github.io/zgca-campus-3d/#c5route)　·　[从 D9 看完整路线](https://liwenyu2002.github.io/zgca-campus-3d/#skyroute)　·　[俯看商场岔口](https://liwenyu2002.github.io/zgca-campus-3d/#fork)
 
-在网页底栏选择「沿桥漫游」，可以沿着 D1、D3、C 区北庭、C5 和跨街连廊抵达大悦城二层。主桥、支路和楼梯共用同一套步行地面与碰撞数据。小地图上橙色的线表示主桥。
+在网页底栏选择「沿桥漫游」，可以从 D9 出发，经过 D3 弯道、C 区北庭和 C5，走过跨街连廊抵达大悦城二层。主桥、支路和楼梯共用同一套步行地面与碰撞数据。小地图上橙色的线表示主桥。
 
 - 点站名或拖动进度条切换路段。默认以 4 倍速预览，点击倍速可切换到 2 倍速或正常步速。
 - 按住画面拖动可以看向两侧。松开后，行进中的镜头会缓缓回正。暂停后可以停下来环视。
@@ -27,6 +41,9 @@
 | 区域 | 光追全景 |
 |---|---|
 | C 区 | [学院入口](https://liwenyu2002.github.io/zgca-campus-3d/#entry) · [三旗近景](https://liwenyu2002.github.io/zgca-campus-3d/#flags) · [学院广场](https://liwenyu2002.github.io/zgca-campus-3d/#square) · [彩绘连桥](https://liwenyu2002.github.io/zgca-campus-3d/#bridge) · [C2 北庭](https://liwenyu2002.github.io/zgca-campus-3d/#c2) |
+| 下沉广场 | [C5 广场](https://liwenyu2002.github.io/zgca-campus-3d/#court) · [警务室与 AI 港湾](https://liwenyu2002.github.io/zgca-campus-3d/#police) · [学院餐厅](https://liwenyu2002.github.io/zgca-campus-3d/#dining) · [图书馆](https://liwenyu2002.github.io/zgca-campus-3d/#library) · [公寓广场](https://liwenyu2002.github.io/zgca-campus-3d/#shops) · [泳馆](https://liwenyu2002.github.io/zgca-campus-3d/#pool) |
+| 门厅与店面 | [C5-2](https://liwenyu2002.github.io/zgca-campus-3d/#c52) · [茶舍门口](https://liwenyu2002.github.io/zgca-campus-3d/#tea) · [茶舍内景](https://liwenyu2002.github.io/zgca-campus-3d/#tearoom) |
+| 教学空间 | [报告厅](https://liwenyu2002.github.io/zgca-campus-3d/#lecture) · [共享学习区](https://liwenyu2002.github.io/zgca-campus-3d/#studio) |
 | D 区 | [D5 玻璃中庭](https://liwenyu2002.github.io/zgca-campus-3d/#d5) · [D3 楼前广场](https://liwenyu2002.github.io/zgca-campus-3d/#d3) |
 | 空中连廊 | [D 区弯道](https://liwenyu2002.github.io/zgca-campus-3d/#dwalk) · [C 区连廊](https://liwenyu2002.github.io/zgca-campus-3d/#skywalk) · [跨街段](https://liwenyu2002.github.io/zgca-campus-3d/#mallwalk) |
 | 商业区 | [华为店前](https://liwenyu2002.github.io/zgca-campus-3d/#stores) · [大悦城双檐主入口](https://liwenyu2002.github.io/zgca-campus-3d/#joy) |
@@ -61,9 +78,9 @@ npm run build
 python3 -m http.server 8080
 ```
 
-运行测试会检查主桥与六条支路、六处楼梯以及镜头到达店前的连续性。构建后访问 [本地网页](http://localhost:8080/)。使用 `node build.mjs --offline` 可另建单文件版本。编辑 `src` 下的三维场景后重新构建网页。光追全景存放在 `media`，修改建筑后需用对应 Blender 机位重新渲染全景。相机在三维网页中使用 Y 轴向上，在 Blender 中对应坐标为 (x, -z, y)。
+测试覆盖主桥与支路、沿桥镜头、十处楼梯、门洞裁切、下沉层入口与上下层分离、泳池护栏和 C7 室内通行。构建后访问 [本地网页](http://localhost:8080/)。使用 `node build.mjs --offline` 可另建单文件版本。编辑 `src` 下的三维场景后重新构建网页。光追全景存放在 `media`，修改建筑后需用对应 Blender 机位重新渲染全景。相机在三维网页中使用 Y 轴向上，在 Blender 中对应坐标为 (x, -z, y)。
 
-从发行版下载 Blender 工程，在项目根目录用下列命令重新渲染指定站点。命令会覆盖对应的全景文件。去掉站点参数即可渲染全部十二处。全景相机在 360° 集合里，入口和连桥等站点的旗面随网页实时绘制。
+从发行版下载 Blender 工程，在项目根目录用下列命令重新渲染指定站点。命令会覆盖对应的全景文件。去掉站点参数即可渲染全部 23 处。全景相机在 360° 集合里，入口和连桥等站点的旗面随网页实时绘制。
 
 ```sh
 blender -b ZGCA-Campus.blend --python tools/render_panoramas.py -- skywalk dwalk mallwalk stores
@@ -72,6 +89,8 @@ npm run build
 
 ## 还原范围
 
-这是非官方的外景重建。几何依据实景资料和公开地图手工推算，未采用激光扫描或实测图纸。楼号分配、立面细节、尺度、步道、商业标志和绿化有估计成分。窗后场景、季节、风场、远景为模拟内容。实时版使用简化植被与局部反射，切换模式时树木、光影与玻璃反射有差异。场景不含完整室内与地下商业空间，不适用于定位、导航或测量。
+这是非官方的三维重建。几何依据实景资料和公开地图手工推算，未采用激光扫描或实测图纸。楼号分配、立面细节、尺度、步道、商业标志和绿化有估计成分。窗后场景、季节、风场、远景为模拟内容。实时版使用简化植被与局部反射，切换模式时树木、光影与玻璃反射有差异。
+
+两处下沉广场、茶舍和 C7 可进入部分室内。警务室与 AI 港湾的相邻关系参考校园实拍。餐厅与公寓底商的铺位分隔、图书馆的位置、Tims 的楼层和室内陈设含估测。报告厅和共享学习区参考学院视频，暂置于 C7。园区道路及周边商铺仍有缺漏。请勿使用本模型定位、导航或测量。
 
 [参考资料与素材许可](CREDITS.md)

@@ -5,7 +5,7 @@ const result = await build({entryPoints:['src/main.js'],minify:true,write:false,
 let html=fs.readFileSync('src/page.html','utf8').replace('/*CSS*/',()=>fs.readFileSync('src/style.css','utf8')).replace('/*APP*/',()=>result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
 const offline=process.argv.includes('--offline')
 const pictures={}
-for(const f of fs.readdirSync('media').filter(x=>['entry','square','joy','d5','bridge','c2','d3','flags','skywalk','dwalk','mallwalk','stores'].includes(x.split('.')[0])&&x.endsWith('.jpg'))){
+for(const f of fs.readdirSync('media').filter(x=>['entry','square','joy','d5','bridge','c2','d3','flags','skywalk','dwalk','mallwalk','stores','dining','library','pool','tearoom','lecture','studio','tea','c52','court','shops','police'].includes(x.split('.')[0])&&x.endsWith('.jpg'))){
  const path='media/'+f, data=fs.readFileSync(path)
  pictures[f.split('.')[0]]=offline?'data:image/jpeg;base64,'+data.toString('base64'):'./'+path+'?v='+createHash('sha256').update(data).digest('hex').slice(0,10)
 }

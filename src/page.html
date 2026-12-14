@@ -19,7 +19,7 @@
  <div class="signature"><img id="wordmark" alt="北京中关村学院"><span class="identity"><b>校园漫游</b><small>海淀 · 大牛房</small></span></div>
  <div class="tools glass">
   <button id="sun" data-icon="sun" aria-label="光照与季节"><span id="lightName">晴日</span></button>
-  <button id="locate" data-icon="map" aria-label="园区小地图"></button>
+  <button id="locate" data-icon="map" aria-label="找地点和园区地图"><span class="desktop">找地点</span></button>
   <button id="settings" data-icon="tune" aria-label="画质与操作"></button>
   <button id="screen" data-icon="screen" aria-label="全屏"></button>
  </div>
@@ -33,23 +33,28 @@
  <h2>画质 <span id="meter">移动时测量帧率</span></h2>
  <div id="quality" class="segments"><button>自动</button><button>流畅</button><button>精细</button></div>
  <h2>自由探索</h2><p>底栏带绿点的站点有光追全景。点击左上角的模式标签可切换全景和实时漫游。全景中移动会自动进入漫游。</p>
- <p>沿桥漫游从 D1 出发，经 C 区抵达海淀大悦城二层。点站名跳转，拖动进度条选段，点倍速切换步行速度。途中可拖动画面环视，退出后可从原地继续走。</p>
+ <p>沿桥漫游从 D9 出发，经 C 区抵达海淀大悦城二层。点站名跳转，拖动进度条选段，点倍速切换步行速度。途中可拖动画面环视，退出后可从原地继续走。</p>
  <p class="desktop">拖动环视，滚轮变焦。鸟瞰时拖动可绕园区旋转。按 <b>F</b> 切换鼠标锁定。</p>
  <p class="desktop"><b>W A S D</b> 移动　 <b>R</b> 加速　 <b>Q E</b> 转向<br><b>空格</b> 上升　 <b>Shift</b> 下降　 <b>G</b> 落地<br><b>H</b> 隐藏界面　 <b>L</b> 光照　 <b>Esc</b> 返回</p>
  <p class="mobile">左摇杆移动，右侧滑动环视，双指缩放。按住上下箭头升降。点小地图可直接到达空地。</p>
  <div class="actions"><button id="save" data-icon="camera">保存画面</button><button id="hide" data-icon="hide">隐藏界面</button></div>
- <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方外景重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
+ <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方三维重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。室内布局为示意，图书馆、咖啡店、运动与生活服务铺位含估测，学习区与报告厅暂置 C7。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
 </div>
-<aside id="chart" class="panel glass" hidden><h2>园区示意 <small>点绿圈看全景，点空地移动</small></h2><canvas id="plan" width="1220" height="720"></canvas></aside>
+<aside id="chart" class="panel glass" hidden><h2>找地点 <small id="count"></small></h2>
+<input id="query" type="search" placeholder="搜索楼号、茶室、食堂、游泳馆…" aria-label="搜索地点" autocomplete="off" />
+<div id="results"></div>
+<h2>园区示意 <small id="mapHelp">点绿圈看全景，点空地移动</small></h2>
+<div id="layers" class="segments" role="group" aria-label="地图楼层"><button>全园</button><button>学院 B1</button><button>公寓 B1</button></div>
+<canvas id="plan" width="1220" height="720"></canvas></aside>
 <div id="position" class="glass"><i></i><span id="where"></span><span id="level"></span><button id="renderMode" hidden></button></div>
 <div id="notice" class="glass" role="status"></div>
 <div id="stick" class="mobile"><i></i></div>
 <div id="altitude" class="mobile"><button data-icon="up" id="up" aria-label="上升"></button><button data-icon="down" id="down" aria-label="下降"></button></div>
 <footer>
  <div id="help"><span class="desktop">拖动环视　·　滚轮变焦　·　WASD 移动　·　空格起飞</span><span class="mobile">左侧移动　·　右侧环视　·　双指缩放</span></div>
- <nav class="glass"><button id="play" data-icon="play">自动导览</button><button id="walkTour" data-icon="bridge" aria-label="沿桥漫游，从 D1 经 C 区到海淀大悦城">沿桥漫游</button><div class="rule"></div><div id="zones" role="group" aria-label="选择区域"><button>全园</button><button>C 区</button><button>D 区</button><button>大悦城</button></div><div class="rule"></div><div id="spots"></div></nav>
+ <nav class="glass"><button id="play" data-icon="play">自动导览</button><button id="walkTour" data-icon="bridge" aria-label="沿桥漫游，从 D9 经 C 区到海淀大悦城">沿桥漫游</button><div class="rule"></div><div id="zones" role="group" aria-label="选择区域"><button>全园</button><button>C 区</button><button>D 区</button><button>大悦城</button><button>下沉层</button></div><div class="rule"></div><div id="spots"></div></nav>
  <div id="timeline" class="glass" hidden><button id="pause" data-icon="pause" aria-label="暂停或播放"></button><div class="track">
-  <div id="stops" hidden><button data-start="0">D1</button><button data-start=".22">D3</button><button data-start=".47">C 区</button><button data-start=".726">C5</button><button data-start=".865">大悦城</button></div>
+  <div id="stops" hidden><button data-start="0">D9</button><button data-start=".22">D3</button><button data-start=".47">C 区</button><button data-start=".726">C5</button><button data-start=".865">大悦城</button></div>
   <span id="sceneName"></span>
   <input id="seek" type="range" min="0" max="10000" value="0" step="1" aria-label="导览进度">
  </div><button id="pace" hidden aria-label="漫游速度 4 倍，点击切换" title="切换速度">4×</button><button id="exit" data-icon="close" aria-label="结束导览"></button></div>

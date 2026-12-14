@@ -1,3 +1,9 @@
+import {tea} from './tea.js'
+import {seminar} from './seminar.js'
+import {approach} from './approach.js'
+import {retail} from './retail.js'
+import {groundPlate} from './geometry.js'
+import {northVoid} from './lowerNorth.js'
 import {cwalk} from './cwalk.js'
 import {collectDeck,collectFlight,buildSkyway} from './highline.js'
 import {dzone} from './dzone.js'
@@ -119,84 +125,40 @@ export function stairs(a,b,w,low,high,red=false){
   }
  })
 }
+import {lowerCourt} from './lowerCourt.js'
 function garden(){
- section('Sunken courtyard')
- const y=-5.24
- slab(-9,y,-55,60,32,'ffffff','pave',5.76)
- // The two east-west walks are at street level.
- bridge([-12,-71],[-12,-39],4.85)
- at(-14.46,-55,-PI/2,()=>railing(0,0,29,0,true))
- bridge([26,-71],[26,-39],4.51)
- for(let [x,z,w,a] of [[-39,-55,32,-PI/2],[21,-55,32,PI/2],[19,-71,4,PI],[19,-39,4,0]]){
-  at(x,z,a,()=>{
-   box(0,y,0,w,5.24,.43,stone)
-   for(let i=0;i<w;i+=2.7){
-    plane(i-w/2+1.34,y,.23,2.56,3.98,'384b59','glass')
-    box(i-w/2,y,.28,.12,4.17,.19,ink)
-   }
-   railing(0,0,w)
-  })
- }
- for(let [x,z,w,a] of [[-11,-39,52,PI],[-12,-71,53,0]]){
-  at(x,z,a,()=>{
-   box(0,y,-.09,w,5.25,.46,stone)
-   for(let i=0;i<w/1.93-1;i++){
-    let u=-w/2+1.12+i*1.93
-    plane(u,y,.19,1.88,3.95,'39535f','glass')
-    box(u-.93,y,.2,.079,4,.091,ink)
-    if(i%4===0)box(u-.93,y,.44,.6,4.74,.64,'b4b2ae')
-   }
-   for(let [left,right] of [[-38.9,-34],[-33.8,-14.55],[-9.47,13.6]]){let X=(left+right)*.5-x;railing(Math.cos(a)*X,0,right-left,0)}
-  })
- }
- for(let [X,Z,w,d] of [[-27,-57,12,12],[3,-55,16,11]]){
-  bed(X,Z,w,d,y);hedge(X,Z+d/2-.58,w-.74,.6,y+.14,.58,'687d36')
-  hedge(X,Z-d/2+.57,w-.74,.6,y+.14,.5,'74893d')
-  for(let s of [-1,1]){tree(X+3*s,Z,9.35,y+.15,s>0?2:0);bench(X+3*s,Z+d/2+1,y)}
- }
- stairs([1,-44.12],[13.7,-44.12],5.82,y,0)
- stairs([-21.1,-66.14],[-33.8,-66.14],5.5,y,0)
- for(let [x,z,w,d] of [[17.35,-55,7.31,32],[-36.4,-55,5.2,32],[-.35,-39.9,28,1.8],[-4,-69.87,43,2.29]]){
-  box(x,-.61,z,w,.6,d,stone);slab(x,0,z,w,d,'f4f5f6','pave',5.76);path(x,z,w,d,0)
- }
- at(-33.5,-50.9,PI/2,()=>railing(0,0,17,0))
- at(13.7,-57.14,-PI/2,()=>railing(0,0,19.35))
- for(let z of [-68,-42])for(let x of [16.8,-36.25])lamp(x,z)
- at(-38.65,-55,-PI/2,()=>letters(0,y+3.47,.34,6.18,.82,'AI 餐厅','#60c6f4'))
- at(-18.25,-36.91,PI,()=>{
-  for(let x of [-2.45,2.45])box(x,0,0,.11,3,.12,ink)
-  box(0,2.98,0,5.8,.11,.98,'515f66')
-  box(0,.89,0,5.11,1.88,.16,ink)
-  label(0,.96,.094,4.91,1.73,(c,w,h)=>{
-   let g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#141952');g.addColorStop(.5,'#415dc0');g.addColorStop(1,'#b16aab')
-   c.fillStyle=g;c.fillRect(0,0,w,h);text(c,'星海共赴   无界启航',w/2,154,79,'white')
-   text(c,'2 0 2 6    ·    北 京 中 关 村 学 院',w/2,247,25,'white')
-  },1024,360)
- })
+ lowerCourt(railing,bridge)
 }
 function streets(){
  section('Paving')
- for(let [x,z,w,h] of [[-101,-55,124,32],[127,-55,212,32],[35,11,396,100],[35,-118,396,94]])slab(x,0,z,w,h,'f7f6f5','pave',6.4)
+ groundPlate(35,-52,396,226,0,'f7f6f5','pave',6.4,[
+  [[-39,-71],[21,-71],[21,-39],[-39,-39]],northVoid
+ ])
  slab(21,-5.6,0,1800,1800,'b4c48d','lawn',12)
  for(let s of [1,-1]){
   at(12*s,0,-s*ang,()=>{
    let u=36.8*s
-   slab(u,.016,10.22,81.3,7.45,'b1b1b7','road',6)
+   slab(u,.016,10.22,75.6,7.45,'b1b1b7','road',6)
    for(let i=0;i<18;i++)slab(s*(i*4.26+.28),.018,10.18,1.73,.118,'e6af52','line')
    for(let j=0;j<13;j++)slab(s*6.47,.018,6.93+.54*j,.38,.29,'e4e4e0','line')
    for(let z of [6.17,14.32]){
-    box(u,.014,z,76.36,.138,.27,'cdc9c0')
-    slab(u,.019,z+(z<9?.26:-.26),76.36,.104,'eeeeee')
+    // Leave the full entrance throat clear, including its paint and kerb.
+    const pieces=z>9&&s===1?[[-1.38,4.52],[16.53,74.98]]:[[u-38.18,u+38.18]]
+    for(const [a,b] of pieces){
+     box((a+b)/2,.014,z,b-a,.138,.27,'cdc9c0')
+     slab((a+b)/2,.019,z+(z<9?.26:-.26),b-a,.104,'eeeeee')
+     if(z>9)slab((a+b)/2,.02,14.94,b-a,.49,'2e68a4')
+    }
    }
-   slab(u,.02,14.94,76.4,.49,'2e68a4')
    for(let j of [23,56]){
     pole(j*s,.023,8.24,.37,.023,'4a5056',24)
     for(let k=-3;k<=3;k++)slab(j*s,.047,8.24+.07*k,.45,.021,'80837e')
    }
-   bed(36*s,20,46,6)
-   for(let i=0;i<7;i++)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
-   for(let i=0;i<5;i++)lamp((14.5+i*10)*s,16.2)
-   for(let i=0;i<4;i++)bench((18+10*i)*s,16.83)
+   if(s===1){bed(24.2,20,15.6,6);bed(51.5,20,15,6)}
+   else bed(-36,20,46,6)
+   for(let i=0;i<7;i++)if(s<0||i!==3&&i!==4)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
+   for(let i=0;i<5;i++)lamp(s===1&&i===2?31.7:s===1&&i===0?16.9:(14.5+i*10)*s,16.2)
+   for(let i=0;i<4;i++)if(s<0||i!==2)bench((18+10*i)*s,16.83)
   })
  }
  box(0,.014,14.29,24.29,.138,.27,'cdc9c0')
@@ -204,20 +166,16 @@ function streets(){
  for(let i=0;i<24;i++)box(i-11.5,.014,14.29,.015,.14,.28,'7e7b75')
  slab(0,.018,10.15,24.6,7.72,'b1b1b7','road',6)
  for(let i=-2;i<=2;i++)slab(i*4,.0193,10.12,2,.11,'e6af52','line')
- for(let s of [-1,1]){
-  at(s*82,-46,-s*ang,()=>{
-   slab(0,.017,0,7.67,113,'b1b1b7','road',6)
-   for(let k=-10;k<11;k++)slab(0,.025,k*5,.13,2.26,'edae40')
-   for(let j=0;j<8;j++)slab(-3.07+j*.87,.027,40,.43,2.92,'f3f0eb')
-  })
- }
- for(let s of [-1,1])planter(s*21.8,15.35)
+ approach()
+ for(let s of [-1,1])planter(s===1?17.8:-21.8,15.35)
 }
 export function campus(){
- streets();c5();gate();garden()
+ streets();c5();gate();garden();retail();tea()
  section('West court')
- companion(-53,-78,.14,50,17,'C6')
+ companion(-53,-78,.14,50,17,'C8')
  companion(8,-84,-.09,43,23,'C7')
+ seminar()
+ section('West court')
  companion(35,-75,.94,19,13,'')
  section('North court')
  north()

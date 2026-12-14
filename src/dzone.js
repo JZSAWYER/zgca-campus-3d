@@ -29,7 +29,21 @@ function portal(id,w=7.4){
   box(x,1.15,.525,a,.092,.05,'c7cdd1')
   box(x+(i%2?-1:1)*(a/2-.15),.55,.61,.033,1.52,.043,'e4d4bc')
  }
- if(id.startsWith('D5-'))letters(0,4.32,2.19,2.35,.87,id)
+ if(id.endsWith('-1')){
+  // The central pair of paired entrance doors sits inside the outer canopy.
+  const lite=(w-.61)/6
+  for(const i of [-2,0,2])box(i*lite,.09,.647,.067,3.24,.079,'a7aba9')
+  for(const i of [-1,1]){
+   box(i*lite,3.18,.649,lite*2,.142,.082,'909898')
+   for(const s of [-1,1]){
+    box(i*lite+.142*s,.69,.708,.042,1.31,.047,'c8c7c3')
+    for(const y of [.73,1.96])box(i*lite+.142*s,y,.628,.042,.048,.19,'b7bcb9')
+   }
+  }
+  slab(0,.10,2.68,4*lite+.39,1.12,'45484d')
+  if(id==='D2-1')slab(0,.036,4.44,14.52,10.7,'edece7','pave',4.16)
+ }
+ if(id==='D5-1')letters(0,4.32,2.19,2.35,.87,id)
  else letters(0,3.54,2.19,1.95,.51,id)
  shade(0,1,5,.08,w*1.5)
 }
@@ -101,8 +115,14 @@ function facade(w,h,id,style,main,stone=false){
  if(stone)stoneCorner(w,h)
  if(id){
   if(stone)letters(w*.5-1.55,h-1.55,.944,4.14,2.18,id,'#edf3f8')
+  else if(id==='D5')letters(-w*.5+2.46,h-.61,.96,4.3,2.12,id)
   else letters(-w*.5+2.66,h-2.65,.96,3.6,1.7,id)
-  if(id!=='D5')at(0,.6,0,()=>portal(id+'-1'))
+  // The community directory puts D2-1 toward the western end of its long
+  // elevation, and D1-1 near the south end of the east-facing elevation.
+  if(id!=='D5'){
+   const offset=id==='D2'?w*.254:id==='D1'?-16:0
+   at(offset,.60,0,()=>portal(id==='D1'||id==='D2'?id+'-1':id))
+  }
  }
 }
 function pavilion(w,d,h,id,style,main=false){
@@ -110,7 +130,7 @@ function pavilion(w,d,h,id,style,main=false){
  box(0,-.06,0,w-.16,h+.05,d-.16,'434646')
  for(const [x,z,a,width] of [[0,d/2,0,w],[0,-d/2,PI,w],[w/2,0,-PI/2,d],[-w/2,0,PI/2,d]]){
   at(x,z,a,()=>{
-   facade(width,h,a===0?id:'',style,main)
+   facade(width,h,a===(id==='D1'?PI:0)?id:'',style,main)
    box(0,h,0,width,.62,.28,'bcbcb9')
    box(0,h+.61,0,width+.09,.075,.37,metal)
   })
@@ -143,9 +163,9 @@ function atrium(){
   for(let j=0;j<=9;j++)box(0,j*h/9,.07,w,.076,.18,'64777d')
   for(let i=-8;i<=8;i++)box(i*w/16,0,.12,i%4?.082:.22,h,i%4?.18:.44,'9faba9')
   box(0,h-.14,.2,w+.46,.41,.54,metal)
-  at(0,.36,0,()=>portal(s===1?'D5-1':'D5-2',9.2))
+  at(0,.36,0,()=>portal(s===1?'D5-1':'D5',9.2))
   if(s===1){
-   const colors=['#a7448e','#ec4287','#694694','#f35a97','#7d4daf','#d5442b']
+   const colors=['#8d51c1','#ec569c','#694694','#f35a97','#8051bd','#db4131']
    label(0,5.39,.48,17.8,11.31,(c,W,H)=>{
     const pitch=W/6
     colors.forEach((col,i)=>{
@@ -156,10 +176,11 @@ function atrium(){
       let wave=.05*Math.cos(k*.53+i*3)+.055
       c.fillStyle='rgba(29,17,27,'+wave+')';c.fillRect(left+pitch*k*.0283,0,pitch*.0284,H)
      }
-     text(c,i===5?'2026':'ICAIS',x,H*.388,pitch*.231,'#fff7ed')
+     text(c,i%2?'2026':'ICAIS',x,H*.388,pitch*.231,'#fff7ed','Arial',i%2?300:650)
      text(c,'国际人工智能',x,H*.46,pitch*.115,'#fff7ed')
      text(c,'科学家大会',x,H*.501,pitch*.115,'#fff7ed')
-     text(c,'BEIJING   2026',x,H*.638,pitch*.102,'#fffeee')
+     text(c,'INTERNATIONAL',x,H*.551,pitch*.056,'#fffeee')
+     text(c,'CONFERENCE ON AI SCIENTISTS',x,H*.578,pitch*.052,'#fffeee')
     })
    },1536,912)
    for(let y of [5.38,16.7])box(0,y,.5,18.4,.08,.08,metal)
@@ -199,16 +220,18 @@ function terrace(id,outline,body,entry,style=0){
  })
 }
 function pavilions(){
- section('D1')
- place(755,864,-.47,()=>pavilion(34.2,60.5,17.1,'D1',2))
- section('D2')
- place(686,713,0,()=>pavilion(34,46.5,17.1,'D2',0))
+ // Roof shapes follow the aerial image. Building numbers follow the
+ // current community map, starting at the northeast corner with D1.
+ section('D9')
+ place(755,864,-.47,()=>pavilion(34.2,60.5,17.1,'D9',2))
+ section('D4')
+ place(686,713,0,()=>pavilion(34,46.5,17.1,'D4',0))
  section('D3')
  terrace('D3',[[648,535],[724,507],[752,556],[724,572],[724,633],[648,633]],[
   [686,584,0,34,45.5],[720,543,-.4,18,19]],1,1)
- section('D4')
- terrace('D4',[[816,444],[911,351],[950,391],[897,452],[914,491],[854,520]],[
-  [883,418,-.776,58,25],[866,476,-.47,24,27]],4,2)
+ section('D2')
+ terrace('D2',[[816,444],[911,351],[950,391],[897,452],[914,491],[854,520]],[
+  [883,418,-.776,58,25],[866,476,-.47,24,27]],0,2)
  section('D5')
  place(871,631,-.471,()=>{
   for(let s of [-1,1])at(27.36*s,0,0,()=>pavilion(32.8,59.6,17.1,s===1?'D5':'',1,true))
@@ -223,13 +246,35 @@ function pavilions(){
   label(12.79,7.85,31.98,1.56,.68,(c,w,h)=>{
    c.fillStyle='#f6f3ed';c.fillRect(0,0,w,h)
    c.fillStyle='#16305e';c.fillRect(8,8,w*.67,h-16)
-   text(c,'大牛坊',w*.36,h*.34,37,'white')
+   text(c,'大牛房二环路',w*.36,h*.34,28,'white')
    text(c,'19 号院',w*.36,h*.71,36,'white')
    text(c,'5',w*.847,h*.52,89,'#ae382e')
   },286,128)
+  // D5-1 has a second pair of doors on each side of the bronze portal.
+  for(const s of [-1,1])at(8.04*s,30.96,0,()=>{
+   box(0,.035,0,2.83,3.36,.38,'8a9195')
+   for(const side of [-1,1]){
+    plane(.64*side,.18,.21,1.21,3.01,'2d5265','glass')
+    box(.126*side,.71,.27,.035,1.19,.052,'c9cacf')
+    box(.64*side,.18,.235,1.22,.12,.045,'879299')
+   }
+   block(0,0,2.84,.48,3.38,0,false)
+  })
+  // A pale apron with staggered dark strips continues into the paved avenue.
+  slab(0,.049,38.23,22.36,14.79,'e7e7e9','pave',4)
+  for(let j=-17;j<=17;j++){
+   let x=j*.615,base=Math.abs(x)<4.7?33.13:31.32
+   for(let i=0;i<8;i++){
+    const a=base+i*1.82
+    if(a>44.73)break
+    const shade=(13*i+7*j+160)%17
+    if(shade<5||Math.abs(j)===5||Math.abs(j)===13)
+     slab(x,.058,a+.824,.599,1.646,shade<3?'9d9e9e':'bbbcc1','pave',3)
+   }
+  }
  })
- section('D6')
- terrace('D6',[[838,765],[904,732],[932,792],[904,878],[850,862],[836,844],[843,798]],[
+ section('D8')
+ terrace('D8',[[838,765],[904,732],[932,792],[904,878],[850,862],[836,844],[843,798]],[
   [878,777,-.465,30,27],[880,827,.28,30,35]],1,0)
  place(885,819,.28,()=>{
   box(0,19.65,0,15,.23,32.4,'6c6e6d')
@@ -237,9 +282,9 @@ function pavilions(){
    slab(i*2,19.92,j*1.87,1.92,1.81,pick(['35464f','3f515f','404f55']),'glass')
   }
  })
- for(let i=0;i<3;i++){
-  section('D'+(7+i))
-  place(1056,448+i*151,PI/2,()=>pavilion(55.5,34,17.1,'D'+(7+i),i%2?1:2))
+ for(const [i,id] of ['D1','D6','D7'].entries()){
+  section(id)
+  place(1056,448+i*151,PI/2,()=>pavilion(55.5,34,17.1,id,i%2?1:2))
  }
 }
 
@@ -285,6 +330,72 @@ function boulevard(){
  })
 }
 
+// Gate locations come from the Hongfengqu East Road and Daniufang Second
+// Ring Road driveways. The southern lane leads out to Daniufang 5th Alley.
+// Taper the approach lengths to the street grid used by the wider scene.
+const entries=[
+ {outside:[-429,-233.5],inside:[-420.5,-180.4],w:8.2},
+ {outside:[-297,41.35],inside:[-302,10.82],w:8.6},
+ {outside:[-491.7,-26.3],inside:[-416.65,-30.55],w:4.45,exit:true}
+]
+function drivewayAt(x,z,pad){
+ return entries.some(({inside:[a,b],outside:[u,v],w})=>{
+  const dx=u-a,dz=v-b
+  const t=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
+  return Math.hypot(x-a-t*dx,z-b-t*dz)<w/2+pad
+ })
+}
+function driveways(){
+ section('D · vehicle access')
+ for(const {outside,inside,w,exit} of entries)span(outside,inside,L=>{
+  const out=-L/2,end=L/2,r=w/2
+  slab(0,.109,0,L,w+3.64,'d4d0c6','pave',4.8)
+  slab(0,.117,0,L,w,'a2a4a8','road',6.7)
+  for(const s of [-1,1]){
+   box(-1.8,.106,s*(r+.094),L-5.14,.13,.19,'c7c2b8')
+   slab(-1.57,.127,s*(r-.23),L-5.9,.096,'efece2')
+   for(let k=0;k<3;k++){
+    pole(out+1.1+k*1.32,.114,s*(r+.89),.076,.688,'7a7e83',8)
+    pole(out+1.1+k*1.32,.72,s*(r+.89),.078,.05,'e6e8df',8)
+   }
+  }
+  const laneArrow=(x,z,dir)=>at(x,z,dir,()=>{
+   slab(-.54,.13,0,1.85,.163,'e9e8df')
+   poly([[.31,-.439],[1.54,0],[.31,.439],[.49,0]],.131,'e9e8df')
+  })
+  if(exit)laneArrow(out+8,0,PI)
+  else{
+   for(let t=out+2;t<end-4;t+=4)slab(t,.126,0,1.9,.092,'efc55c')
+   laneArrow(out+8,r*.49,0)
+   laneArrow(out+8,-r*.49,PI)
+  }
+  // A low traffic island separates cars from the walking strip.
+  const x=exit?out+15:Math.min(out+24,end-12),z=exit?r-.31:0
+  box(x,.118,z,5.8,.165,.61,'c1bcb5')
+  for(const s of [-1,1]){
+   pole(x+s*2.9,.118,z,.305,.165,'c1bcb5',10)
+   box(x+s*1.98,.283,z,.25,.91,.323,'464b4d')
+   box(x+s*1.98,1.13,z,.276,.069,.342,'e3b457')
+   box(x+s*1.98,1.199,z,.25,.158,.323,'52585c')
+  }
+  block(x,z,6.29,.63,1.36,0,false)
+  for(let j=0;j<9;j++){
+   const y=out+3.8,depth=(w-.65)/9
+   slab(y,.132,(j-4)*depth,2.21,depth*.44,'e7e4db')
+  }
+  if(!exit){
+   // The P plates are deliberately generic; no visitor access hours are assumed.
+   at(x-2.44,r+.412,PI/2,()=>{
+    pole(0,.11,0,.052,2.54,'737e87',8)
+    box(0,1.93,0,.91,.91,.07,'e9ece7')
+    label(0,1.975,.039,.82,.82,(c,W,H)=>{
+     c.fillStyle='#285892';c.fillRect(0,0,W,H)
+     text(c,'P',W*.5,H*.53,H*.85,'#fff')
+    },112,112)
+   })
+  }
+ })
+}
 function landscape(){
  section('D grounds')
  const outer=[[600,690],[606,517],[631,482],[735,442],[893,292],[1114,348],[1130,817],[1092,866],[788,977],[720,974],[600,755]]
@@ -293,12 +404,20 @@ function landscape(){
  for(let i=1;i<loop.length;i++){
   span(point(...loop[i-1]),point(...loop[i]),L=>{
    slab(0,.008+i*.001,0,L+2.3,6.58,'afafb1','road',5.2)
-   for(let s of [-1,1])box(0,.01,s*3.33,L,.11,.19,'cfcfc8')
+   for(let s of [-1,1]){
+    let from=-L/2
+    for(let x=from;x<L/2;x+=.45){
+     if(!drivewayAt(...to(x,s*3.33),1.54))continue
+     if(x-from>.44)box((from+x)/2,.01,s*3.33,x-from,.11,.19,'cfcfc8')
+     from=x+.45
+    }
+    if(L/2-from>.44)box((from+L/2)/2,.01,s*3.33,L/2-from,.11,.19,'cfcfc8')
+   }
    for(let j=2-L/2;j<L/2;j+=4)slab(j,.026,0,1.81,.102,'f5d799')
    for(let j=5-L/2;j<L/2-5;j+=10.8){
     // Keep the access stairs and their landings clear of trunks and lamp columns.
-    if(!underWalk(...to(j,4.08),.8))lamp(j,4.08,.01)
-    if(!underWalk(...to(j,-5.24),2.4))tree(j,-5.24,6+rnd()*4,.01,0,0)
+    if(!underWalk(...to(j,4.08),.8)&&!drivewayAt(...to(j,4.08),1.95))lamp(j,4.08,.01)
+    if(!underWalk(...to(j,-5.24),2.4)&&!drivewayAt(...to(j,-5.24),3.47))tree(j,-5.24,6+rnd()*4,.01,0,0)
    }
   })
  }
@@ -310,9 +429,10 @@ function landscape(){
   [837,883,-.47,5,32,5,false],[684,918,-.47,8,16,3,false],[989,398,0,8,34,6,false],
   [1041,844,0,25,7,3,false],[946,360,-.785,9,14,3,false]
  ])gardenIsland(...spec)
+ driveways()
 }
 
-// The main deck follows D4, turns around D3, then runs past D2 to D1.
+// The main deck follows D2, turns around D3, then runs past D4 to D9.
 // The municipal greenway diagram establishes the southern extent. The
 // radii and the two stair landings are estimates from the site imagery.
 // The shorter connection turns into the forecourt facing D5. The junction

@@ -1,3 +1,4 @@
+import {northVoid,inLowerShop} from './lowerNorth.js'
 import {paths,obstacles} from './geometry.js'
 
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
@@ -17,8 +18,18 @@ export function hit(x,z,height){
  }
  return false
 }
+export function inNorthCourt(x,z){
+ if(inLowerShop(x,z))return true
+ if(x<148||x>183||z< -88||z> -56)return false
+ let inside=false
+ for(let i=0,j=northVoid.length-1;i<northVoid.length;j=i++){
+  const [a,b]=northVoid[i],[c,d]=northVoid[j]
+  if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside
+ }
+ return inside
+}
 export function ground(x,z,feet=100){
- let floor=x>-39&&x<21&&z<-39&&z>-71?-5.24:0
+ let floor=x>-39&&x<21&&z<-39&&z>-71?-5.24:inNorthCourt(x,z)?-4.65:0
  for(const p of paths){
   let [a,b]=local(p,x,z)
   if(Math.abs(a)>p.w+.14||Math.abs(b)>p.d+.13)continue

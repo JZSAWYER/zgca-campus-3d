@@ -1,3 +1,4 @@
+import {northVoid,lowerNorth} from './lowerNorth.js'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,tint,PI,footprints} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench} from './garden.js'
 
@@ -10,13 +11,16 @@ const south=[[142.4,-72.4],[160.9,-28.8],[144.9,-9],[162.6,6.4],[172.9,-6.1],[16
 const wall='ebe8e2', sill='c1bbb1', joint='bab6b0', frame='313d44', brass='8b5e46'
 const lobby=4.6, storey=3.66, top=lobby+5*storey+.48
 const sky=['365263','446576','405968','344f61','3b5668','4a6773']
-const bays={C2:[[4,12],[1,9],[4,10],[2,11],[5,10]],C3:[[3,9],[1],[6],[3,11],[5,10]]}
+const bays={C1:[[3,10],[6],[2,7],[5,9],[1,8]],C2:[[4,12],[1,9],[4,10],[2,11],[5,10]],C3:[[3,9],[1],[6],[3,11],[5,10]]}
 let seed
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 function sign(x,id){
  at(x,0,0,()=>{
   const y=top-.28
   face([[-2,y,.35],[2.3,y,.35],[.45,y+2.18,.35],[-2,y+2.18,.35]],'6a534a')
+  face([[-2,y,.29],[-2,y+2.18,.29],[.45,y+2.18,.29],[2.3,y,.29]],'695a52')
+  beam([.45,y+2.18,.32],[2.3,y,.32],.052,'998070')
+  box(-.77,y+2.15,.32,2.51,.049,.101,'998070')
   for(let i=0;i<17;i++)plane(-1.88+.24*i,y,.37,.037,Math.min(2.15,Math.max(.13,(4.03-.24*i)*1.14)),'977061')
   label(-.76,y+.54,.42,2.16,1.48,(c,w,h)=>text(c,id,w*.5,h*.56,h*.92,'#fffdfa'),256,168)
   for(const i of [-1.8,.4])beam([i,y+.05,-1.65],[i,y+1.93,.31],.053,'4c4744')
@@ -136,16 +140,18 @@ function elevation(w,id,entry,badge,plant,returnWall){
  }
  box(0,top-.36,-.12,w,.36,.24,'dedad1')
  box(0,top,-.11,w+.035,.049,.33,'aaa79f')
- if(badge)sign(w/2-2.1,id)
+ if(badge)sign((id==='C2'?-1:1)*(w/2-2.1),id)
  if(plant)roofPlant(w)
 }
 function complex(pts,id,doors,badge,plants){
- section(id+' · Garden offices')
+ section(id+' · Apartments')
  footprints.push(pts)
  poly(pts,top-.31,'fbf7f0','roof',0,7.2)
  pts.forEach((p,i)=>{
   const next=(i+1)%pts.length
-  span(pts[next],p,w=>elevation(w,id,doors.includes(i),badge===i,plants.includes(i),badge===next))
+  span(pts[next],p,w=>{
+   elevation(w,id,doors.includes(i),badge===i,plants.includes(i),badge===next)
+  })
  })
 }
 function grove(x,z,angle,w,d){
@@ -167,6 +173,33 @@ function court(x,z,a,w,d){
    slab(s*(w*.5-.28),.038,0,.29,d,'857f78')
    grove(s*w*.281,0,PI/2,d-4,3.42)
    lamp(s*w*.25,s*(d/2-1.24),.04,3.63)
+  }
+ })
+}
+function walks(){
+ // The diagonal pedestrian street connects the three residences and forks
+ // towards the mall. The southwestern end meets the stair from the high line.
+ const junction=[143.2,-78.4]
+ for(const line of [[[82.5,-67],[103,-68],junction,[151.7,-83.4]],[[186.8,-74],[196,-82],[205,-137]],
+                    [[147.3,-70.4],[151,-60.9],[153.5,-55],[162,-51],[165,-34],[179,-23],[202,-5]],
+                    [[94,-66],[104,-26],[98,-2]],[[121,-155],[112,-178]]]){
+  for(let i=1;i<line.length;i++)span(line[i-1],line[i],w=>{
+   const y=.031+.0002*i
+   slab(0,y,0,w+.11,5.46,'cbc8bf','pave',3.84)
+   for(const s of [-1,1])slab(0,y+.001,s*2.47,w-.82,.18,'93918a')
+   if(i>1)pole(-w*.5,.022,0,2.73,.01,'c4bfb8',20)
+  })
+ }
+ // Resin-bound drop-off apron and stainless bollards by C2.
+ at(83.7,-94,-.128,()=>{
+  slab(0,.038,0,7.4,16.1,'c8c3bb','pave',3.7)
+  for(const s of [-1,1]){
+   slab(s*2.99,.039,0,.12,15.7,'888781')
+   for(let j=-1;j<2;j++){
+    const x=s*2.38,z=5.68+j*1.34
+    pole(x,.038,z,.082,.83,'49545b',8)
+    pole(x,.736,z,.087,.058,'e9e6d2',8)
+   }
   }
  })
 }
@@ -193,7 +226,8 @@ function serviceLane(){
  at(82,-46,-.128,()=>{
   for(let k=0;k<9;k++)slab(0,.037,-24+k*.71,7.25,.34,'eeeae0')
   for(let s of [-1,1]){
-   box(s*3.97,.023,-33,.22,.125,42,'c9c6be')
+   if(s===-1)box(-3.97,.023,-33,.22,.125,42,'c9c6be')
+   else box(3.97,.023,-15.5,.22,.125,7,'c9c6be')
    for(let j=0;j<3;j++)lamp(s*4.4,-12-17*j,.03,5.3)
   }
  })
@@ -201,10 +235,12 @@ function serviceLane(){
 export function north(){
  seed=551
  section('North · Courts')
- poly([[77,-124],[126,-151],[265,-133],[261,-87],[215,-23],[164,40],[106,-6],[88,-36]],.028,'e3dfd7','pave',0,5.76)
- complex(east,'C',[8,15],-1,[0,7,15])
+ const [a,b,c,d,e,f,g,h]=northVoid
+ poly([[88,-36],[77,-124],[126,-151],[265,-133],b,a,h,g,f],.028,'e3dfd7','pave',0,5.76)
+ poly([[265,-133],[261,-87],[215,-23],[164,40],[106,-6],[88,-36],f,e,d,c,b],.028,'e3dfd7','pave',0,5.76)
+ complex(east,'C1',[0,7],8,[0,7,15])
  complex(west,'C2',[2,7,8],8,[0,2,8])
- complex(south,'C3',[0,8,15],0,[0,8,15])
+ complex(south,'C3',[0,8],0,[0,8,15])
  section('North · Courts')
  court(154,-112,.15,16,11)
  court(116.5,-120,.15,14,13)
@@ -213,34 +249,22 @@ export function north(){
  court(159,-8,.68,15,14)
  grove(125,-39,-.36,7.2,4.1)
  grove(108,-77,-.38,15,3.5)
- grove(151,-83,.14,18,4.2)
- grove(170,-48,.86,16,5)
- grove(193,-91,-1.42,16,4)
+ grove(144.5,-90,.12,12,3.4)
+ grove(172,-48,.86,16,5)
+ grove(193,-93,-1.42,16,4)
  grove(198,-121,-1.42,21,4)
  grove(90,-135,-.36,25,4)
- grove(149,-144,.15,27,3.7)
+ grove(142,-146,.15,21,3.7)
  grove(225,-131,.15,33,4)
  grove(254,-80,-1.1,12,4)
  grove(229,-34,-.89,23,3.6)
  grove(196,-16,.66,18,3.8)
  grove(116,-2,.72,14,3.2)
- grove(107,-31,1.24,22,4)
+ grove(96,-33,1.24,18,4)
  grove(111,8,.68,19,5)
  grove(138,21,.68,20,4)
- grove(192,-29,-.88,13,5)
+ grove(180,-38,-.88,12,4)
+ walks()
  serviceLane()
- // A small paved square along the diagonal pedestrian axis.
- at(169,-72,.68,()=>{
-  slab(0,.036,0,19,18,'c8c6bf','pave',4)
-  for(let s of [-1,1]){
-   slab(0,.04,s*7.8,19,.4,'938f87')
-   for(let i=-1;i<2;i++){
-    const x=i*6,z=s*6.2
-    bed(x,z,1.93,1.93,.043)
-    tree(x,z,6.6+random()*1.5,.18,0,1)
-    if(i===0)bench(x,z-s*1.47,.043)
-   }
-   lamp(s*8,s*3,.04,4.38)
-  }
- })
+ lowerNorth()
 }

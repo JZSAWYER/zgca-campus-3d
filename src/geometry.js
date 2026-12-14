@@ -114,3 +114,17 @@ export function label(x,y,z,w,h,draw,px=1024,py=256){
 export function text(ctx,str,x,y,size,color,font='Arial, "PingFang SC", sans-serif',weight=600,max=2400){
  ctx.fillStyle=color;ctx.font=weight+' '+size+'px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y,max)
 }
+
+// Cut the actual apertures in all ground strata, including the landscape
+// substrate. The ground query uses the same perimeter in walking.js.
+export function groundPlate(x,z,w,d,y,color,kind,tile,holes=[]){
+ const rect=[[x-w/2,z-d/2],[x-w/2,z+d/2],[x+w/2,z+d/2],[x+w/2,z-d/2]]
+ const loop=pts=>pts.map(([x,z])=>new T.Vector2(x,z))
+ const vertices=rect.concat(...holes)
+ for(const ids of T.ShapeUtils.triangulateShape(loop(rect),holes.map(loop))){
+  let [a,b,c]=ids.map(i=>vertices[i])
+  if((b[0]-a[0])*(c[1]-a[1])>(c[0]-a[0])*(b[1]-a[1]))[b,c]=[c,b]
+  const tri=[a,b,c]
+  face(tri.map(([x,z])=>[x,y,z]),color,kind,tri.flatMap(([x,z])=>[x/tile,-z/tile]),[0,1,0])
+ }
+}

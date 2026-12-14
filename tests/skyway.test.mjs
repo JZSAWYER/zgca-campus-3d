@@ -1,27 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {campus} from '../src/site.js'
-import {district} from '../src/context.js'
-import {marks} from '../src/marks.js'
+import './setup.mjs'
 import {promenade,deckView,flights} from '../src/highline.js'
 import {ground,hit} from '../src/walking.js'
 
-// Keep the normal geometry generation and collision data. No pixels are
-// needed when checking connectivity, so omit the expensive canvas drawing.
-globalThis.document={createElement(){
- const ctx=new Proxy({
-  createImageData:()=>({data:new Uint8ClampedArray()}),
-  getImageData:()=>({data:new Uint8ClampedArray()}),
-  createLinearGradient:()=>({addColorStop(){}})
- },{get:(o,k)=>o[k]??(()=>{})})
- return {getContext:()=>ctx}
-}}
-for(const name of ['a','i','plaque','academy'])marks[name]={height:1,width:1}
-campus()
-district()
 const main=promenade[0]
 
-test('The track forms one spine from D1 past C5 to the upper plaza',()=>{
+test('The track forms one spine from D9 past C5 to the upper plaza',()=>{
  assert.equal(promenade.filter(l=>l.track).length,1)
  assert.equal(promenade.length,7)
  assert.ok(main.pts[0][0] < -440)

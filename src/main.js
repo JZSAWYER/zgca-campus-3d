@@ -1,3 +1,8 @@
+import {floorPlan} from './directory.js'
+import {bakeCourts} from './indirect.js'
+import {places} from './places.js'
+import {roads} from './approach.js'
+import {northVoid} from './lowerNorth.js'
 import {ground,hit} from './walking.js'
 import * as pano from './panorama.js'
 import {surfacesReady,region,preparePlaza} from './light.js'
@@ -6,7 +11,7 @@ import * as T from 'three'
 import {district} from './context.js'
 import {draw} from './post.js'
 import {cam,renderer,scene,materials,light,small} from './light.js'
-import {finish,V,footprints,paths,PI,tau} from './geometry.js'
+import {finish,model,V,footprints,paths,PI,tau} from './geometry.js'
 import {campus,wind} from './site.js'
 import {promenade,deckView} from './highline.js'
 import {leafMap} from './garden.js'
@@ -33,18 +38,18 @@ for(let button of document.querySelectorAll('[data-icon]')){button.insertAdjacen
 const spots=[
  ['学院入口','gate','entry',[4.8,1.55,18.45],[0,6.85,2.1],68],
  ['C 区鸟瞰','air','aerial',[56,94,124],[0,2,-32],51],
- ['C5 门厅','door','c5',[23.8,1.69,8.5],[15.3,4.36,-1.4],68],
+ ['C5-1 门厅','door','c5',[23.8,1.69,8.5],[15.3,4.36,-1.4],68],
  ['彩绘连桥','pin','bridge',[-11.55,1.7,-53.6],[-1,5,-30],68],
- ['下沉庭院','garden','court',[-32,-3.53,-49],[1,3.2,-47.8],65],
+ ['C5 下沉广场','garden','court',[-15.68,-3.54,-52.7],[-22.41,-2.22,-44.7],63,'C5 · B1','庭院 底商'],
  ['C 区连廊','bridge','skywalk',[85.9,11.03,-29.6],[116,11,13],44],
  ['楼前长街','gate','avenue',[76,8.76,14.68],[37,7.8,-3.9],62],
  ['西侧球场','pin','field',[-64,5,-143],[-40,.45,-157],61],
  ['两院名牌','pin','sign',[-2.9,1.4,11.24],[0,1.41,4.5],48],
  ['C2 北庭','garden','c2',[79,12.3,-65],[120,8,-92],58],
  ['C3 内街','door','c3',[174,4,-55],[145,10,-62],59],
- ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-331.19, 8.2, -79.11], 57],
+ ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-331.19, 8.2, -79.11], 57,'D 区 · 北纬社区','展厅'],
  ["D3 楼前广场", "gate", "d3", [-288.37, 1.72, -145.08], [-282.21, 7.6, -169.67], 61],
- ["D4 玻璃连廊", "bridge", "dglass", [-251.52, 1.72, -79.81], [-253.79, 2.14, -104.2], 68],
+ ["D2 玻璃连廊", "bridge", "dglass", [-251.52, 1.72, -79.81], [-253.79, 2.14, -104.2], 68],
  ['D 区连廊','bridge','dwalk',[-228.28,11.02,-149.08],[-273.24,11.7,-170.4],52],
  ["D 区鸟瞰", "air", "dair", [-494, 142, 16], [-312, 0, -100], 58],
  ['两区全景','air','park',[-93,300,345],[-107,1,-78],44],
@@ -57,9 +62,17 @@ const spots=[
  ['跨街连廊','bridge','mallwalk',[205.4,11.02,85.6],[274,13.85,129],34],
  ['华为店前','door','stores',[246.5,11.02,116.7],[277,13,138],43],
  ['连廊分岔','air','fork',[203,55,88.5],[296,7.5,116],43],
- ['C5 接驳口','door','threshold',[87.6,11.03,-23.4],[69.4,11.3,-20.94],51]
+ ['C5 接驳口','door','threshold',[87.6,11.03,-23.4],[69.4,11.3,-20.94],51],
+ ...places
 ]
-const groups=[[16,14,5,23,24,0,11,9,12,17,19,3,20],[0,5,26,23,1,19,20,3,4,2,6,7,8,9,10],[11,14,15,12,13],[24,23,25,17,21,22,18]]
+const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id))
+const groups=[
+ ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court shops tea'),
+ ids('entry c52 tea tearoom skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
+ ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
+ ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
+ ids('court dining library police harbor tims shops pool gym salon binghun')
+]
 let group=1
 function tabs(g,move=false){
  group=g
@@ -146,7 +159,7 @@ function msg(s){
 }
 function active(index){
  selected=index
- if(index>=0&&!groups[group].includes(index))tabs([1,2,3,0].find(n=>groups[n].includes(index)))
+ if(index>=0&&!groups[group].includes(index))tabs([4,1,2,3,0].find(n=>groups[n].includes(index)))
  toggleState()
  for(let [i,b] of [...nav.children].entries()){b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))}
  if(index>=0){const b=nav.children[index];nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-(nav.clientWidth-b.clientWidth)/2,behavior:'smooth'})}
@@ -159,7 +172,7 @@ function jump(i,animate=true){
  endTour();closePanels();keys.clear()
  function go(){
   const [name,kind,hash,p,t,f]=spots[i]
-  free();active(i);place(p,t,f);walking=[0,2,3,4,5,11,12,13,14,17,20,23,24,26].includes(i)
+  free();active(i);place(p,t,f);walking=[0,2,3,4,5,11,12,13,14,17,20,23,24,26].includes(i)||i>=spots.length-places.length&&kind!=='air'
   if(i===0&&cam.aspect<.9)place(p,[.37,7,2],63)
   orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t))}:null
   if(i===8&&cam.aspect<.9)place(p,t,66)
@@ -243,7 +256,12 @@ function closePanels(){
  for(let k of ['sun','settings','locate'])$(k).classList.remove('on')
 }
 for(let [k,panel] of [['sun','lightPanel'],['settings','prefs'],['locate','chart']]){
- $(k).onclick=()=>{let show=$(panel).hidden;closePanels();$(panel).hidden=!show;$(k).classList.toggle('on',show);dirty=true;updateUI()}
+ $(k).onclick=()=>{let show=$(panel).hidden;closePanels();$(panel).hidden=!show;$(k).classList.toggle('on',show)
+  if(show&&panel==='chart'){
+   $('chart').scrollTop=0
+   layer(pos.y<-.1?(pos.x>100?2:1):0)
+  }
+  dirty=true;updateUI()}
 }
 function markOptions(){
  $('hud').classList.toggle('daylight',time===0&&season===0)
@@ -266,7 +284,7 @@ $('save').onclick=()=>{
 }
 window.addEventListener('resize',dimensions)
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target===query||e.isComposing)return
  let k=e.key.toLowerCase()
  if(e.target===seek&&k.startsWith('arrow'))return
  if(k===' '||k.startsWith('arrow'))e.preventDefault()
@@ -323,18 +341,64 @@ function inside(poly,x,z){
  }
  return result
 }
-const listed=[0,3,9,11,12,17,5,14,23,24]
+const listed=spots.flatMap((s,i)=>window.pictures[s[2]]?[i]:[])
+const query=$('query'),results=$('results')
+const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9一-龥]/g,'')
+function search(){
+ const value=normalize(query.value)
+ const order=[...new Set([...groups[4],...groups[1],...groups[2],...groups[3],...groups[0]])]
+ const rank=([name,,id,,,,note='',aliases=''])=>{
+  if(!value||normalize(name).includes(value)||id===value)return 0
+  if(normalize(aliases).includes(value))return 1
+  return normalize(note).includes(value)?2:3
+ }
+ const matched=order.filter(i=>rank(spots[i])<3).sort((a,b)=>rank(spots[a])-rank(spots[b]))
+ $('count').textContent=matched.length+' 处'
+ results.replaceChildren()
+ for(const i of matched){
+  const [name,,id,,,,note]=spots[i],item=document.createElement('button')
+  const title=document.createElement('span'),detail=document.createElement('small')
+  title.textContent=name
+  detail.textContent=(note||(['全园','C 区','D 区','大悦城','下沉层'][[1,2,3,4,0].find(n=>groups[n].includes(i))]))+(window.pictures[id]?' · 360°':'')
+  item.append(title,detail);item.dataset.place=id
+  item.onclick=()=>jump(i)
+  results.append(item)
+ }
+ if(!matched.length)results.textContent='没有匹配的地点，试试楼号或店名'
+ results.scrollTop=0
+}
+query.oninput=search
+query.onfocus=()=>keys.clear()
+query.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Enter')results.firstElementChild?.click()
+ if(e.key==='Escape'){e.preventDefault();closePanels();$('locate').focus()}
+}
+search()
+let floor=0,pickRoom
+function layer(n){
+ floor=n
+ for(const [i,b] of [...$('layers').children].entries()){
+  b.classList.toggle('active',i===n)
+  b.setAttribute('aria-pressed',String(i===n))
+ }
+ $('mapHelp').textContent=['点绿圈看全景，点空地移动','点名称进入 · 图书馆和咖啡店位置估测','点名称进入 · 铺位估测'][n]
+ map()
+}
+;[...$('layers').children].forEach((b,i)=>b.onclick=()=>layer(i))
 function map(){
  const c=$('plan').getContext('2d')
  c.shadowBlur=0;c.fillStyle='#203548';c.fillRect(0,0,1220,720)
  c.strokeStyle='#9dcecf30';c.lineWidth=2
  for(let i=0;i<1220;i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i,720);c.moveTo(0,i);c.lineTo(1220,i);c.stroke()}
  c.lineCap='round';c.lineJoin='round'
- for(let line of [[[-522,51],[166,52],[267,-49],[280,-119]],[[-135,-250],[-135,72]],[[-504,59],[-501,-245],[322,-245]],[[270,-54],[529,-58],[535,235],[354,273],[164,50]]]){
+ if(floor){pickRoom=floorPlan(c,floor,pos,yaw,spots[selected]?.[2]);return}
+ for(let line of [[[-522,51],[166,52],[267,-49],[280,-119]],[[-135,-250],[-135,72]],[[-504,59],[-501,-245],[322,-245]],[[270,-54],[529,-57],[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]],...roads]){
   c.beginPath();for(let [x,z] of line)c.lineTo(mx(x),mz(z))
   c.lineWidth=11;c.strokeStyle='#3d5567';c.stroke()
  }
  c.fillStyle='#152937';c.fillRect(mx(-39),mz(-71),60*scale,32*scale)
+ c.beginPath();for(let [x,z] of northVoid)c.lineTo(mx(x),mz(z));c.closePath();c.fill()
  for(let pts of footprints){
   c.beginPath();for(let [x,z] of pts)c.lineTo(mx(x),mz(z))
   c.closePath();c.fillStyle='#87a9b8';c.fill()
@@ -349,7 +413,7 @@ function map(){
  c.lineWidth=12;c.strokeStyle='#a46932';c.stroke()
  c.lineWidth=7;c.strokeStyle='#ffcb84';c.stroke()
  c.font='bold 32px system-ui';c.shadowColor='#0e1e2e';c.shadowBlur=5;c.textAlign='center'
- for(let [s,x,z] of [['C5',1,54],['C 区',74,-176],['C2 · C3',169,-23],['D 区',-313,-226],['D5',-355,-31],['D3',-298,-166],['大悦城',354,126]]){
+ for(let [s,x,z] of [['C5',1,54],['C 区',74,-176],['C1–C3',169,-23],['D 区',-313,-226],['D5',-355,-31],['D3',-298,-166],['D9',-439,-86],['大悦城',354,126]]){
   c.fillStyle='#fff';c.fillText(s,mx(x),mz(z))
  }
  for(let i of listed){
@@ -363,6 +427,11 @@ function map(){
 }
 $('plan').onclick=e=>{
  let r=e.currentTarget.getBoundingClientRect(),x=((e.clientX-r.x)*1220/r.width-608)/scale,z=((e.clientY-r.y)*720/r.height-358)/scale
+ if(floor){
+  const id=pickRoom(mx(x),mz(z))
+  if(id)jump(spots.findIndex(s=>s[2]===id))
+  return
+ }
  let closest=-1,min=small?32:18
  for(let i of listed){
   const [u,,v]=spots[i][3],d=Math.hypot(x-u,z-v)
@@ -375,14 +444,15 @@ $('plan').onclick=e=>{
 }
 function updateUI(){
  $('where').textContent=running?(alongBridge?'沿桥漫游':'自动导览'):spots[selected]?.[0]||(walking?'步行':'飞行')
- $('level').textContent=pos.y.toFixed(1)+' m'
+ const label=spots[selected]?.[6]||''
+ $('level').textContent=(!running&&/估测|示意/.test(label))?label:pos.y.toFixed(1)+' m'
  if(!$('chart').hidden)map()
 }
 const takes=[
  ['C5 双翼',[-53,75,124],[65,64,101],[0,3,-30],[0,5,-24],54,9],
  ['学院入口',[10,2.8,24],[-3,1.9,18.5],[0,6.7,-1],[0,5,-2],68,8],
  ['格栅长廊',[7.85,2.75,5],[5.31,3.2,-24],[4,6,-19],[-2,6,-43],73,9],
- ['下沉庭院',[-32,-3.3,-48.6],[-16,-2.5,-47.38],[2,4.7,-49],[6,5.7,-43],65,7],
+ ['C5 下沉广场',[-25,-3.48,-49.7],[-15,-3.47,-49.7],[-26,-2.21,-44.2],[-14,-2.23,-44.2],69,7],
  ['彩绘连桥',[-11.4,1.7,-63],[-11.4,2.7,-44],[-6,5,-37],[4,7,-21],69,8],
  ['跨街连廊',[165,11.03,54.3],[228,11.03,102.5],[270,11.6,134.65],[270,11.6,134.65],58,8],
  ['楼前长街',[79,10,14.7],[37,7.7,8.3],[30,6,-1],[6,7,-7],66,9],
@@ -397,7 +467,7 @@ const duration=takes.reduce((s,t)=>s+t[6],0)
 let alongBridge=false,swayYaw=0,swayPitch=0,pace=4
 const walkDuration=132
 const chapters=[
- [0,'D1 西端'],[.175,'D3 弯道'],[.28,'D5 岔口'],[.39,'两区连桥'],
+ [0,'D9 西南端'],[.175,'D3 弯道'],[.28,'D5 岔口'],[.39,'两区连桥'],
  [.47,'C 区北段'],[.62,'C2 北庭'],[.72,'C5 接驳口'],[.81,'东侧分岔'],
  [.86,'跨街连廊'],[.967,'大悦城二层']
 ]
@@ -514,7 +584,7 @@ function frame(stamp){
 async function start(){
  await Promise.all([loadMarks(),surfacesReady])
  $('wordmark').src=marks.academy.src
- dimensions();materials(leafMap());campus();district();finish()
+ dimensions();materials(leafMap());campus();district();finish();bakeCourts(model)
  tabs(1)
  function navigate(animate){
   const hash=location.hash.slice(1)

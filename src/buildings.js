@@ -15,9 +15,20 @@ function doors(x,side){
   for(let a of [-1,1]){
    box(a*2.24,.04,.63,.15,4.04,1.42,'965934')
    box(a*2.24,.02,1.35,.045,4.1,.042,'f1c397')
-   box(a*1.96,.25,.17,.41,2.54,.093,'cdaa72')
+   // Transom and sidelights belong to this doorway, not the curtain wall.
+   plane(a*1.893,.034,.118,.571,3.234,'304756','glass')
+   for(let y of [1.13,1.74]){
+    box(a*1.897,y,.166,.542,.578,.054,'c7a771')
+    label(a*1.897,y+.093,.196,.51,.374,(c,W,H)=>{
+     c.fillStyle='#efe0b7';c.fillRect(0,0,W,H)
+     text(c,y<1.7?'北京中关村学院':'中关村人工智能研究院',W/2,H*.51,H*.162,'#4e4237',undefined,550,W*.93)
+    },384,256)
+   }
    box(a*1.87,2.93,.17,.56,.025,.21,'fdf2be','lit')
   }
+  for(let i=-1;i<=1;i++)plane(i*1.439,3.335,.135,1.429,.63,'324b57','glass')
+  for(let k of [-.72,.72])box(k,3.335,.143,.032,.63,.054,steel)
+  plane(0,4.113,.133,4.61,.519,'384f61','glass')
   box(0,3.97,.65,4.64,.15,1.46,'915737')
   box(0,4.07,1.39,4.65,.047,.048,'fcd5a8')
   box(0,3.91,.72,3.46,.036,.079,'fff7dd','lit')
@@ -34,35 +45,52 @@ function doors(x,side){
   box(0,3.27,.22,3.27,.14,.09,'afb1ac')
   slab(0,.023,.88,3.21,1.24,'373c40')
   for(let i=0;i<15;i++)slab(0,.027,.34+i*.076,3.15,.026,'525454')
-  letters(0,4.13,.375,2.78,.84,side===1?'C5-1':'C5-2')
+  letters(0,4.134,1.316,2.56,.757,side===1?'C5-1':'C5-2')
  })
 }
-function windows(w,h,y,module,deep,style,edge=true){
+// Split the actual glass, frame and spandrel geometry around openings.
+// A tilted sash projects beyond the glazing, so it must fit an uncut bay.
+export function outsideOpening(left,right,gap){
+ if(!gap||right<=gap[0]||left>=gap[1])return [[left,right]]
+ return [[left,gap[0]],[gap[1],right]].filter(([lo,hi])=>hi-lo>.016)
+}
+function windows(w,h,y,module,deep,style,edge=true,gap=null){
  const n=Math.max(2,Math.round(w/module)),s=w/n
  for(let j=0;j<n;j++){
-  let x=(j+.5)*s-w/2,p=pick(panes)
-  plane(x,y,.014,s,h,p,'glass',undefined,[.67,.67,1,1])
-  box(x-s/2,y,.074,.061,h,.145,style===0?'6b6159':black)
-  if(deep){
-   box(x,y+h*.64,.073,s,.051,.085,'514f4d')
-   if(rnd()<.047){
-    let a=x-s*.45,b=x+s*.45,T=y+h*.64,B=T-1.13
-    face([[a,B,.42],[b,B,.42],[b,T,.119],[a,T,.119]],'426581','glass')
-    for(let u of [a,b])beam([u,B,.42],[u,T,.12],.037,'292f35')
+  const start=j*s-w/2,end=start+s,p=pick(panes)
+  const vent=deep&&rnd()<.047
+  for(const [a,b] of outsideOpening(start,end,gap)){
+   const x=(a+b)*.5,width=b-a
+   plane(x,y,.014,width,h,p,'glass',undefined,[.67,.67,1,1])
+   box(a+.026,y,.074,.052,h,.145,style===0?'6b6159':black)
+   if(!deep)continue
+   box(x,y+h*.64,.073,width,.051,.085,'514f4d')
+   if(vent&&y>=4&&Math.abs(width-s)<.001){
+    const l=x-s*.45,r=x+s*.45,T=y+h*.64,B=T-1.13
+    face([[l,B,.42],[r,B,.42],[r,T,.119],[l,T,.119]],'426581','glass')
+    for(let u of [l,r])beam([u,B,.42],[u,T,.12],.037,'292f35')
     box(x,B,.42,s*.93,.048,.041,'20282b')
    }
   }
  }
  if(edge)box(w/2,y,.077,.06,h,.154,black)
 }
+function crosspiece(w,y,z,h,d,color,gap){
+ for(const [l,r] of outsideOpening(-w/2,w/2,gap))box((l+r)*.5,y,z,r-l,h,d,color)
+}
 function mainFront(w,side,rear=false,short=false){
  // Four storeys set between a continuous sill and a coping line.
  const h=18.9
  box(0,0,-.35,w,h,.655,'bdb8ae')
- for(let y of [0,4.62])windows(w,4.61,y,1.62,true,1)
- for(let y of [9.36,13.8])windows(w,4.43,y,1.54,true,0)
- for(let y of [4.05,8.59,13.09])box(0,y,.072,w,.55,.092,'374650')
- for(let y of [0,4.61,9.25,13.76])box(0,y,.123,w,.085,.16,'726b62')
+ const entry=side*(-w/2+5.35)
+ const threshold=!short&&!rear?[entry-2.3,entry+2.3]:null
+ const landing=short&&side===1?[-6.64,-.54]:null
+ windows(w,4.61,0,1.62,true,1,true,threshold)
+ windows(w,4.61,4.62,1.62,true,1)
+ windows(w,4.43,9.36,1.54,true,0,true,landing)
+ windows(w,4.43,13.8,1.54,true,0)
+ for(let y of [4.05,8.59,13.09])crosspiece(w,y,.072,.55,.092,'374650',y===4.05?threshold:null)
+ for(let y of [0,4.61,9.25,13.76])crosspiece(w,y,.123,.085,.16,'726b62',y===0?threshold:null)
  const mid=short?0:(rear?2.1*side:-.3*side),sw=short?w*.56:w*.47
  at(mid,0,0,()=>{
   if(!short)for(let y of [0,3.64,8.14])box(0,y,.155,sw,y===0?.57:1.41,.25,limestone)
@@ -70,7 +98,7 @@ function mainFront(w,side,rear=false,short=false){
   if(!short)for(let j=0;j<=n;j++)box(-sw/2+j*sw/n,0,.147,j%3===0?1.04:.62,9.22,.267,limestone)
   for(let i of [-1,1])box(i*(sw*.5+.84),0,.15,1.25,9.24,.27,'b77450')
  })
- if(!short&&!rear)doors(side*(-w/2+5.35),side)
+ if(threshold)doors(entry,side)
  const n=Math.round((w-2.4)/1.53)
  for(let j=0;j<n;j++){
   let u=-w/2+1.2+(j+.5)*(w-2.4)/n
@@ -171,21 +199,39 @@ export function c5(){
 export function companion(x,z,a,w,d,style=0){
  at(x,z,a,()=>{
   const h=18.6
-  box(0,0,-d/2,w-.32,h-.28,d-.32,'505563')
-  block(0,-d/2,w,d,h+.7)
+  const hall=style==='C7'
+  if(hall){
+   // C7's ground floor is a walkable interior study. Keep only the
+   // upper storeys solid and preserve the clear opening between jambs.
+   box(0,4.46,-d/2,w-.32,h-4.74,d-.32,'505563')
+   block(0,-d/2,w,d,h+.7,4.46)
+   for(let sign of [-1,1]){
+    block(sign*(w/4+1),0,w/2-2,.18,4.46,0,false)
+    block(sign*(w/2-.2),-d/2,.22,d,4.46,0,false)
+    box(sign*2.12,.02,.18,.24,3.58,.68,'8e6848')
+    box(sign*2.032,.04,.532,.041,3.53,.042,'dfc89b')
+   }
+   block(0,-d,w,.16,4.46,0,false)
+   box(0,3.58,.63,4.74,.27,1.66,'79573f')
+   box(0,3.52,.9,3.45,.059,.09,'fff0dc','lit')
+   letters(0,3.88,1.41,2.91,.56,'C7')
+  }else{
+   box(0,0,-d/2,w-.32,h-.28,d-.32,'505563')
+   block(0,-d/2,w,d,h+.7)
+  }
   for(let j=0;j<4;j++){
    let l=j%2?d:w
    at(j===1?w/2:j===3?-w/2:0,j%2?-d/2:j===2?-d:0,-PI/2*j,()=>{
     for(let f=0;f<4;f++){
      let y=f*4.5
-     windows(l,4.5,y,1.86,false,0)
+     windows(l,4.5,y,1.86,false,0,true,hall&&j===0&&f===0?[-2.08,2.08]:null)
      box(0,y+3.81,.09,l,.7,.19,f===1?bronze:'566678')
     }
     for(let s of [-1,1])box(s*(l/2-.55),0,.27,1.24,h,1.09,'eaded0')
     box(0,17.78,.29,l+.33,.95,1.41,ivory);box(0,8.14,.25,l+.31,1.24,1.2,bronze)
     for(let j=1;j<l/4.63;j++){
      let px=j*4.63-l/2
-     box(px,0,.2,.52,8.14,.48,limestone)
+     if(!hall||Math.abs(px)>2.48)box(px,0,.2,.52,8.14,.48,limestone)
      box(px,9.25,.27,1.02,8.58,.62,j%3===1?'dbac84':limestone)
     }
     if(j===0)letters(-l*.36,16.84,.94,2.7,1.31,style)

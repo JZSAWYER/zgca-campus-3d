@@ -185,11 +185,15 @@ function glazing(w,b,h,z,pitch=1.84,col='405869'){
  for(let i=0;i<=n;i++)plane(w*(i/n-.5),b,z+.034,.083,h,joint)
  for(let y=b+3.15;y<b+h-.25;y+=3.15)plane(0,y,z+.035,w,.09,joint)
 }
-function shops(w){
+function shops(w,portal=false){
  glazing(w,.08,6.44,.084,1.63)
  box(0,.02,.07,w,.18,.34,'65605b')
- box(0,6.21,.4,w,.53,1.48,basalt)
- plane(0,6.27,1.15,w,.053,'ffe4af','lit')
+ const strip=(x,l)=>{
+  box(x,6.21,.4,l,.53,1.48,basalt)
+  plane(x,6.27,1.15,l,.053,'ffe4af','lit')
+ }
+ if(portal)for(const s of [-1,1])strip(s*(w+11.28)/4,(w-11.28)/2)
+ else strip(0,w)
  for(let x=-w/2+5;x<w/2;x+=8.7){
   box(x,.02,.16,.26,6.18,.36,'5e5c58')
   plane(x-2.5,.27,.134,2.36,3.31,'3b5262','glass')
@@ -303,8 +307,38 @@ function ribs(w,h,baseY,z){
   }
  }
 }
-function mediaWall(w){
+// East entrance, seen from the street. The paired two-storey shop windows
+// and the projecting left-hand bay follow 10 Design's opening photographs.
+function eastShops(w){
+ for(const s of [-1,1]){
+  const left=s<0,x=s*w*.291,L=w*.388,z=left?1.83:.89,h=left?13.51:10.28
+  at(x,0,0,()=>{
+   box(0,.06,z/2,L,h,z-.1,'313b41')
+   plane(0,.14,z,L,h-.08,'4b6571','glass')
+   for(let i=0;i<=14;i++)box((i/14-.5)*L,.14,z+.048,.091,h-.07,.126,'454c4a')
+   for(const y of [4.88,6.46,10.04,12.25])if(y<h)plane(0,y,z+.128,L,.087,'303b42')
+   for(let i=-6;i<=6;i++)plane(i*L/14,4.98,z+.182,L/14-.1,1.19,left?'ab8414':'a8b3ae')
+   if(left){
+    plane(0,.17,z+.193,L,.79,'294f53')
+    plane(0,1.14,z+.194,L,.132,'e7b228','lit')
+    for(let i=-6;i<7;i++)plane(i*L/14,2.61,z+.207,L/14-.18,.058,'ffc844','lit')
+    box(0,3.18,z+.215,4.54,1.68,.57,'242924')
+    label(0,3.3,z+.524,3.81,1.43,(c,W,H)=>text(c,'KKV',W/2,H*.53,H*.98,'white','Arial',600,W*.91),384,144)
+    tradeDoors(0,.065,z+.224,3.71)
+   }else{
+    tradeDoors(-1.43,.065,z+.233,4.06)
+    label(-1.43,3.75,z+.28,1.51,1.51,(c,W,H)=>{
+     c.fillStyle='#101b34';c.fillRect(0,0,W,H)
+     text(c,'GAP',W/2,H*.528,H*.82,'#fff','Georgia',500,W*.8)
+    },192,192)
+    label(-L*.35,.24,z+.264,4.3,2.78,(c,W,H)=>text(c,'G A P',W/2,H*.52,H*.96,'#f7f5eb','Georgia',500,W*.94),384,248)
+   }
+  })
+ }
+}
+function mediaWall(w,east){
  glazing(w,6.55,9.63,.11,2.54)
+ if(east)eastShops(w)
  box(w*.207,10.3,.65,w*.586,19.75,1.36,ashlar)
  at(w*.214,1.37,0,()=>sandstone(w*.57,10.41,19.51,.02))
  joy(w*.355,22.52,1.67,13.17)
@@ -340,9 +374,9 @@ function mallWall(w,i){
  plane(0,-.09,0,w,28.89,'c0b9aa')
  block(0,-.25,w,.57,29.25,0,false)
  if(i===3){entrance(w);return}
- shops(w)
+ shops(w,i===7||i===13)
  if(i===2||i===4){gable(w,i===2);return}
- if(i===7||i===13){mediaWall(w);return}
+ if(i===7||i===13){mediaWall(w,i===7);return}
  if(i===8||i===12){campusWing(w,i===8);return}
  if(i>=9&&i<=11){atriumFront(w);return}
  if(i===1||i===5){
@@ -406,6 +440,7 @@ function campusWing(w,right){
   const ad=right?10.78:0
   insetRibs(s*((w-l)/2-ad/2),l-ad-.3,Y+j*(H-Y)/2,(H-Y)/2)
  }
+ if(!right)joy(-w*.366,22.48,1.02,12.44)
  if(right){
   box(w*.5-5.41,Y,.63,10.66,H-Y,1.21,'423346')
   label(w*.5-5.41,Y+.1,1.28,10.48,H-Y-.2,(c,W,H)=>{
@@ -561,7 +596,12 @@ function luna(){
      c.bezierCurveTo(W*.1,-H*.25,W*.47,-H*.25,W*.5,H*.81)
      c.bezierCurveTo(W*.53,-H*.25,W*.9,-H*.25,W*.91,H*.91);c.stroke()
     },256,256)
-    label(0,5.74,.243,9.57,1.42,(c,W,H)=>text(c,'McDonald’s',W/2,H/2,H*.84,'#fff'),512,96)
+    // The cycle shop occupies the ground floor of the LUNA pavilion.
+    box(0,4.07,.36,7.94,1.22,.62,'293338')
+    label(0,4.18,.702,7.62,.96,(c,W,H)=>{
+     c.transform(1,0,-.22,1,H*.11,0)
+     text(c,'SPECIALIZED',W/2,H*.53,H*.93,'white','Arial',800,W*.95)
+    },768,96)
     tradeDoors(.04,.071,.22,4.19)
     if(front){
      tradeDoors(.04,deckY,.22,4.19)
@@ -632,7 +672,7 @@ function promenade(){
  for(let i=0;i<7;i++)slab(L-3+i*.44,y+.027,.62,.037,2.05,'eee4d7')
  slab(15.16,y+.017,-2.155,30.32,.39,'977157')
  for(let x=.18;x<L;x+=.31)slab(x,y+.026,-2.155,.019,.385,'76563f')
- for(let [u,v] of [[10,0],[25,.08],[20,-14.6],[38,-29.6],[48.8,-46],[37,-7],[58,-15],[77,-13.6]]){
+ for(let [u,v] of [[10,0],[25,.08],[25.9,-19.26],[38,-29.6],[48.8,-46],[37,-7],[58,-15],[77,-13.6]]){
   pole(u,.025,v,.418,deckY-2.21,'b7ad9c',12)
   for(let s of [-1,1])beam([u,deckY-3.83,v],[u,deckY-.93,v+s*2.67],.275,'b7ad9c')
  }
@@ -675,7 +715,27 @@ function plaza(){
    for(let k=-2;k<=2;k++)slab(x,.48,k*.187,2.92,.026,'835633')
   }
  })
- for(let [x,z,a] of [[291,31,2.174],[319,217,.64],[459,117,-1.633]]){
+ // The open forecourt in front of KKV / GAP has a clear sightline to
+ // the entrance. Keep the trees along the sides, outside its glass bays.
+ at(318,219,Math.atan2(38,50),()=>{
+  for(let k=0;k<6;k++){
+   for(let j=-12;j<=12;j++){
+    if(Math.abs(j)-k>8)continue
+    slab(j*1.57+(k%2)*.78,.037,6+k*1.57,.48,.48,(j+k)%3?'bbafa4':'cfc2b7')
+   }
+  }
+  for(let s of [-1,1]){
+   for(let j=0;j<12;j++)pole((j+2)*2.2*s,.03,30.88,.083,.72,'767576',7)
+   for(let k=0;k<3;k++){
+    const x=32.3*s,z=12.2+k*7.7
+    box(x,.03,z,3.45,.285,6.81,'a69c8f')
+    slab(x,.326,z,3.06,6.43,'abba88','lawn',3.2)
+    tree(x,z,6.66+k*.62,.33,0,0)
+    for(let j=-2;j<=2;j++)box(x-s*(1.63+j*.088),.364,z,.083,.107,3.45,'986743')
+   }
+  }
+ })
+ for(let [x,z,a] of [[291,31,2.174],[459,117,-1.633]]){
   at(x,z,a,()=>{
    for(let k=0;k<5;k++)slab(0,.036,9.3+k*4.2,42,.106,'a6a29b')
    for(let j=0;j<11;j++)slab(j*3.24-16.2,.035,17,.13,28.7,'b0aaa0')
@@ -710,10 +770,129 @@ function plaza(){
   })
  }
 }
+// East garden. The oval lawn, surrounding walk and curved beds follow the
+// aerial outline. The event stage, ice slides and temporary stalls change
+// with the season, so only the permanent landscape is modelled here.
+function breezeLawn(){
+ section('Joy City · 微风草坪')
+ poly([[365,203],[375,193],[466,191],[515,204],[517,227],[365,263]],.027,'ddd7cd','pave',0,6)
+ at(428.4,220,-.235,()=>{
+  const arc=(a,b,start=0,stop=2*PI,n=64)=>Array.from({length:n},(_,i)=>{
+   const t=start+(stop-start)*i/n
+   return [a*Math.cos(t),b*Math.sin(t)]
+  })
+  const ribbon=(a,b,c,d,y,col,start=0,stop=2*PI,m='solid')=>{
+   const n=64,p=arc(a,b,start,stop,n),q=arc(c,d,start,stop,n)
+   p.push([a*Math.cos(stop),b*Math.sin(stop)]);q.push([c*Math.cos(stop),d*Math.sin(stop)])
+   for(let i=0;i<n;i++){
+    const row=[p[i],p[i+1],q[i+1],q[i]]
+    face(row.map(([x,z])=>[x,y,z]),col,m,row.flatMap(([x,z])=>[x/5,z/5]),[0,1,0])
+   }
+  }
+  poly(arc(35.7,21.42),.091,'99ab79','lawn',.055,5)
+  poly(arc(32.37,18.01),.123,'e8e3db','pave',0,4.6)
+  poly(arc(22.41,11.32),.136,'b5d282','lawn',0,5.16)
+  ribbon(22.45,11.34,22.78,11.67,.147,'827a6e')
+  ribbon(25.9,14.68,26.44,15.14,.149,'aba092')
+  for(let i=0;i<4;i++){
+   const a=22.7+i*.78,b=11.67+i*.83,t=1.075+i*.07,y=.315+i*.176
+   const p=[...arc(a,b,-t,t,27),...arc(a+.79,b+.85,t,-t,27)]
+   poly(p,y,'d2c4b5','solid',.196)
+   ribbon(a,b,a+.09,b+.09,y+.009,'97806f',-t,t)
+  }
+  for(let i=0;i<39;i++){
+   const t=i*2*PI/39
+   if(Math.abs(Math.sin(t))<.3||Math.abs(Math.cos(t))<.15)continue
+   at(30.12*Math.cos(t),16.35*Math.sin(t),Math.atan2(16.35*Math.cos(t),-30.12*Math.sin(t)),()=>{
+    box(0,.126,0,3.27,.437,1.82,'b6ada0')
+    box(0,.569,0,3.1,.28,1.68,['75945c','8b9e52','719255'][i%3],'lawn')
+    if(i%4===2)tree(0,0,4.3+.71*(i%3),.69,0,0)
+    if(i%3===1){
+     box(0,.134,1.15,2.74,.25,.41,'716c62')
+     for(let k=-2;k<=2;k++)box(0,.388,1.15+.104*k,2.78,.091,.096,'a5764d')
+    }
+   })
+  }
+  for(let i=0;i<21;i++){
+   const a=i*2*PI/21
+   if(Math.abs(Math.cos(a))<.16)continue
+   const x=Math.cos(a)*34.19,z=Math.sin(a)*19.67
+   pole(x,.094,z,.074,4.2,'474944',6)
+   pole(x,4.28,z,.36,.08,'ffdfae',9,.39,'lit')
+   pole(x,4.36,z,.39,.08,'494b44',9)
+  }
+ })
+ // The small, pale curved recreation court lies south of the oval.
+ at(385.4,234,-.235,()=>{
+  const shape=rounded([[-11,6],[-12,-1],[-4,-7],[4,-9],[9,-6],[8,6]],3)
+  poly(shape,.198,'d9d6cf','pave',.16,4)
+  for(const [x,z,r] of [[3,-3,4.65],[-2,-1,3.34]]){
+   for(let j=0;j<36;j++){
+    const p=(k,d,y)=>[x+d*Math.cos(k*PI/18),y,z+d*Math.sin(k*PI/18)]
+    const h=.28+Math.sin(j*PI/36)*.45
+    face([p(j,r-1.38,.209),p(j+1,r-1.38,.209),p(j+1,r,h),p(j,r,h)],'ccc4be')
+    beam(p(j,r,h),p(j+1,r,h),.062,'ada9a4')
+   }
+  }
+ })
+}
+function pickup(x,z,a,name){
+ at(x,z,a,()=>{
+  for(const s of [-1,1]){
+   const bed=s*3.14
+   box(bed,.034,0,4.2,.136,1.54,'bfb7ab')
+   slab(bed,.18,0,4.03,1.39,'b2bf7c','lawn',3)
+   for(let j=-3;j<=3;j++){
+    pole(bed+j*.522,.192,.283*Math.cos(j*2),.442,.25+(1+Math.cos(j))*.11,j%2?'729050':'92aa5e',8,.27)
+   }
+  }
+  box(0,.034,0,.87,2.54,.22,'d85d1a')
+  box(0,.043,0,.94,.12,.36,'535044')
+  for(const side of [0,PI])at(0,0,side,()=>{
+   label(0,.168,.129,.847,2.38,(c,W,H)=>{
+    c.fillStyle='#f7741d';c.fillRect(0,0,W,H)
+    c.fillStyle='#fffcf0';c.fillRect(0,0,W,.31*H)
+    c.strokeStyle='#fd7210';c.lineWidth=W*.119;c.beginPath()
+    c.moveTo(W*.225,H*.091);c.lineTo(W*.225,H*.16)
+    c.bezierCurveTo(.225*W,.281*H,.775*W,.281*H,.775*W,.16*H)
+    c.lineTo(.775*W,.091*H);c.lineTo(.23*W,.091*H);c.stroke()
+    text(c,'滴滴车站',W/2,.403*H,W*.182,'white')
+    text(c,'海淀大悦城',W/2,.605*H,W*.158,'white')
+    text(c,name,W/2,.702*H,W*.143,'white')
+    text(c,'上车点',W/2,.896*H,W*.146,'white')
+   },256,720)
+  })
+  block(0,0,.87,.24,2.56,0,false)
+ })
+}
+function outerStreets(){
+ section('Joy City · Street')
+ drive([271,-54],[529,-57],16,.045,true)
+ drive([529,-57],[532,237],17,.043,true)
+ // The street curves around the residential blocks on the eastern edge.
+ const edge=[[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]]
+ for(let i=1;i<edge.length;i++)drive(edge[i-1],edge[i],i<3?15:13,i%2?.046:.043,true)
+ for(let i=1;i<edge.length-1;i++){
+  const [x,z]=edge[i]
+  pole(x,.029,z,i<3?7.52:6.52,.02,'adaaad',24,i<3?7.52:6.52,'road')
+ }
+ for(const [x,z,a,w] of [[531.8,219,PI*.5,17],[515,241.2,-.24,15],[284,297.8,-.24,15],[260.5,285.1,1.21,13],[172,67,1.15,13],[529,-39,PI*.5,17],[511,-56.8,0,16],[287,-54.2,0,16]]){
+  at(x,z,a,()=>{
+   for(let j=0;j<Math.floor(w/.86);j++)slab(0,.082,(j+.5)*.86-w*.5,4.82,.4,'f8f5e5')
+   for(let s of [-1,1]){
+    slab(s*3.41,.076,s*w*.252,.24,w*.438,'f5eddc')
+    for(let k=0;k<5;k++)pole((k-2)*1.17,.046,s*(w*.5+.74),.089,.72,'636660',7)
+   }
+  })
+ }
+ // Locations recorded in the mall's opening-day ride pick-up diagram.
+ pickup(507.6,223.3,-.24,'东北侧')
+ pickup(272.7,20.35,2.187,'西南侧入口')
+}
 function mall(){
  section('North · Joy City')
  const shape=[[309,3],[374,57],[453.5,51.4],[456.6,97.6],[459.2,137.1],[462.5,186.7],[379,190],[343,238],[293,200],[340.7,135.8],[359.1,132.2],[357.5,116.1],[337.4,113],[270.2,60]]
- poly([[281,-22],[474,15],[521,43],[525,202],[342,260],[230,144],[220,35]],.021,'e6dfd1','pave',0,6)
+ poly([[281,-22],[474,15],[515,43],[514,213],[353,257],[321,265],[284,277],[261,248],[235,189],[225,147],[220,35]],.021,'e6dfd1','pave',0,6)
  footprints.push(shape)
  poly(shape,28.8,'dfdcd7','roof',0,8)
  for(let i=0;i<shape.length;i++)span(shape[(i+1)%shape.length],shape[i],w=>mallWall(w,i))
@@ -730,14 +909,10 @@ function mall(){
    }
   })
  }
- drive([271,-54],[528,-58],16,.045,true)
- drive([529,-57],[535,235],17,.043,true)
- drive([534,235],[354,273],15,.044,true)
- drive([354,273],[298,253],13,.045,true)
- drive([298,253],[220,159],13,.044,true)
- drive([220,159],[164,50],13,.045,true)
+ breezeLawn()
+ outerStreets()
  for(const row of [[265,12,27,12,-.94,6],[247,68,30,12,1,6],[249,96,23,8,1,5],
- [436,22,52,18,.07,7],[487,63,72,15,1.49,11],[496,179,66,18,1.51,8],[398,222,58,15,-.23,8]])grove(...row)
+ [436,22,52,18,.07,7],[487,63,72,15,1.49,11],[496,179,66,18,1.51,8],[443,242,35,5,-.23,7]])grove(...row)
  section('East · gardens')
  for(const row of [[-118,86,24,13,1.55,7],[-79,141,18,9,-.64,5],[-51,152,20,8,.79,6],[-30,116,21,12,.71,6],
  [12,126,34,11,.66,8],[49,89,29,12,-1.43,8],[78,132,20,10,1.07,5],[107,148,59,16,1.03,10],

@@ -8,6 +8,18 @@
 
 院名、院徽和标准色依据两院视觉识别手册，建筑标牌、旗面和商标仅用于场景识别，权利归各自权利人。模型为个人制作，未获官方实测认证。网页全景均为三维场景的 Cycles 渲染。
 
+## 下沉广场、门店与室内
+
+- [校区调研报道](https://finance.sina.cn/2025-06-24/detail-infcaxkw9065603.d.html?vt=4)提到下沉广场、食堂和健身房。学院已发布照片提供了 C5 门头、下沉层楼梯、餐厅导向牌及永丰派出所学院警务室与 AI 港湾相邻的依据。这里建的是学院警务室，室内仅作接待空间示意。
+- [北京日报的学院报道](https://news.bjd.com.cn/2026/04/03/90080844.shtml)提到图书馆。图书馆、Tims 的楼层和入口未核实，模型将其暂置 C5 下沉广场。餐厅档口、招贴内容和座位布局为示意。
+- 通过[腾讯地图园区图](https://map.qq.com/?center=116.226100,40.089600)比对公寓区轮廓与地点名。卓悦泳馆参考[场馆页面的前台图](https://huodong.com/venue/detail/gloedf)。泳道数量、池长、悦力、SWANS 和 BINGHUN 的室内与铺位分隔均为估测。B1 仅表示模型楼层。
+- 抱朴诚之茶舍的深色招牌、玻璃门脸和门侧红联参考[百度地图的公开检索缩略图](https://map.baidu.com/search/抱朴诚之茶舍/@12939233.845,4851965.09,19z?querytype=s&wd=抱朴诚之茶舍&c=131)。室内山水画与陈设为模型原创。银河太空舱点位来自[门店检索](https://map.baidu.com/search/银河太空舱机器人零售店%20北纬社区)，机械臂和货架参考[产品资料](https://www.galbot.com/g1/)与[公开报道](https://news.bjd.com.cn/2026/01/25/11545723.shtml)。
+- [学院官网视频](https://www.bza.edu.cn/adminapi/public/file/4ccc2702e82bde8235feb95dc9c0ad3a.mp4)约 1 分 13 秒、1 分 40 秒可见蓝色柱套、长条照明与白色工位。[国际青年论坛视频](https://www.bza.edu.cn/adminapi/public/file/d5a5ed48c3b02e9f3805148c85aebbb7.mp4)约 28 至 46 秒可见报告厅木饰面、三块屏幕与桌椅。两处室内样本暂设在 C7，视频不足以定位楼座和楼层。屏幕、图示和文字自行绘制。
+- D 区楼号与连廊端点依据[腾讯地图](https://map.qq.com/?center=116.225000,40.086970)和[停车导引](https://m.sohu.com/a/839888815_121117452)修订。D2 与 D5 用途参考[北京市科委、中关村管委会的活动信息](https://kw.beijing.gov.cn/ztzl/2026zgclt/2026zgcltwdlt/2026zgcltpthd/202603/t20260323_4564217.html)。C 区门牌保留实拍的 C5-1 与 C5-2，地图南翼部分点位使用 C9，门牌和楼号的对应关系仍待核实。
+- 商场临街店面、街角和微风草坪参照[建筑项目图片](https://www.archina.com/index.php?a=show&g=works&id=157971&m=index)、[开业报道](https://xinwen.bjd.com.cn/content/s67695d5ad5def799cd81b0d7.html)和[网约车上车点示意](https://static.bjd.com.cn/dams-res/mps/image/202412/19/67636f05d5deb5f0efe99178.png)。店铺会有变动，模型不代表实时营业状态。
+
+以上资料用于辨认外观和相对位置。模型未收录导航底图、原始照片、视频帧、个人信息或访问凭据。
+
 ## 渲染
 
 - [Three.js](https://threejs.org/) 使用 MIT 许可，全文见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。

@@ -14,7 +14,7 @@ const court=[76.5,-49.7]
 const c5=[88.5,-23.4]
 const fork=[117.1,33.9]
 
-// Keep the running line on the outside of the C6 / C7 group. Crossing the
+// Keep the running line on the outside of the C8 / C7 group. Crossing the
 // inner court would put an elevated deck directly above its glass bridges.
 const spine=[
  districtLine,[-146.2,-94.4],[-137.2,-88.85],[-130.6,-87.92],[-120.5,-90.13],

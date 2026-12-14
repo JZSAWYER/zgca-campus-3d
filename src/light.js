@@ -1,3 +1,4 @@
+import {atlas,indirect} from './indirect.js'
 import * as T from 'three'
 import {V,canvas,model,mats,rnd,pick,decals} from './geometry.js'
 import {decoded,surfacesReady} from './surfaces.js'
@@ -146,7 +147,7 @@ function probe(x,y,z,resolution){
  return camera
 }
 const probeA=probe(0,7,7,512),probeB=probe(-5,7,-54,384),probeD=probe(-344.5,7,-61.5,384)
-const probes={...shared,exterior:uniform(probeA.renderTarget.texture),garden:uniform(probeB.renderTarget.texture),boulevard:uniform(probeD.renderTarget.texture),plaza:uniform(probeA.renderTarget.texture)}
+const probes={...shared,courtLight:uniform(atlas),exterior:uniform(probeA.renderTarget.texture),garden:uniform(probeB.renderTarget.texture),boulevard:uniform(probeD.renderTarget.texture),plaza:uniform(probeA.renderTarget.texture)}
 let mallPending=true,probeMall
 // The guided routes always pass the glazed plaza. Prepare reflections
 // during setup so the six cubemap passes don't interrupt the crossing.
@@ -208,6 +209,7 @@ function material(kind,options={},shader='',before=''){
   Object.assign(s.uniforms,probes,coverage)
   s.vertexShader='varying vec3 wp;varying vec2 tex;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n wp=position;tex=uv;')
   s.fragmentShader=`varying vec3 wp;varying vec2 tex;uniform vec3 sunVec,high,low,warm; uniform float evening,autumn,snow;
+  uniform sampler2D courtLight;
   uniform samplerCube exterior,garden,boulevard,plaza;
   float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
   // Average an unresolved procedural detail over the screen pixel's footprint.
@@ -241,7 +243,7 @@ export function materials(leaves){
  float panel=dot(wp.xz,vec2(1.,1.));
  float wear=grainAA(vec2(panel*5.,wp.y*33.));
  float joint=mix(pow(abs(sin(panel*2.47+.14)),93.),.083,smoothstep(.028,.14,fwidth(panel)));
- float edgeDirt=.22*exp(-max(wp.y,.0)*2.6);
+ float edgeDirt=.22*exp(-abs(wp.y+(wp.y<-.1?(wp.x>100.?4.65:5.24):0.))*2.6);
  float bias=dot(diffuseColor.rgb,vec3(.25,.69,.06));
  float grit=grainAA(vec2(panel+wp.y*.15,wp.y+wp.z*.217)*138.);
  float cloud=.032*sin(panel*2.8+.15*wp.y)*sin(wp.y*1.1)+.024*cos(2.3*panel-.5*wp.y);
@@ -252,12 +254,36 @@ export function materials(leaves){
  float rim=pow(max(dot(reflect(normalize(wp-cameraPosition),wn),sunVec),0.),24.);
  outgoingLight+=reflectedLight.directDiffuse*rim*(.3+brushed*.8);
  float railLight=exp(-abs(wp.y-8.74)*3.)*step(abs(wp.x),74.)*step(-42.,wp.z)*step(wp.z,2.);
+ ${indirect}
  outgoingLight+=evening*railLight*vec3(.68,.34,.087);
- `,`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.96,1.),snow*smoothstep(.62,.97,inverseTransformDirection(normalize(vNormal),viewMatrix).y)*.86);`)
- material('signStone',{},'outgoingLight+=diffuseColor.rgb*(.09+evening*.39);')
+ `,`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.96,1.),snow*step(-.05,wp.y)*smoothstep(.62,.97,inverseTransformDirection(normalize(vNormal),viewMatrix).y)*.86);`)
+ // The six lanes share one plane. Project the strip lights into it in
+ // pool-local metres and break up their reflections with short waves.
+ material('poolWater',{},`
+ vec2 at=(tex-.5)*vec2(14.325,25.1);
+ mat2 local=mat2(.3427,-.9394,.9394,.3427);
+ vec3 eye=normalize(cameraPosition-wp);
+ vec2 e=local*eye.xz;
+ float ny=clamp(eye.y,.035,1.);
+ float a=sin(dot(at,vec2(7.,13.))+.8*sin(at.x*4.2));
+ float b=sin(dot(at,vec2(-9.3,20.1))+.65*sin(at.y*9.));
+ float nearWave=1.-smoothstep(.035,.3,fwidth(at.y));
+ vec2 slope=vec2(.012*a-.01*b,.016*a+.018*b)*nearWave;
+ vec2 p=at+3.72*(2.*slope-e)/max(.027,ny+2.*dot(slope,e));
+ float lamp=band((p.y+17.3)/2.3,.96,.08)*smoothstep(.85,1.12,abs(p.x))*(1.-smoothstep(7.3,7.7,abs(p.x)));
+ float wall=1.-smoothstep(12.5,13.6,abs(p.y));
+ float fresnel=.022+.83*pow(1.-ny,5.);
+ float focus=pow(max(0.,1.-abs(a+b)),6.)*nearWave;
+ float grout=max(band(at.x*4.,0.,.025),band(at.y*4.,0.,.025));
+ vec3 water=vec3(.016,.238,.316)*(.91+.09*a+.18*focus-.13*grout);
+ vec3 above=mix(vec3(.116,.173,.205),vec3(.30,.302,.286),wall);
+ above+=vec3(2.2,2.09,1.87)*wall*lamp;
+ outgoingLight=mix(water,above,fresnel);
+ `)
+ material('signStone',{},indirect+'outgoingLight+=diffuseColor.rgb*(.09+evening*.39);')
  material('paint')
  material('line')
- material('lit',{},'outgoingLight+=diffuseColor.rgb*(.23+evening*2.4);')
+ material('lit',{},'outgoingLight+=diffuseColor.rgb*((wp.y<0.?1.4:.23)+evening*2.4);')
  material('rail',{transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide},'outgoingLight+=vec3(.045,.095,.13);')
  material('glass',{},`
  vec3 wn=inverseTransformDirection(normal,viewMatrix);
@@ -320,10 +346,10 @@ export function materials(leaves){
   lawn:`vec2 soil=wp.xz*mat2(.021,.039,-.039,.021);
    vec3 patchColor=texture2D(map,soil).rgb;
    outgoingLight*=clamp(vec3(.70,.66,.78)+patchColor*vec3(1.51,1.25,2.3),.64,1.48);`,
-  pave:`float fine=grainAA(wp.xz*209.);
+  pave:indirect+`float fine=grainAA(wp.xz*209.);
    outgoingLight*=1.+(fine-.5)*.09*(1.-smoothstep(4.,14.,distance(wp,cameraPosition)));`
  }
- for(let k of ['pave','road','roof','lawn'])material(k,{map:stone(k)},detailPass[k]||'',`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.92,1.),snow*${{pave:'.35',lawn:'.92',roof:'.9',road:'.065'}[k]});`)
+ for(let k of ['pave','road','roof','lawn'])material(k,{map:stone(k)},detailPass[k]||'',`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.92,1.),snow*step(-.05,wp.y)*${{pave:'.35',lawn:'.92',roof:'.9',road:'.065'}[k]});`)
  mats.shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,vertexColors:true,map:canvas(128,128,c=>{
   let g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'#151924a0');g.addColorStop(.57,'#20243353');g.addColorStop(1,'#20263300');c.fillStyle=g;c.fillRect(0,0,128,128)
  })})

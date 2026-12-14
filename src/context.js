@@ -1,3 +1,5 @@
+import {groundPlate} from './geometry.js'
+import {northVoid} from './lowerNorth.js'
 import {greenbelt} from './greenbelt.js'
 import {surround} from './surround.js'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats,model} from './geometry.js'
@@ -11,7 +13,7 @@ function avenue(a,b,w=22,y=.041,median=true){
    for(let j=5;j<L-4;j+=12){
     let x=j-L/2
     const X=a[0]+(b[0]-a[0])*j/L
-    if(j<15||j>L-15||(a[1]===-245&&[-501,-135,294].some(t=>Math.abs(X-t)<15))||(a[1]===51&&[-501,-462,-364,-175,-135,144].some(t=>Math.abs(X-t)<12)))continue
+    if(j<15||j>L-15||(a[1]===-245&&[-501,-135,294].some(t=>Math.abs(X-t)<15))||(a[1]===51&&[-501,-462,-364,-175,-135,15,144].some(t=>Math.abs(X-t)<12)))continue
     tree(x,s*(w/2+3),6.3+rnd()*4.2,0,0,0)
     if(j%36===5)lamp(x+4.5,s*(w/2+1),0,7.68)
    }
@@ -55,15 +57,18 @@ function skyline(){
 export function district(){
  section('Edges')
  // Keep a continuous ground plane outside the lower courtyard.
- for(let [x,z,w,d] of [[-409,-55,740,32],[391,-55,740,32],[0,340,1600,758],[0,-438,1600,734]])slab(x,-.078,z,w,d,'b4c396','lawn',9)
+ groundPlate(0,-7.5,1600,1453,-.078,'b4c396','lawn',9,[
+  [[-39,-71],[21,-71],[21,-39],[-39,-39]],northVoid
+ ])
  slab(23,.013,-140,479,51,'bfd29e','lawn',8)
  slab(12,.012,45,407,35,'c3cc9f','lawn',8)
  slab(-128,.01,-41,62,151,'c0ce9a','lawn',8)
  for(let i=-5;i<=5;i++){
   for(let z of [-126,32,58]){
    let x=i*17+3
-   tree(x,z+(Math.abs(x)<25&&z===32?3:0),7+rnd()*4,.02,0,0)
-   tree(x-6,z+2,6+rnd()*4,.02,0,0)
+   const gate=i===1&&z!==-126
+   tree(gate?x+9:x,z+(Math.abs(x)<25&&z===32?3:0),7+rnd()*4,.02,0,0)
+   tree(gate?x-12:x-6,z+2,6+rnd()*4,.02,0,0)
   }
  }
  for(let i=0;i<12;i++){
@@ -76,19 +81,19 @@ export function district(){
   bed(x,z,w,d)
   for(let i=0;i<Math.max(2,Math.round(Math.max(w,d)/5.8));i++)tree(x+(rnd()-.5)*w*.93,z+(rnd()-.5)*d*.92,5.52+rnd()*3,.17)
  }
- for(let i=0;i<11;i++)tree(-60+i*11,36+rnd()*7,6+rnd()*5,0,0,0)
+ for(let i=0;i<11;i++)if(i!==7)tree(-60+i*11,36+rnd()*7,6+rnd()*5,0,0,0)
  for(let j of [-1,1])for(let i=0;i<3;i++){
   at(j*11,-21-i*6,0,()=>{
    bench(-4*j,0);shrub(-4*j,1.58,1.36,0)
   })
  }
- for(let i=1;i<6;i++)tree(86,-87+i*14,7.86,0,0,0)
+ for(let i=1;i<6;i++)tree(85+i*1.4,-87+i*14,7.86,0,0,0)
  for(let x of [-67,65])for(let i=0;i<5;i++)lamp(x,-85+i*17)
  for(let x of [-16.1,16.1]){
   bed(x,20.4,1.35,6.1)
   hedge(x,20.4,1.12,5.77,.14,.44,'799949')
  }
- for(let [x,z,w,d] of [[-59,-53,19,4],[42,-57,16,3],[2,-76,15,3],[-29,-37,8,2],[-49,-42,10,2],[29,-38,8,2]]){
+ for(let [x,z,w,d] of [[-59,-53,19,4],[42,-57,16,3],[.1,-76,12.2,3],[-29,-37,8,2],[-49,-42,10,2],[29,-38,8,2]]){
   bed(x,z,w,d)
   hedge(x,z,w-.46,d-.53,.14,.42)
   tree(x+.31*w,z,5.58,.17)
@@ -135,7 +140,7 @@ export function district(){
  section('Outer tree belt')
  for(let i=0;i<405;i++){
   let x=rnd()*837-414,z=rnd()*640-393
-  if(z<183)continue
+  if(z<183||x>210)continue
   tree(x,z,6+rnd()*13,0,0,0)
  }
  skyline()
