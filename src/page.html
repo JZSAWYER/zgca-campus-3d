@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#152637">
+<meta property="og:image" content="https://liwenyu2002.github.io/zgca-campus-3d/media/cover.jpg">
+<meta property="og:title" content="北京中关村学院 · 大牛房校园漫游">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e9b'/%3E%3Cpath d='M8 9h16L8 23h16' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<title>北京中关村学院 · 大牛房校园漫游</title>
+<meta name="description" content="从 C5 门前出发，探索北京中关村学院海淀大悦信息科技园 C、D 两区及周边的海淀大悦城。可步行、飞行或自动导览的非官方三维重建。">
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="stage" aria-label="三维场景"></main>
+<div id="veil"></div>
+<div id="hud">
+<header>
+ <div class="signature"><img id="wordmark" alt="北京中关村学院"><span class="identity"><b>校园漫游</b><small>海淀 · 大牛房</small></span></div>
+ <div class="tools glass">
+  <button id="sun" data-icon="sun" aria-label="光照与季节"><span id="lightName">晴日</span></button>
+  <button id="locate" data-icon="map" aria-label="园区小地图"></button>
+  <button id="settings" data-icon="tune" aria-label="画质与操作"></button>
+  <button id="screen" data-icon="screen" aria-label="全屏"></button>
+ </div>
+</header>
+<div id="lightPanel" class="panel glass" hidden>
+ <p>光线追踪全景使用晴日光照。切换时间或季节可进入实时漫游。</p>
+ <h2>时刻</h2><div class="segments" id="times"><button>晴日</button><button>夕照</button><button>蓝调</button></div>
+ <h2>季节</h2><div class="segments" id="seasons"><button>盛夏</button><button>金秋</button><button>初雪</button></div>
+</div>
+<div id="prefs" class="panel glass" hidden>
+ <h2>画质 <span id="meter">移动时测量帧率</span></h2>
+ <div id="quality" class="segments"><button>自动</button><button>流畅</button><button>精细</button></div>
+ <h2>自由探索</h2><p>点击左上角的模式标签可切换全景和实时漫游。全景中移动会自动进入漫游。</p>
+ <p class="desktop">拖动环视，滚轮变焦。鸟瞰时拖动可绕园区旋转。按 <b>F</b> 切换鼠标锁定。</p>
+ <p class="desktop"><b>W A S D</b> 移动　 <b>R</b> 加速　 <b>Q E</b> 转向<br><b>空格</b> 上升　 <b>Shift</b> 下降　 <b>G</b> 落地<br><b>H</b> 隐藏界面　 <b>L</b> 光照　 <b>Esc</b> 返回</p>
+ <p class="mobile">左摇杆移动，右侧滑动环视，双指缩放。按住上下箭头升降。点小地图可直接到达空地。</p>
+ <div class="actions"><button id="save" data-icon="camera">保存画面</button><button id="hide" data-icon="hide">隐藏界面</button></div>
+ <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方外景重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
+</div>
+<aside id="chart" class="panel glass" hidden><h2>园区示意 <small>点选空地移动</small></h2><canvas id="plan" width="1220" height="720"></canvas></aside>
+<div id="position" class="glass"><i></i><span id="where"></span><span id="level"></span><button id="renderMode" hidden></button></div>
+<div id="notice" class="glass" role="status"></div>
+<div id="stick" class="mobile"><i></i></div>
+<div id="altitude" class="mobile"><button data-icon="up" id="up" aria-label="上升"></button><button data-icon="down" id="down" aria-label="下降"></button></div>
+<footer>
+ <div id="help"><span class="desktop">拖动环视　·　滚轮变焦　·　WASD 移动　·　空格起飞</span><span class="mobile">左侧移动　·　右侧环视　·　双指缩放</span></div>
+ <nav class="glass"><button id="play" data-icon="play">自动导览</button><div class="rule"></div><div id="zones" role="group" aria-label="选择区域"><button>全园</button><button>C 区</button><button>D 区</button><button>大悦城</button></div><div class="rule"></div><div id="spots"></div></nav>
+ <div id="timeline" class="glass" hidden><button id="pause" data-icon="pause" aria-label="暂停或播放"></button><div class="track"><span id="sceneName"></span><div><b id="progress"></b></div></div><button id="exit" data-icon="close" aria-label="结束导览"></button></div>
+</footer>
+</div>
+<button id="restore" data-icon="show" class="glass" aria-label="显示界面" hidden></button>
+<div id="loading"><div><div class="brand">ZGCA</div><h1>北京中关村学院</h1><small id="state">正在构建园区与光影</small><i></i></div></div>
+<noscript>请启用 JavaScript 后用支持 WebGL 2 的浏览器打开。</noscript>
+<script>window.onerror=function(){if(document.querySelector('#loading'))document.querySelector('#state').textContent='请启用硬件加速，并使用支持 WebGL 2 的浏览器重新打开'}</script>
+<script>/*APP*/</script>
+</body>
+</html>

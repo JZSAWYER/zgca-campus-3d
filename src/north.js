@@ -1,0 +1,246 @@
+import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,tint,PI,footprints} from './geometry.js'
+import {bed,hedge,shrub,tree,shade,lamp,bench} from './garden.js'
+
+// Approximate roof outlines in site metres. Each exterior runs clockwise in x,z.
+// The opening between the wings of C2 narrows to a short passage.
+const east=[[211.7,-129.8],[256.7,-123.1],[252.1,-96.3],[242.1,-97.6],[243.6,-107.6],[227.8,-109.6],[224.3,-90.6],[248.6,-70.2],[212,-25.2],[176.7,-52.7],[193.8,-73.9],[202,-67.2],[195.2,-58.7],[207.3,-48.9],[222.6,-68],[205,-82]]
+const west=[[130.8,-142.3],[189,-133.4],[182.4,-90.3],[143.8,-97.5],[164.8,-105.6],[167,-119.3],[145,-122.7],[141,-98.5],[97.6,-81.1],[80.9,-124.1],[106,-133.1],[109.5,-123.4],[100.6,-119.5],[106.8,-104.1],[125.4,-111.6]]
+const south=[[142.4,-72.4],[160.9,-28.8],[144.9,-9],[162.6,6.4],[172.9,-6.1],[163.9,-13.8],[170.7,-21.8],[192.3,-3.6],[163.6,32.5],[116.3,-7.4],[135.8,-31.5],[128.9,-48.2],[115.8,-43],[119.8,-33.4],[110.4,-29.7],[100.8,-56.8]]
+
+const wall='ebe8e2', sill='c1bbb1', joint='bab6b0', frame='313d44', brass='8b5e46'
+const lobby=4.6, storey=3.66, top=lobby+5*storey+.48
+const sky=['365263','446576','405968','344f61','3b5668','4a6773']
+const bays={C2:[[4,12],[1,9],[4,10],[2,11],[5,10]],C3:[[3,9],[1],[6],[3,11],[5,10]]}
+let seed
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function sign(x,id){
+ at(x,0,0,()=>{
+  const y=top-.28
+  face([[-2,y,.35],[2.3,y,.35],[.45,y+2.18,.35],[-2,y+2.18,.35]],'6a534a')
+  for(let i=0;i<17;i++)plane(-1.88+.24*i,y,.37,.037,Math.min(2.15,Math.max(.13,(4.03-.24*i)*1.14)),'977061')
+  label(-.76,y+.54,.42,2.16,1.48,(c,w,h)=>text(c,id,w*.5,h*.56,h*.92,'#fffdfa'),256,168)
+  for(const i of [-1.8,.4])beam([i,y+.05,-1.65],[i,y+1.93,.31],.053,'4c4744')
+ })
+}
+function canopy(){
+ box(0,3.39,1.55,7.6,.23,3.65,'6a5346')
+ box(0,3.57,1.57,7.7,.09,3.72,'c6bcac')
+ for(const s of [-1,1]){
+  box(s*3.5,.03,3.05,.14,3.37,.14,brass)
+  box(s*1.78,.02,.04,.55,3.38,.48,brass)
+  plane(s*.76,.12,.06,1.38,2.84,'405565','glass')
+  box(s*.12,.89,.21,.045,1.32,.052,'dbc9af')
+  box(s*1.56,3.365,1.64,2.69,.036,.108,'fff1d7','lit')
+ }
+ box(0,2.96,.09,3.12,.075,.07,frame)
+ box(0,.11,.09,.074,2.85,.07,frame)
+ slab(0,.052,1.43,3.54,2.23,'545354')
+ shade(0,1.6,6,.035,10)
+}
+function roofPlant(w){
+ const y=top-.29
+ box(0,y,-7,7.45,2.15,5.36,'dcd7ce')
+ box(0,y+2.15,-7,7.65,.14,5.56,sill)
+ for(const x of [-2.3,2.3]){
+  plane(x,y+.6,-4.3,1.9,1.21,frame)
+  for(let j=0;j<8;j++)plane(x,y+.65+j*.14,-4.275,1.86,.044,'858587')
+ }
+ for(const x of [-.21,.21])box(x,y,-4.1,.055,3.04,.05,frame)
+ for(let i=0;i<10;i++)box(0,y+.2+.29*i,-4.09,.45,.039,.04,frame)
+ for(let i=5.4;i<w/2-7;i+=3.1){
+  box(i,y,-6.3,2.29,1.11,1.38,'aaa8a0')
+  for(const j of [-.49,.49])pole(i+j,y+1.1,-6.3,.46,.09,'4e5557',8)
+  box(i,y,-9.1,3.13,.49,.68,'b4b5b4')
+ }
+}
+// A folded metal reveal has a visible underside, a drip cap and recessed jambs.
+function surround(x,y,w,c){
+ const l=x-w/2,r=x+w/2,h=2.83,d=.54
+ plane(x,y,.028,w,h,c)
+ for(const s of [-1,1]){
+  const a=x+s*w/2
+  box(a,y+.02,d/2,.087,h,d,c)
+ }
+ box(x,y+h-.06,.32,w+.12,.1,.69,c)
+ box(x,y-.05,.32,w+.23,.12,.71,sill)
+ plane(x,y+.08,.031,r-l-.15,.048,tint(c,.65))
+}
+function windowBay(x,y,width,accent,vent){
+ const w=width*.81,h=1.98,z=accent?.07:-.15
+ if(!accent){
+  const a=x-w/2,b=x+w/2
+  face([[a,y,0],[a,y,z],[a,y+h,z],[a,y+h,0]],'d3cfc8')
+  face([[b,y,z],[b,y,0],[b,y+h,0],[b,y+h,z]],'d3cfc8')
+ }
+ const glass=sky[Math.floor(random()*sky.length)]
+ plane(x,y,z,w,h,frame)
+ plane(x,y+.063,z+.01,w-.15,h-.134,glass,'glass')
+ const split=x+(random()<.5?-.14:.14)*w
+ plane(split,y,z+.029,.058,h,frame)
+ plane(split+(split>x?1:-1)*.176*w,y+.98,z+.033,.35*w,.058,frame)
+ if(random()<.21)plane(x,y+1.83,z+.023,w-.17,.08,'8e9698')
+ if(vent){
+  const vx=x+width*.5
+  plane(vx,y-.12,.037,width*.25,h+.24,'26333a')
+  for(let j=0;j<12;j++)plane(vx,y+j*.17,.05,width*.249,.048,'59636a')
+ }
+}
+function elevation(w,id,entry,badge,plant,returnWall){
+ const n=Math.max(3,Math.round((w-.6)/2.73)),pitch=(w-.6)/n
+ block(0,-.25,w,.57,top,0,false)
+ plane(0,-.08,-.22,w,lobby+.09,'18242c')
+ plane(0,.11,-.143,w,3.64,'344a56','glass')
+ box(0,.005,-.05,w,.18,.45,'615c55')
+ box(0,3.52,-.06,w,1.09,.37,'504f4d')
+ for(let i=0;i<=n;i++){
+  const x=(i-n/2)*pitch
+  if(i%3===0||i===n)box(x,.08,-.025,.46,4.56,.58,i%2?brass:'716962')
+  else plane(x,.13,-.09,.09,3.46,frame)
+  if(i>0)plane(x-pitch*.25,.14,-.114,.06,3.42,frame)
+ }
+ plane(0,2.84,-.087,w,.094,frame)
+ if(entry)canopy()
+ plane(0,lobby,-.26,w,top-lobby,'283238')
+ // Bands, jambs and sills make continuous wall returns around the inset glass.
+ plane(0,lobby,0,w,.84,wall)
+ for(let j=0;j<=n;j+=2)plane((j-n/2)*pitch,lobby,.007,.025,top-lobby,joint)
+ for(let f=0;f<5;f++){
+  const y=lobby+f*storey
+  plane(0,y+2.82,0,w,f===4?top-y-2.82:storey-1.98,wall)
+  slab(0,y+.84,-.059,w,.2,'ccc9c3')
+  face([[-w/2,y+2.82,-.16],[w/2,y+2.82,-.16],[w/2,y+2.82,0],[-w/2,y+2.82,0]],'b8b1a8')
+  for(let j=0;j<=n;j++){
+   const edge=j===0?-.15:j===n?.15:0
+   plane((j-n/2)*pitch+edge,y+.84,0,pitch*.19+2*Math.abs(edge),1.98,wall)
+  }
+  plane(0,y+.06,.009,w,.029,joint)
+  plane(0,y+.53,.009,w,.023,'cdc8c2')
+  const corner=(badge||returnWall)&&f%2===0
+  let remaining=0
+  for(let j=0;j<n;j++){
+   const x=(j+.5-n/2)*pitch
+   const turn=corner&&(badge?j===n-1:j===0)
+   if(turn){
+    const side=badge?1:-1
+    const c=id==='C3'?(f===2?'8d624a':'c48c44'):(f===2?'85553e':'3177a2')
+    remaining=1
+    surround(x+side*.406,y+.48,pitch+.812,c)
+   }else if(!remaining&&(j<n-2||!corner)&&(badge?bays[id][f].includes(j):random()<.092)){
+    remaining=j<n-1&&(badge||random()<.76)?2:1
+    const c=id==='C3'?(random()<.6?'c48c44':'8d624a'):(random()<.62?'3177a2':'85553e')
+    surround(x+(remaining-1)*pitch*.5,y+.48,pitch*remaining-.06,c)
+   }
+   windowBay(x,y+.84,pitch,remaining>0,remaining===0&&j<n-1&&(badge?(j+f*2)%6===2:random()<.083))
+   if(remaining)remaining--
+  }
+ }
+ box(0,top-.36,-.12,w,.36,.24,'dedad1')
+ box(0,top,-.11,w+.035,.049,.33,'aaa79f')
+ if(badge)sign(w/2-2.1,id)
+ if(plant)roofPlant(w)
+}
+function complex(pts,id,doors,badge,plants){
+ section(id+' · Garden offices')
+ footprints.push(pts)
+ poly(pts,top-.31,'fbf7f0','roof',0,7.2)
+ pts.forEach((p,i)=>{
+  const next=(i+1)%pts.length
+  span(pts[next],p,w=>elevation(w,id,doors.includes(i),badge===i,plants.includes(i),badge===next))
+ })
+}
+function grove(x,z,angle,w,d){
+ at(x,z,angle,()=>{
+  bed(0,0,w,d,.034)
+  hedge(0,-d*.5+.68,w-.7,.85,.19,.68,'79904d')
+  for(let i=-w/2+1.5;i<w/2-.48;i+=4.75){
+   tree(i,random()-.6,5.2+random()*3.6,.19,random()<.23?1:0,w<16?1:0)
+   shrub(i+.35,d/2-.85,1.09,.19,'819b42')
+  }
+  if(w>8)bench(0,d/2+.58,.041)
+ })
+}
+function court(x,z,a,w,d){
+ at(x,z,a,()=>{
+  slab(0,.033,0,w,d,'d1cbc4','pave',4.8)
+  for(let s of [-1,1]){
+   slab(0,.037,s*(d*.5-.28),w,.29,'857f78')
+   slab(s*(w*.5-.28),.038,0,.29,d,'857f78')
+   grove(s*w*.281,0,PI/2,d-4,3.42)
+   lamp(s*w*.25,s*(d/2-1.24),.04,3.63)
+  }
+ })
+}
+function serviceLane(){
+ const links=[[74.8,-102],[72,-124],[125,-158],[265,-139],[280,-139]]
+ for(let i=1;i<links.length;i++)span(links[i-1],links[i],w=>{
+  const y=.038+.002*i
+  slab(0,y,0,w+.17,7.68,'babac0','road',6)
+  if(i>1)pole(-w/2,.02,0,3.84,y-.021,'55545c',18)
+  for(let x=2-w/2;x<w/2-1;x+=5)slab(x,y+.012,0,2.16,.122,'ecb24c')
+  for(let s of [-1,1]){
+   box(0,y,s*3.96,w-.39,.138,.23,'c5c3b7')
+   if(i<2||i===2&&s===1||i===4)continue
+   for(let x=7-w/2;x<w/2-5;x+=11){
+    tree(x,s*6.5,6.2+random()*3.1,.04,0,0)
+   }
+  }
+ })
+ at(86,-73,-.128,()=>{
+  bed(0,0,3.66,6.25,.02)
+  hedge(0,2.48,3.1,.81,.18,.6,'6c8449')
+  for(let j=0;j<5;j++)shrub(-1,-2+j,.89,.16,'839248')
+ })
+ at(82,-46,-.128,()=>{
+  for(let k=0;k<9;k++)slab(0,.037,-24+k*.71,7.25,.34,'eeeae0')
+  for(let s of [-1,1]){
+   box(s*3.97,.023,-33,.22,.125,42,'c9c6be')
+   for(let j=0;j<3;j++)lamp(s*4.4,-12-17*j,.03,5.3)
+  }
+ })
+}
+export function north(){
+ seed=551
+ section('North · Courts')
+ poly([[77,-124],[126,-151],[265,-133],[261,-87],[215,-23],[164,40],[106,-6],[88,-36]],.028,'e3dfd7','pave',0,5.76)
+ complex(east,'C',[8,15],-1,[0,7,15])
+ complex(west,'C2',[2,7,8],8,[0,2,8])
+ complex(south,'C3',[0,8,15],0,[0,8,15])
+ section('North · Courts')
+ court(154,-112,.15,16,11)
+ court(116.5,-120,.15,14,13)
+ court(209.2,-63,.68,16,16)
+ court(234.5,-94,.15,15,17)
+ court(159,-8,.68,15,14)
+ grove(125,-39,-.36,7.2,4.1)
+ grove(108,-77,-.38,15,3.5)
+ grove(151,-83,.14,18,4.2)
+ grove(170,-48,.86,16,5)
+ grove(193,-91,-1.42,16,4)
+ grove(198,-121,-1.42,21,4)
+ grove(90,-135,-.36,25,4)
+ grove(149,-144,.15,27,3.7)
+ grove(225,-131,.15,33,4)
+ grove(254,-80,-1.1,12,4)
+ grove(229,-34,-.89,23,3.6)
+ grove(196,-16,.66,18,3.8)
+ grove(116,-2,.72,14,3.2)
+ grove(107,-31,1.24,22,4)
+ grove(111,8,.68,19,5)
+ grove(138,21,.68,20,4)
+ grove(192,-29,-.88,13,5)
+ serviceLane()
+ // A small paved square along the diagonal pedestrian axis.
+ at(169,-72,.68,()=>{
+  slab(0,.036,0,19,18,'c8c6bf','pave',4)
+  for(let s of [-1,1]){
+   slab(0,.04,s*7.8,19,.4,'938f87')
+   for(let i=-1;i<2;i++){
+    const x=i*6,z=s*6.2
+    bed(x,z,1.93,1.93,.043)
+    tree(x,z,6.6+random()*1.5,.18,0,1)
+    if(i===0)bench(x,z-s*1.47,.043)
+   }
+   lamp(s*8,s*3,.04,4.38)
+  }
+ })
+}
