@@ -1,109 +1,89 @@
-import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,PI,tau,path} from './geometry.js'
+import {a,start,teaDeck,cheek} from './teaDeck.js'
+import {at,section,box,plane,poly,pole,span,face,beam,slab,block,label,text,PI,tau,path} from './geometry.js'
 import {shade} from './garden.js'
 
-// C4 beside the junction at C5. The public listing shows the glazed elevation,
-// dark fascia and paired red door papers. The room layout is illustrative.
-const bronze='866343',gold='c29860',ink='393633',red='9f2520',cedar='684330'
-const porcelain='dadfd4',walnut='4d3329',ivory='e7dfd0',lamp='ffe6b1'
+const bronze='866343',gold='c29860',ink='393633',cedar='684330'
+const porcelain='dadfd4',walnut='4d3329',lamp='ffe6b1'
 const script='"STKaiti","Kaiti SC",KaiTi,"Songti SC",serif'
 
-function cornice(){
- const lip=[]
- // A shallow bow over the entrance, returning straight down the sides.
- for(let i=0;i<=16;i++){
-  const u=i/8-1
-  lip.push([5.96*u,4.92-.48*u*u])
- }
- lip.push([5.96,-4.4],[-5.96,-4.4])
- poly(lip,4.71,'d4d0c8','pave',0,3.8)
- box(0,4.19,0,11.73,.5,8.67,'d0cdc5')
- block(0,0,11.7,8.6,4.71,4.18,false)
- path(0,0,11.86,8.78,4.71)
- for(let i=0;i<lip.length;i++){
-  const a=lip[i],b=lip[(i+1)%lip.length]
-  span(a,b,w=>{
-   box(0,4.19,-.087,w+.028,.47,.22,'d9d6d0')
-   box(0,4.65,-.058,w+.028,.072,.196,'edece9')
-   box(0,4.174,-.014,w+.015,.051,.1,'9e9c96')
-   box(0,4.714,-.117,w+.01,.107,.112,'858583')
-   box(0,5.77,-.117,w+.026,.053,.068,'a19f93')
-   const n=Math.ceil(w/1.52)
-   for(let j=0;j<n;j++){
-    const x=(j/n-.5)*w
-    box(x,4.813,-.117,.043,.965,.059,'95948d')
-    plane(x+w/(2*n),4.812,-.12,w/n-.04,.955,'94babe','rail')
-   }
-   block(0,-.117,w,.09,5.82,4.71,false)
-  })
-  if(i<16){
-   const [x,z]=a,[X,Z]=b
-   face([[x,4.2,4.19],[X,4.2,4.19],[X,4.2,Z],[x,4.2,z]],'b5aca2')
+// Looking from the lift towards the open door, the red service wing
+// continues underneath the stair on the left. See the photo log in CREDITS.
+const frame='242629',rust='874a38'
+function nameplate(w,h){
+ label(0,6.43,.129,w,h,(c,W,H)=>{
+  const paint='#eee9e3'
+  c.shadowColor='#210f06';c.shadowBlur=5;c.shadowOffsetY=6
+  c.strokeStyle=paint;c.lineWidth=6;c.beginPath()
+  c.arc(.079*W,H*.47,H*.345,0,tau);c.stroke()
+  text(c,'HH',.079*W,H*.47,H*.414,paint,undefined,500)
+  for(const [i,ch] of Array.from('抱朴诚之茶舍').entries())text(c,ch,W*(.236+i*.127),H*.411,H*.727,paint,script,540)
+  text(c,'Tea House',W*.809,H*.861,H*.211,paint,'Georgia,serif',500)
+  text(c,'名',W*.96,H*.33,H*.26,paint,script)
+  text(c,'茶',W*.96,H*.63,H*.26,paint,script)
+ },1280,204)
+}
+function fascia(w){
+ box(0,6.12,0,w,2.24,.18,rust)
+ box(0,6.106,.069,w,.05,.102,frame)
+ for(let i=1;i<w/1.6;i++)box(i*1.6-w/2,6.17,.091,.012,2.14,.007,'613a32')
+}
+function windowBay(w,curtain,words){
+ box(0,.062,0,w,.112,.136,frame)
+ for(let y of [1,3.085,3.456,4.785])box(0,y,0,w,.049,.117,frame)
+ plane(0,.161,0,w,5.961,'526974','rail')
+ box(-w*.5,.132,0,.057,6,.135,frame)
+ box(0,3.12,.01,w,.331,.075,'75372c')
+ if(words)label(0,3.137,.059,w*.85,.29,(c,W,H)=>text(c,words,W/2,H/2,H*.81,'#eee1d8',script,540),256,56)
+ if(curtain){
+  const n=Math.ceil(w/.123)
+  for(let i=0;i<n;i++){
+   const x=i*w/n-w/2
+   const f=(j)=>-.238+.042*Math.cos(j*2.01)
+   face([[x,.19,f(i)],[x+w/n,.19,f(i+1)],[x+w/n,6.12,f(i+1)],[x,6.12,f(i)]],
+    i%3?'c1bab1':'a39991','solid',undefined,null,[.69,.69,1,1])
   }
  }
- for(const s of [-1,1]){
-  box(s*5.28,4.719,0,.87,.39,7.24,'bdbab1')
-  slab(s*5.28,5.12,0,.75,7.06,'766b56')
-  for(let j=-4;j<=4;j++)plant(s*5.28,5.1,j*.76,.51)
- }
+ block(0,0,w,.14,8.29,0,false)
 }
-
-function marquee(){
- box(0,3.13,4.106,11.49,1.057,.153,'542e26')
- for(let j=0;j<53;j++){
-  const x=(j-26)*.213
-  plane(x,3.165,4.188,.21,.997,['673a2c','683b2e','613628','683c2e'][j%4])
- }
- for(const y of [3.16,4.144])box(0,y,4.207,11.57,.049,.057,bronze)
- label(0,3.233,4.239,6.18,.825,(c,w,h)=>{
-  c.shadowColor='#210f06';c.shadowBlur=4;c.shadowOffsetY=3
-  for(const [i,v] of Array.from('抱朴诚之茶舍').entries())text(c,v,w*(.145+i*.143),h*.545,h*.806,'#f9e2b8',script,650)
-  c.fillStyle='#ae3827';c.fillRect(0,h*.179,h*.46,h*.641)
-  text(c,'茶',h*.23,h*.524,h*.388,'#fff2cf',script)
- },1024,137)
+function windows(w,n){
+ const arr=['名茶','茶器','品茗','雅集','茗茶']
+ for(let i=0;i<n;i++)at((i+.5-n/2)*w/n,0,0,()=>windowBay(w/n,i===0||i===n-1||i===1,arr[i%5]))
+}
+function entrance(){
+ plane(0,2.99,0,2.42,3.13,'394851','glass')
+ for(const y of [2.97,4.79])box(0,y,0,2.43,.059,.124,frame)
+ box(0,3.09,.581,3.21,.139,1.47,'202024')
  for(const s of [-1,1]){
-  box(s*1.41,.105,4.062,.372,3.04,.343,walnut)
-  box(s*1.41,.31,4.241,.313,2.55,.03,red)
-  label(s*1.41,.36,4.262,.292,2.45,(c,w,h)=>{
-   const verse=s>0?'一盏清茶留远客':'半窗明月伴知音'
-   c.strokeStyle='#dfaf63';c.lineWidth=2;c.strokeRect(2,2,w-4,h-4)
-   for(const [j,v] of Array.from(verse).entries())text(c,v,w*.5,h*(.093+j*.137),w*.814,'#ffdf99',script)
-  },96,800)
-  // Twin open leaves and clear threshold. The latch rails are part of the leaf.
-  at(s*1.193,4.015,s*1.39,()=>{
-   const x=-.588*s
-   for(let i of [0,2])box(i*x,.117,0,.052,2.606,.066,ink)
-   for(let y of [.11,2.655])box(x,y,0,1.225,.076,.074,ink)
-   plane(x,.19,0,1.129,2.47,'769fb0','rail')
-   for(let z of [-.086,.086])pole(s*-.995,.827,z,.021,1.07,gold,7)
-   for(let y of [.916,1.791])box(s*-.995,y,0,.033,.031,.19,gold)
-   block(x,0,1.228,.115,2.73,.06,false)
+  box(s*1.21,.099,0,.092,6.025,.164,frame)
+  box(s*1.318,.098,1.067,.07,3,.07,frame)
+  slab(s*1.318,.102,1.067,.19,.19,'56534f')
+  at(s*1.152,.007,s*1.425,()=>{
+   const x=-.572*s
+   for(let i of [0,2])box(i*x,.117,0,.052,2.844,.066,frame)
+   for(let y of [.11,2.92])box(x,y,0,1.19,.076,.074,frame)
+   plane(x,.19,0,1.09,2.732,'769fb0','rail')
+   for(let z of [-.086,.086])pole(s*-.974,.827,z,.021,1.07,gold,7)
+   for(let y of [.916,1.791])box(s*-.974,y,0,.033,.031,.19,gold)
+   block(x,0,1.197,.115,2.97,.06,false)
   })
  }
- box(0,2.72,4.02,2.57,.42,.071,'443934')
- plane(0,2.756,4.061,2.34,.332,'32434b','glass')
- box(0,2.689,4.185,1.95,.036,.075,lamp,'lit')
- slab(0,.101,4.47,2.57,.9,'564940')
+ box(0,3.069,.62,1.63,.022,.045,lamp,'lit')
+ slab(0,.102,1.206,2.337,2.375,'812829')
 }
-function glazing(w,side=false){
- const n=side?6:3,pitch=w/n
- block(0,0,w,.162,4.21,.001,false)
- box(0,.054,0,w,.152,.193,ink)
- box(0,2.62,0,w,.075,.128,ink)
- box(0,3.08,0,w,1.112,.162,side?cedar:walnut)
- for(let i=0;i<=n;i++){
-  let x=(i/n-.5)*w
-  box(x,.18,0,.073,2.94,.128,ink)
-  if(i===n)continue
-  x+=pitch/2
-  plane(x,.19,0,pitch-.063,2.43,'516e7c','rail')
-  plane(x,2.685,.003,pitch-.062,.414,'323e44','glass')
-  box(x,1.01,0,pitch,.024,.029,'b3a184')
-  if(side){
-   const y=i%3===0?1.58:2.08
-   box(x,y,-.118,pitch-.079,1.077,.024,'b79a70')
-   box(x,y,-.12,pitch-.056,.05,.049,cedar)
-   for(let k=1;k<9;k++)box(x,y+.061*k,-.124,pitch-.07,.013,.033,'947951')
-  }
+function storefront(){
+ at(0,4,0,()=>{
+  fascia(12.74);nameplate(10.12,1.566);entrance()
+ })
+ for(const side of [-1,1]){
+  at(3.79*side,4,0,()=>windows(5.16,4))
+  // Set out the curved corners as arcs tangent to the two return walls.
+  const arc=t=>[side*(6.37+1.63*Math.sin(t)),2.37+1.63*Math.cos(t)]
+  for(let i=0;i<8;i++)span(arc((i+(side<0?1:0))*PI/16),arc((i+(side<0?0:1))*PI/16),w=>{
+   fascia(w+.015);windowBay(w+.005,true,'')
+  })
+  at(8*side,-.815,-side*PI/2,()=>{
+   fascia(6.37);windows(6.37,5)
+  })
  }
 }
 
@@ -131,7 +111,7 @@ function vase(x,z){
 
 function pendant(x,z,drop){
  const y=3.62-drop
- pole(x,y+.33,z,.012,drop-.32,ink,5)
+ pole(x,y+.33,z,.012,drop+2.16,ink,5)
  pole(x,y-.277,z,.114,.046,bronze,10)
  pole(x,y-.232,z,.136,.105,lamp,12,.235,'lit')
  pole(x,y-.127,z,.235,.316,lamp,12,.245,'lit')
@@ -203,7 +183,7 @@ function landscape(){
  },512,512)
 }
 function bar(){
- box(0,.084,-4.057,11.42,4.12,.25,'ae8561')
+ box(0,.084,-4.025,11.42,4.12,.186,'ae8561')
  block(0,-4.057,11.46,.26,4.21,.02,false)
  for(let i=-9;i<=9;i++)box(.167*i,.114,-3.907,.087,3.544,.053,'82573e')
  landscape()
@@ -241,25 +221,53 @@ function bar(){
  }
 }
 export function tea(){
- section('C4 · Tea house')
- at(89,14.6,PI,()=>{
-  slab(0,.052,.77,13.28,10.98,'dad6cf','pave',4.48)
-  slab(0,.055,7.66,10.92,3.01,'e0dcd6','pave',4.48)
-  for(let s of [-1,1])slab(s*4.74,.057,6.82,.165,4.65,'9d9891')
-  box(0,.031,0,11.58,.056,8.27,'77746e')
-  slab(0,.088,0,11.49,8.138,'ccba9e','pave',4.64)
-  path(0,0,11.5,8.26,.088)
-  for(let s of [-1,1]){
-   at(s*3.656,4.027,0,()=>glazing(4.19))
-   at(s*5.718,0,-s*PI*.5,()=>glazing(8.055,true))
-   vase(s*1.976,4.763)
-   for(let z of [-1.411,1.684])setting(3.62*s,z)
-   box(s*5.46,3.52,0,.38,.115,7.92,'d4b382','lit')
+ section('C4 · Tea house and glass lift')
+ at(...start,a,()=>{
+  slab(11.5,.067,-11,25,24,'e0dcd6','pave',4.48)
+  path(11.5,-11,25,24,.067)
+  for(let j=0;j<5;j++)slab(11.5,.072,-3.58-j*4.22,24.98,.39,'918e88','pave',4.3)
+  teaDeck()
+  // Continue the two stair-side windows to the curved shop corners.
+  // There is no exposed blank wall between the shop and the rear door.
+  const right=cheek(-5.85),left=cheek(5.85)
+  const returns=[left,[0,-2],[0,-18],right]
+  poly(returns,.084,'d0bda3','pave')
+  for(const [a,b,n] of [[left,returns[1],1],[returns[2],right,5]]){
+   span(a,b,w=>{
+    fascia(w)
+    for(let i=0;i<n;i++)at(w*((i+.5)/n-.5),0,0,()=>windowBay(w/n,true,'品茗'))
+   })
   }
-  marquee()
-  box(0,3.6,0,11.44,.61,8.084,'bda484')
-  for(let i=-18;i<=18;i++)box(i*.294,3.551,0,.053,.063,8.01,'8c6444')
-  bar()
-  cornice()
+  for(let s of [-1,1])span(s===1?[0,-2]:[0,-18],s===1?[0,-4]:[0,-16],w=>block(0,0,w,.21,8,0,false))
+  at(4,-10,-PI/2,()=>{
+   box(0,.033,0,15.82,.05,7.97,'77746e')
+   slab(0,.088,-.58,15.885,6.82,'ccba9e','pave',4.64)
+   slab(0,.088,3.42,13.81,1.18,'ccba9e','pave',4.64)
+   path(0,0,15.89,8,.088)
+   storefront()
+   for(const s of [-1,1]){
+    box(6.77*s,.085,-3.92,2.43,6.05,.192,'815548')
+    for(const z of [-1.411,1.684])setting(4.23*s,z)
+    vase(s*6.49,2.235)
+    box(s*7.53,5.91,0,.28,.055,5.26,'d4b382','lit')
+   }
+   box(0,6.11,-.78,15.85,.175,6.38,'bda484')
+   box(0,6.11,3.22,13.09,.175,1.62,'bda484')
+   box(0,4.161,-3.965,15.88,4.16,.184,cedar)
+   for(let i=-23;i<=23;i++)box(i*.294,6.048,0,.055,.067,7.84,'8c6444')
+   // Framed tea verse and an ink-red seal, inspired by the photo essay.
+   for(const s of [-1,1])for(const i of [0,1]){
+    const x=s*(5.99+i*.932)
+    box(x,1.157,-3.765,.83,2.41,.068,walnut)
+    label(x,1.224,-3.724,.735,2.277,(c,W,H)=>{
+     c.fillStyle='#e8dbbf';c.fillRect(0,0,W,H)
+     const lines=['茶香叶嫩芽','慕诗客爱僧家','碾雕白玉罗织红纱','铫煎黄蕊色碗转曲尘花']
+     const phrase=lines[(s<0?2:0)+i]
+     for(const [j,ch] of Array.from(phrase).entries())text(c,ch,W*.5,H*(.11+.758*j/(phrase.length-1)),Math.min(116,H*.71/phrase.length),'#382720',script,500)
+     c.fillStyle='#a43229';c.fillRect(W*.18,H*.883,31,31)
+    },256,768)
+   }
+   bar()
+  })
  })
 }

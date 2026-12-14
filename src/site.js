@@ -137,28 +137,31 @@ function streets(){
  slab(21,-5.6,0,1800,1800,'b4c48d','lawn',12)
  for(let s of [1,-1]){
   at(12*s,0,-s*ang,()=>{
-   let u=36.8*s
-   slab(u,.016,10.22,75.6,7.45,'b1b1b7','road',6)
-   for(let i=0;i<18;i++)slab(s*(i*4.26+.28),.018,10.18,1.73,.118,'e6af52','line')
+   // approach.js continues the east carriageway around the tea house.
+   const end=s===1?56:74.6
+   slab((end-1)*s/2,.016,10.22,end+1,7.45,'b1b1b7','road',6)
+   for(let i=.28;i<end-.86;i+=4.26)slab(i*s,.018,10.18,1.73,.118,'e6af52','line')
    for(let j=0;j<13;j++)slab(s*6.47,.018,6.93+.54*j,.38,.29,'e4e4e0','line')
    for(let z of [6.17,14.32]){
     // Leave the full entrance throat clear, including its paint and kerb.
-    const pieces=z>9&&s===1?[[-1.38,4.52],[16.53,74.98]]:[[u-38.18,u+38.18]]
+    const pieces=s<0?[[-74.98,1.38]]:z>9?[[-1.38,4.52],[16.53,end]]:[[-1.38,end]]
     for(const [a,b] of pieces){
      box((a+b)/2,.014,z,b-a,.138,.27,'cdc9c0')
      slab((a+b)/2,.019,z+(z<9?.26:-.26),b-a,.104,'eeeeee')
      if(z>9)slab((a+b)/2,.02,14.94,b-a,.49,'2e68a4')
     }
    }
-   for(let j of [23,56]){
+   for(let j of [23,s===1?53:56]){
     pole(j*s,.023,8.24,.37,.023,'4a5056',24)
     for(let k=-3;k<=3;k++)slab(j*s,.047,8.24+.07*k,.45,.021,'80837e')
    }
-   if(s===1){bed(24.2,20,15.6,6);bed(51.5,20,15,6)}
+   // The next bay is the full width of the stone steps and escalators.
+   // Keep both service doors and the apron beside the C4 stair clear.
+   if(s===1)bed(24.2,20,15.6,6)
    else bed(-36,20,46,6)
-   for(let i=0;i<7;i++)if(s<0||i!==3&&i!==4)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
-   for(let i=0;i<5;i++)lamp(s===1&&i===2?31.7:s===1&&i===0?16.9:(14.5+i*10)*s,16.2)
-   for(let i=0;i<4;i++)if(s<0||i!==2)bench((18+10*i)*s,16.83)
+   for(let i=0;i<(s===1?3:7);i++)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
+   for(const x of s===1?[16.9,24.5,26.8]:[-14.5,-24.5,-34.5,-44.5,-54.5])lamp(x,16.2)
+   for(let i=0;i<(s===1?2:4);i++)bench((18+10*i)*s,16.83)
   })
  }
  box(0,.014,14.29,24.29,.138,.27,'cdc9c0')

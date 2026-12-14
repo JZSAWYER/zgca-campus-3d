@@ -1,3 +1,4 @@
+import {teaLevel} from './teaDeck.js'
 import {northVoid,inLowerShop} from './lowerNorth.js'
 import {paths,obstacles} from './geometry.js'
 
@@ -30,6 +31,7 @@ export function inNorthCourt(x,z){
 }
 export function ground(x,z,feet=100){
  let floor=x>-39&&x<21&&z<-39&&z>-71?-5.24:inNorthCourt(x,z)?-4.65:0
+ if(feet>=8.72&&teaLevel(x,z))floor=9.305
  for(const p of paths){
   let [a,b]=local(p,x,z)
   if(Math.abs(a)>p.w+.14||Math.abs(b)>p.d+.13)continue

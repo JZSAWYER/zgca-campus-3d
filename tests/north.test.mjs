@@ -28,17 +28,42 @@ function roundTrip(points,start,end,offset=0){
  walk(points.slice().reverse(),end,start,-offset)
 }
 
-test('Both C1–C3 stairs reach the plaza across their walking width',()=>{
- for(const [x,z,u,v] of [[155.691,-83.409,167.338,-84.529],[154.725,-60.787,166.351,-59.471]]){
-  const at=t=>[x+t*(u-x),z+t*(v-z)]
-  for(const offset of [-1.2,0,1.2])roundTrip([at(-.19),at(1.17)],street,court,offset)
+test('Both broad stairs flank the C1–C3 planted terraces and reach the upper arcade',()=>{
+ for(const z of [-81.05,-66.95]){
+  for(const offset of [-.89,0,.89])roundTrip([[174,z],[159.48,z]],street,court,offset)
  }
 })
 
 test('Walk from the C2 skyway landing through the plaza and back via the opposite stair',()=>{
- walk([[102.28,-68.48],[144,-78],[155.691,-83.409],[167.338,-84.529],
-       [170,-84],[168,-73],[169,-59.3],[166.351,-59.471],[154.725,-60.787],
-       [151,-60.9],[147.3,-70.4],[140,-76],[102.28,-68.48]],street,street)
+ const approach=[[102.28,-68.48],[144,-78],[151,-86.6],[176,-89],[183,-85],[185,-78]]
+ walk([...approach,[174,-80.7],[159.48,-80.7],[159.48,-67.3],[174,-67.3],
+       [183,-69],...approach.reverse()],street,street)
+})
+
+test('The tree wells and benches leave the B1 side passages open',()=>{
+ for(const point of [[157.1,-71.7],[157.48,-67.96],[157.6,-64.24],[164,-74],[169,-73]]){
+  assert.ok(hit(...point,court+eye),'Missing planter at '+point)
+ }
+ roundTrip([[157,-83],[160,-84.5],[174,-84.5],[176,-80]],court,court)
+ roundTrip([[160,-62],[170,-62],[174,-64]],court,court)
+})
+
+test('The landing over the shops is walkable on both levels',()=>{
+ for(const y of [street,court])roundTrip([[175,-80.7],[175,-67.3]],y,y)
+ for(const z of [-82.8,-65.2])assert.ok(hit(174,z,eye),'Missing upper railing')
+})
+
+test('The C2 sports courts leave clear paths past the tables and exercise bars',()=>{
+ const c=Math.cos(.38),s=Math.sin(.38)
+ const tables=(x,z)=>[111.6+c*x+s*z,-79.7-s*x+c*z]
+ const bars=(x,z)=>[131.3+c*x+s*z,-86.7-s*x+c*z]
+ roundTrip([tables(-6,2.7),tables(6,2.7)],street,street)
+ roundTrip([bars(-6,0),bars(6,0)],street,street)
+ for(const side of [-1,1]){
+  assert.ok(hit(...tables(side*3.62,0),eye),'Missing table')
+  assert.ok(hit(...bars(-3.83,side*1.965),eye),'Missing horizontal bar')
+  assert.ok(hit(...bars(3.83,side*1.965+.36),eye),'Missing parallel bars')
+ }
 })
 
 // Metres along the shopfront from the door centre and metres into the shop.
@@ -63,9 +88,4 @@ test('The swimming hall has a clear viewing area and a continuous pool barrier',
  const point=doorway(0)
  assert.ok(!hit(...point(0,4.47),court+eye))
  for(let k=-80;k<=80;k++)assert.ok(hit(...point(k/10,5.05),court+eye),'Pool barrier gap at '+k/10)
-})
-
-test('The tea house can be entered from the road through the open doors only',()=>{
- for(const x of [88.55,89,89.45])roundTrip([[x,-2],[x,15.3]],street,.088)
- for(const x of [85.8,92.2])assert.ok(hit(x,10.57,eye),'Missing tea house window')
 })

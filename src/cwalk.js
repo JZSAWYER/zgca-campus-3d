@@ -1,3 +1,4 @@
+import {stairFoot,stairHead} from './teaDeck.js'
 import {bridge,stairs} from './site.js'
 import {section,at,PI,plane,box,slab,label,text} from './geometry.js'
 import {lamp} from './garden.js'
@@ -29,18 +30,18 @@ const eastLanding=[76.9,23.614]
 const approaches=[
  {points:[southGate,[-89.2,-77],[-89.2,-69.5],[-91.8,-65.3],[-95.1,-63.65],southLanding],w:5.2,foot:[-120.4,-69.17]},
  {points:[c2,[74.2,-81.8],northLanding],w:5.64,foot:[102.28,-68.48]},
- {points:[court,gardenLanding],w:5.8,foot:[29.1,-49.7]},
+ {points:[court,gardenLanding],w:13.2,foot:[29.1,-49.7]},
  {points:[c5,[70.74,-21.06]],w:6.45},
- {points:[fork,eastLanding],w:6.45,foot:[53.2,17.55]}
+ {points:[fork,eastLanding],w:12,foot:stairFoot,head:stairHead}
 ]
 const corridors=[]
 function reserve([x,z],[u,v],w,stair=false){
  const dx=u-x,dz=v-z
  corridors.push({x,z,dx,dz,half:w/2,stair,inv:1/(dx*dx+dz*dz)})
 }
-for(const {points,w,foot,stair} of [{points:spine,w:width},...approaches]){
+for(const {points,w,foot,head,stair} of [{points:spine,w:width},...approaches]){
  for(let i=1;i<points.length;i++)reserve(points[i-1],points[i],w)
- if(foot)reserve(foot,points.at(-1),stair||w,true)
+ if(foot)reserve(foot,head||points.at(-1),stair||w,true)
 }
 export function underCWalk(x,z,h){
  if(x<-190||x>260||z<-136||z>131)return false
@@ -85,9 +86,9 @@ export function cwalk(){
  section('C · High line')
  link(spine,width,true)
 
- for(const {points,w,foot,stair} of approaches){
+ for(const {points,w,foot,head,stair} of approaches){
   link(points,w)
-  if(foot)stairs(foot,points.at(-1),stair||w,0,deck,true)
+  if(foot)stairs(foot,head||points.at(-1),stair||w,0,deck,true)
  }
  threshold()
  for(let i=-3;i<4;i++)lamp(73.62+i*.7,-22+i*5.5,0,3.14)

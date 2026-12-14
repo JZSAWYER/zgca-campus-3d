@@ -1,3 +1,6 @@
+import {teaCut,clearCourt} from './teaDeck.js'
+import {isTeaStair,teaStair} from './teaStair.js'
+import {isGardenStair,atRearDoor,grandStair} from './grandStair.js'
 import * as T from 'three'
 import {at,box,beam,pole,slab,face,block,path,section,canvas,mats,obstacles} from './geometry.js'
 // Survey control points from the site modules. Assemble the entire trunk
@@ -165,6 +168,8 @@ function insideLine(x,z,l,pad=0){
 }
 function nearJunction(line,row,s){
  const [x,,z]=pos(row,0,s*(line.w/2-.11))
+ if(teaCut(x,z))return true
+ if(!line.track&&atRearDoor(x,z))return true
  for(let l of promenade){
   if(l===line)continue
   if(insideLine(x,z,l,-.105))return true
@@ -263,6 +268,7 @@ function parapet(line,s,y){
  }
 }
 function pierAllowed(p){
+ if(clearCourt(...p))return false
  let [x,z]=p
  if(Math.abs(x+135)<13||Math.abs(z-52)<13&&x<166||Math.abs(x+501)<12||x>146&&x<280&&Math.abs(x+z-218)<21||Math.abs(z+124)<6&&x>-90&&x<74)return false
  for(let b of obstacles)if(b.base<1&&b.top>2){
@@ -393,5 +399,9 @@ export function buildSkyway(){
   deck(line)
  }
  section('Skywalk · stairs')
- for(let f of flights)flight(f)
+ for(let f of flights){
+  if(isGardenStair(f))grandStair(f)
+  else if(isTeaStair(f))teaStair(f)
+  else flight(f)
+ }
 }

@@ -24,22 +24,26 @@ function walk(points,start,end){
  assert.equal(feet,end,'Wrong floor at '+points.at(-1))
 }
 
-// Each B1 interior route ends inside the room, beyond the door track.
+// Each route traverses the actual landing, threshold and room interior
+// rather than teleporting through the stacked floors of the courtyard.
 const routes=[
- ['C5 stair through the dining hall to the Tims camera',street,b1,
-  [[19,-46.4],[-4,-46.4],[-8.65,-46.36],[-8.65,-41.71],[-18.28,-41.71],
-   [-18.28,-47.1],[-27,-47.1],[-27,-41.73],[-24.63,-43.68]]],
- ['Opposite stair around the planted bed into the reading room',street,b1,
-  [[-36,-65.8],[-17,-65.8],[-16,-47.4],[-30,-47.4],[-30,-50.64],[-37,-50.64]]],
- ['Under the bridge to the reception and AI Harbor camera',b1,b1,
-  [[-17,-65.8],[10.82,-65.8],[10.82,-62.46],[17,-62.46],[10.82,-62.46],
-   [10.82,-53.97],[17,-53.97],[15.19,-53.97],[15.19,-51.26]]],
- ['Courtyard camera along the shopfront',b1,b1,
-  [[-32,-48.6],[-16,-47.38]]],
- ['Street crossing over the courtyard',street,street,
-  [[-12,-35],[-12,-75]]],
- ['Upper approach down to the AI Harbor forecourt',street,b1,
-  [[23,-46.4],[2,-46.4],[-3,-46.4],[-3,-66.41],[4.72,-66.4]]]
+ ['C3 stair, both dining doors and the restaurant camera',street,b1,
+  [[23,-46.36],[-15.51,-46.36],[-15.51,-41.55],[-25.14,-41.55],[-25.14,-46.36],
+   [-25.14,-43.37],[-25.53,-43.37]]],
+ ['D stair around the lawn and into both community rooms',street,b1,
+  [[-36,-63.7],[-19.02,-63.7],[-19.02,-57.79],[-16.73,-57.79],
+   [-29.5,-57.79],[-29.5,-47.54],[-35.45,-47.54],[-29.5,-47.54],
+   [-29.5,-56.03],[-33.25,-56.03],[-33.25,-52.79]]],
+ ['West to east crossing below the central deck',b1,b1,
+  [[-29.5,-47.54],[-15.61,-47.54],[-15.61,-51.51],[-3.19,-51.51],
+   [8.81,-52.22],[10.91,-52.22],[10.91,-60.89],[15.13,-60.89],[15.13,-58.13]]],
+ ['Over the bridge past the glazed stair opening',street,street,
+  [[-9.22,-35],[-9.22,-75]]],
+ ['Switchback from the bridge into the café',street,b1,
+  [[-8.25,-63.606],[-16.87,-63.606],[-16.87,-65.954],[-6.17,-65.954],
+   [-3.42,-65.954],[-3.42,-56.17],[-7.41,-56.17],[-7.41,-54.39]]],
+ ['Café forecourt between the column and the outdoor tables',b1,b1,
+  [[-15.61,-51.51],[-5.03,-51.51],[-3.38,-53.18],[-3.38,-56.17],[-6.36,-56.17]]]
 ]
 for(const [name,start,end,points] of routes){
  test('C5 round trip · '+name,()=>{
@@ -49,19 +53,35 @@ for(const [name,start,end,points] of routes){
 }
 
 test('C5 bridge and shop roofs have separate upper and lower floors',()=>{
- for(const [x,z] of [[-12,-65.8],[-27,-41.73],[-37,-50.64],[17,-62.46],[17,-53.97]]){
+ for(const [x,z] of [[-9.22,-51.51],[-7.41,-54.39],[-25.53,-43.37],
+                     [15.13,-58.13],[-35.45,-47.54],[-33.25,-52.79]]){
   assert.equal(ground(x,z,street),street,'Upper floor missing at '+[x,z])
   assert.equal(ground(x,z,b1),b1,'Lower floor missing at '+[x,z])
  }
- for(const x of [-14.33,-9.67]){
-  assert.ok(hit(x,-65.8,eye),'Missing bridge rail at '+x)
-  assert.ok(!hit(x,-65.8,b1+eye),'Bridge rail blocks B1 at '+x)
+ for(const x of [-12.17,-6.19]){
+  assert.ok(hit(x,-49.91,eye),'Missing bridge rail at '+x)
+  assert.ok(!hit(x,-49.91,b1+eye),'Bridge rail blocks B1 at '+x)
+ }
+ for(const [x,z] of [[-7.83,-49.16],[-15.57,-59.73],[-7.83,-63.72]]){
+  assert.ok(hit(x,z,b1+eye),'Missing metal column at '+[x,z])
+  assert.ok(!hit(x,z,eye),'Column blocks the upper deck at '+[x,z])
  }
 })
 
+test('C5 stair opening has a half-landing, a distinct lower flight and side guards',()=>{
+ assert.equal(ground(-16.91,-64.78,street),b1/2)
+ for(const [z,h] of [[-63.606,b1/4],[-65.954,b1*.75]]){
+  assert.ok(Math.abs(ground(-13.195,z,street)-h)<.01,'Covered flight at '+z)
+ }
+ for(const z of [-67.19,-62.37])assert.ok(hit(-14,z,eye),'Open stair edge at '+z)
+ // The flared apron extends beyond the straight section of the bridge.
+ assert.equal(ground(-15.6,-59.86,street),street)
+ assert.equal(ground(-15.6,-51.29,street),b1)
+})
+
 test('C5 glazing stops walkers on both sides of each entrance',()=>{
- for(const [x,z,dx,dz] of [[-8.65,-44.35,1,0],[-18.28,-44.35,1,0],[-27,-44.35,1,0],
-                           [-32.56,-50.64,0,1],[14,-62.46,0,1],[14,-53.97,0,1]]){
+ for(const [x,z,dx,dz] of [[-25.14,-44.35,1,0],[-15.51,-44.35,1,0],[-6.36,-56.17,0,1],
+                           [14,-60.89,0,1],[-32.1,-47.54,0,1],[-32.1,-56.03,0,1]]){
   for(const side of [-1,1]){
    assert.ok(!hit(x+side*.43*dx,z+side*.43*dz,b1+eye),'Narrow entrance at '+[x,z])
    assert.ok(hit(x+side*1.85*dx,z+side*1.85*dz,b1+eye),'Missing window at '+[x,z,side])

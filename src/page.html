@@ -38,13 +38,13 @@
  <p class="desktop"><b>W A S D</b> 移动　 <b>R</b> 加速　 <b>Q E</b> 转向<br><b>空格</b> 上升　 <b>Shift</b> 下降　 <b>G</b> 落地<br><b>H</b> 隐藏界面　 <b>L</b> 光照　 <b>Esc</b> 返回</p>
  <p class="mobile">左摇杆移动，右侧滑动环视，双指缩放。按住上下箭头升降。点小地图可直接到达空地。</p>
  <div class="actions"><button id="save" data-icon="camera">保存画面</button><button id="hide" data-icon="hide">隐藏界面</button></div>
- <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方三维重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。室内布局为示意，图书馆、咖啡店、运动与生活服务铺位含估测，学习区与报告厅暂置 C7。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
+ <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方三维重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。室内布局为示意。图书馆楼层、运动与生活服务铺位为估测，学习区与报告厅暂置 C7。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
 </div>
 <aside id="chart" class="panel glass" hidden><h2>找地点 <small id="count"></small></h2>
 <input id="query" type="search" placeholder="搜索楼号、茶室、食堂、游泳馆…" aria-label="搜索地点" autocomplete="off" />
 <div id="results"></div>
 <h2>园区示意 <small id="mapHelp">点绿圈看全景，点空地移动</small></h2>
-<div id="layers" class="segments" role="group" aria-label="地图楼层"><button>全园</button><button>学院 B1</button><button>公寓 B1</button></div>
+<div id="layers" class="segments" role="group" aria-label="地图楼层"><button>全园</button><button>学院 B1</button><button>公寓 B1</button><button>C 区连廊</button></div>
 <canvas id="plan" width="1220" height="720"></canvas></aside>
 <div id="position" class="glass"><i></i><span id="where"></span><span id="level"></span><button id="renderMode" hidden></button></div>
 <div id="notice" class="glass" role="status"></div>

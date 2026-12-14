@@ -1,12 +1,14 @@
-import {at,box,face,plane,pole,slab,span,PI,tau,section,block,label,text} from './geometry.js'
+import {stairHead,stairAngle} from './teaDeck.js'
+import {at,box,face,plane,pole,poly,slab,span,PI,tau,section,block,label,text} from './geometry.js'
 import {lamp,shrub} from './garden.js'
 
 // The internal street turns by the tea house. Endpoints line up with the
 // front wing, the back service lane and the eastern access on the city road.
-const island=[98.4,-2.3]
+const island=[99.05,-4.31]
 export const roads=[
- [[74.8,-102],[79.45,-66],[83.3,-36],[85.5,-20],[87.3,-13.4],[91.5,-7.4],[98.4,-2.3]],
- [[84.8,.95],island,[106,3],[116,9],[144,30],[162,46]],
+ [[74.8,-102],[79.45,-66],[83.3,-36],[84.57,-31.46],[87.61,-27.45],[93.19,-24.37],[96.35,-21.47],[98.12,-17.6],island],
+ [[68.84,2.99],[70.33,2.79],[72.33,2.18],[74.42,.97],[76.46,-.74],[79.63,-3.11],
+  [82.69,-4.85],[86.3,-5.93],[90.3,-6.46],[94.36,-6.03],island,[107.98,1.81],[116,9],[144,30],[162,46]],
  [[-87,1.14],[-90,-7],[-92.5,-27],[-91,-72],[-93.6,-111],[-95,-124]],
  [[27.3,8.28],[23.6,18],[20.8,29],[15.05,43],[12.5,51.6]]
 ]
@@ -33,13 +35,69 @@ function lane(points,y,width){
     const e=side*(width/2-.19)
     band(e-.052,e+.052,.004,'dddcd4')
    }
-   span(points[i-1],p,len=>{
-    for(let u=1.6;u<len-.6;u+=4)slab(u-len*.5,y+.005,0,1.74,.102,'e8b653')
-   })
+   if(points===roads[1]&&i<=8){
+    // The kerb follows the arc instead of running into the shop apron.
+    for(const side of [-1,1]){
+     const dist=side*4.06
+     const [x,,z]=prev(dist,0),[u,,v]=edge(dist,0)
+     span([x,z],[u,v],length=>{
+      const n=Math.ceil(length/1.16)
+      for(let j=0;j<n;j++)box((j+.5)*length/n-length/2,.013,0,length/n-.009,.139,.27,j%2?'bcb9b3':'c5c2ba')
+     })
+    }
+   }
+   // Retain the spacing of the centre dashes across short curve segments.
+   for(let j=Math.floor(s/4)*4+.64;j<s+L;j+=4){
+    const a=Math.max(s,j),b=Math.min(s+L,j+1.74)
+    if(b>a)span(points[i-1],p,len=>slab((a+b-len)/2-s,y+.005,0,b-a,.102,'e8b653'))
+   }
    s+=L
   }
   prev=edge
  }
+}
+function stairApron(){
+ // Aligned with the stair, leaving both long sides open as footpaths.
+ // The shop apron and moving comb plates are separate, higher surfaces.
+ at(76.9,23.614,Math.atan2(10.286,40.2),()=>{
+  poly([[-27.17,-7.6],[-11.4,-13.95],[-7.34,-16.08],[-5,-18.31],[-3.32,-20.69],
+   [-.98,-23.47],[-.98,.97],[8.45,.97],[8.45,10.16],[-27.17,10.16]],
+   .029,'dad7d1','pave',0,4.3)
+ })
+ at(...stairHead,stairAngle,()=>{
+  // Granite setts laid in staggered courses at the foot of the stairs.
+  const colors=['cac7c1','d2cfc9','d7d4ce','c4c2be','c9c8c4']
+  function course(start,end,z,row){
+   for(let x=start-.41*(row%2),j=0;x<end;x+=.82,j++){
+    const a=Math.max(start,x),b=Math.min(end,x+.82)
+    if(b-a>.023)slab((a+b)/2,.035,z,b-a-.012,.393,colors[(row*17+j*13+j*row)%5])
+   }
+  }
+  for(let r=0;r<39;r++){
+   const z=r*.404-7.21
+   if(Math.abs(z)<5.88)course(-27.17,-23.5,z,r)
+   else course(-27.17,-.04,z,r)
+  }
+  slab(-13.5,.038,8.44,26.91,.231,'8e8c87')
+  for(let t of [-1,1]){
+   const end=-.05,len=end+26.83
+   slab(end-len/2,.037,t*7.26,len,.129,'878580')
+   slab(end-len/2,.039,t*7.26,len,.032,'4e5050')
+   for(let j=1;j<len;j+=1.05)slab(end-j,.041,t*7.26,.028,.128,'b1b0aa')
+  }
+ })
+ // Grates sit flush with the stone around the existing trees along the lawn.
+ for(const [x,z] of [[71,32],[82,34]])at(x,z,Math.atan2(10.286,40.2),()=>{
+  slab(0,.042,0,1.13,1.13,'494641')
+  for(let side of [-1,1]){
+   slab(side*.545,.044,0,.04,1.13,'939089')
+   slab(0,.044,side*.545,1.05,.04,'939089')
+   for(let j=-9;j<=9;j++){
+    let length=Math.abs(j)<=4?.29:.514
+    slab(j*.054,.048,side*(.52-length/2),.029,length,'827f76')
+   }
+  }
+ })
 }
 function crossing(x,z,a){
  at(x,z,a,()=>{
@@ -83,9 +141,9 @@ function eastGate(){
 export function approach(){
  section('C · Streets and forecourt')
  for(const [i,road] of roads.entries())lane(road,[.033,.044,.035,.054][i],i===3?9.4:7.67)
- trafficCircle();eastGate()
- crossing(104.7,2.3,.61)
- crossing(86,-17,PI/2-.128)
+ trafficCircle();eastGate();stairApron()
+ crossing(109.03,2.75,.702)
+ crossing(90.78,-25.7,.504)
  crossing(-92,-35,PI/2)
  crossing(24,17,PI/2+.31)
 }

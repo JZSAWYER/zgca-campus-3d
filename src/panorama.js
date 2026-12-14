@@ -34,6 +34,7 @@ scenes.add(flags)
 let current=null,request=0
 const canShow=id=>Boolean(window.pictures[id])
 export function showing(){return !!current}
+export function liveCloth(){return !!current&&flags.visible}
 export function clear(){
  request++
  current=null
