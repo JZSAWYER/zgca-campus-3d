@@ -2,16 +2,20 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import './setup.mjs'
 import {ground,hit} from '../src/walking.js'
+import {books,bridgeAxis as bridge,coffee,columns,floorY as b1,food,hall,liftRun,lifts,
+ openToSky,rooms,runs,voids} from '../src/courtPlan.js'
 
-const street=0,b1=-5.24,eye=1.7
+const street=0,eye=1.7
+const [east,west]=runs
+const doors=id=>rooms[id][4]
 
-// Carry the previous foot height through every section so we can cross
-// beneath the bridge and enter rooms with another walkable floor overhead.
+// Carry the current foot height through every sample. Approaching a deck
+// from below must keep the walker on B1 even when 1F is directly overhead.
 function walk(points,start,end){
  let feet=start
  for(let i=1;i<points.length;i++){
   const [x,z]=points[i-1],[u,v]=points[i]
-  const n=Math.ceil(Math.hypot(u-x,v-z)/.075)
+  const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)/.075))
   for(let k=0;k<=n;k++){
    const X=x+(u-x)*k/n,Z=z+(v-z)*k/n
    const next=ground(X,Z,feet)
@@ -23,68 +27,109 @@ function walk(points,start,end){
  }
  assert.equal(feet,end,'Wrong floor at '+points.at(-1))
 }
+function roundTrip(points,start=b1,end=start){
+ walk(points,start,end)
+ walk(points.slice().reverse(),end,start)
+}
 
-// Each route traverses the actual landing, threshold and room interior
-// rather than teleporting through the stacked floors of the courtyard.
-const routes=[
- ['C3 stair, both dining doors and the restaurant camera',street,b1,
-  [[23,-46.36],[-15.51,-46.36],[-15.51,-41.55],[-25.14,-41.55],[-25.14,-46.36],
-   [-25.14,-43.37],[-25.53,-43.37]]],
- ['D stair around the lawn and into both community rooms',street,b1,
-  [[-36,-63.7],[-19.02,-63.7],[-19.02,-57.79],[-16.73,-57.79],
-   [-29.5,-57.79],[-29.5,-47.54],[-35.45,-47.54],[-29.5,-47.54],
-   [-29.5,-56.03],[-33.25,-56.03],[-33.25,-52.79]]],
- ['West to east crossing below the central deck',b1,b1,
-  [[-29.5,-47.54],[-15.61,-47.54],[-15.61,-51.51],[-3.19,-51.51],
-   [8.81,-52.22],[10.91,-52.22],[10.91,-60.89],[15.13,-60.89],[15.13,-58.13]]],
- ['Over the bridge past the glazed stair opening',street,street,
-  [[-9.22,-35],[-9.22,-75]]],
- ['Switchback from the bridge into the café',street,b1,
-  [[-8.25,-63.606],[-16.87,-63.606],[-16.87,-65.954],[-6.17,-65.954],
-   [-3.42,-65.954],[-3.42,-56.17],[-7.41,-56.17],[-7.41,-54.39]]],
- ['Café forecourt between the column and the outdoor tables',b1,b1,
-  [[-15.61,-51.51],[-5.03,-51.51],[-3.38,-53.18],[-3.38,-56.17],[-6.36,-56.17]]]
-]
-for(const [name,start,end,points] of routes){
- test('C5 round trip · '+name,()=>{
-  walk(points,start,end)
-  walk(points.slice().reverse(),end,start)
+for(const [id,count] of Object.entries({police:1,harbor:1,dining:2,library:1,tims:1})){
+ test('C5 B1 · '+id+' has clear entrances with glazing on both sides',()=>{
+  const front=rooms[id][0]
+  assert.equal(doors(id).length,count)
+  for(const door of doors(id)){
+   // Include the apron and the interior aisle to catch furniture that
+   // leaves a nominally open threshold inaccessible from the plaza.
+   for(const dx of [-.34,0,.34]){
+    roundTrip([front(door+dx,1.64),front(door+dx,-2.1)])
+   }
+   for(const side of [-1,1]){
+    assert.ok(!hit(...front(door+side*.43,0),b1+eye),'Narrow entrance at '+door)
+    assert.ok(hit(...front(door+side*1.85,0),b1+eye),'Missing glazing at '+door)
+   }
+   assert.equal(ground(...front(door,-1.7),street),street)
+   assert.equal(ground(...front(door,-1.7),b1),b1)
+  }
  })
 }
 
-test('C5 bridge and shop roofs have separate upper and lower floors',()=>{
- for(const [x,z] of [[-9.22,-51.51],[-7.41,-54.39],[-25.53,-43.37],
-                     [15.13,-58.13],[-35.45,-47.54],[-33.25,-52.79]]){
-  assert.equal(ground(x,z,street),street,'Upper floor missing at '+[x,z])
-  assert.equal(ground(x,z,b1),b1,'Lower floor missing at '+[x,z])
- }
- for(const x of [-12.17,-6.19]){
-  assert.ok(hit(x,-49.91,eye),'Missing bridge rail at '+x)
-  assert.ok(!hit(x,-49.91,b1+eye),'Bridge rail blocks B1 at '+x)
- }
- for(const [x,z] of [[-7.83,-49.16],[-15.57,-59.73],[-7.83,-63.72]]){
-  assert.ok(hit(x,z,b1+eye),'Missing metal column at '+[x,z])
-  assert.ok(!hit(x,z,eye),'Column blocks the upper deck at '+[x,z])
- }
-})
-
-test('C5 stair opening has a half-landing, a distinct lower flight and side guards',()=>{
- assert.equal(ground(-16.91,-64.78,street),b1/2)
- for(const [z,h] of [[-63.606,b1/4],[-65.954,b1*.75]]){
-  assert.ok(Math.abs(ground(-13.195,z,street)-h)<.01,'Covered flight at '+z)
- }
- for(const z of [-67.19,-62.37])assert.ok(hit(-14,z,eye),'Open stair edge at '+z)
- // The flared apron extends beyond the straight section of the bridge.
- assert.equal(ground(-15.6,-59.86,street),street)
- assert.equal(ground(-15.6,-51.29,street),b1)
-})
-
-test('C5 glazing stops walkers on both sides of each entrance',()=>{
- for(const [x,z,dx,dz] of [[-25.14,-44.35,1,0],[-15.51,-44.35,1,0],[-6.36,-56.17,0,1],
-                           [14,-60.89,0,1],[-32.1,-47.54,0,1],[-32.1,-56.03,0,1]]){
+test('C5 · both stone stairs have three through lanes, two level rests and handrails',()=>{
+ assert.equal(runs.length,2)
+ for(const [f,L,w] of runs){
+  for(const offset of [-w/3,0,w/3])roundTrip([f(1.4,offset),f(-L-.89,offset)],street,b1)
+  const run=(L-2.6)/3
+  for(const j of [1,2])for(const dx of [-.48,0,.48]){
+   const p=f(-L+j*(run+1.3)-.65+dx,0)
+   assert.ok(Math.abs(ground(...p,street)-b1*(1-j/3))<.01,'Missing rest at '+p)
+  }
   for(const side of [-1,1]){
-   assert.ok(!hit(x+side*.43*dx,z+side*.43*dz,b1+eye),'Narrow entrance at '+[x,z])
-   assert.ok(hit(x+side*1.85*dx,z+side*1.85*dz,b1+eye),'Missing window at '+[x,z,side])
+   assert.ok(hit(...f(-L/2,side*w/6),b1/2+eye),'Missing middle stair rail')
   }
  }
+})
+
+test('C5 · from the east stair around the lawn to both community doors',()=>{
+ const [f,L]=east,[police]=doors('police'),[harbor]=doors('harbor')
+ roundTrip([f(1.43,0),f(-L-1.17,0),[10.63,-40.51],[10.63,-62.7],
+  hall(police,1.39),hall(police,-2.1),hall(police,1.39),
+  hall(harbor,1.39),hall(harbor,-2.1)],street,b1)
+})
+
+test('C5 · from the west stair through the dining hall and out the other door',()=>{
+ const [f,L]=west,[a,b]=doors('dining')
+ roundTrip([f(1.4,0),f(-L-.89,0),[-29.32,-44.12],food(a,2.11),food(a,-2.7),
+  food(b,-2.7),food(b,-1.68),[-30.65,-40.36],food(b,-1.68),food(b,1.64)],street,b1)
+})
+
+test('C5 · both escalators link the upper bridge to the B1 reading room',()=>{
+ const mid=-liftRun/2,[library]=doors('library')
+ for(const lane of [-.83,.83]){
+  roundTrip([bridge(.15,-4),[-13.5,-56.65],lifts(1.2,lane),lifts(-liftRun-1.7,lane),
+   [-36.5,-56.65],[-36.5,-60.71],books(library,1.35),books(library,-2.11)],street,b1)
+  const h=ground(...lifts(mid,lane),street)
+  assert.ok(Math.abs(h-b1/2)<.22,'Incorrect escalator slope')
+  for(const rail of [-.655,.655]){
+   assert.ok(hit(...lifts(mid,lane+rail),h+eye),'Missing escalator handrail')
+  }
+ }
+})
+
+test('C5 · the painted bridge, two passages underneath and the café forecourt connect',()=>{
+ const [police]=doors('police'),[tims]=doors('tims')
+ for(const offset of [0,.65,1.24])roundTrip([bridge(offset,-21.15),bridge(offset,19.82)],street)
+ roundTrip([[-38,-63.8],[14,-63.8],hall(police,1.35),hall(police,-2.1)])
+ roundTrip([[-19,-47.4],[14,-47.4]])
+ roundTrip([[-38,-63.8],[-3.46,-63.8],[-3.46,-55.65],coffee(tims,2.82),coffee(tims,-2.1)])
+ for(const p of [[-11,-63.8],[-6,-47.4]]){
+  assert.equal(ground(...p,street),street)
+  assert.equal(ground(...p,b1),b1)
+ }
+})
+
+test('C5 · bridge rails and metal columns obstruct only their own level',()=>{
+ for(const p of [bridge(2.54,.91),bridge(-7.55,3.62),bridge(-3.3,12.72)]){
+  assert.ok(hit(...p,eye),'Missing glass rail at '+p)
+  assert.ok(!hit(...p,b1+eye),'Rail obstructs B1 at '+p)
+ }
+ assert.equal(columns.length,3)
+ for(const p of columns){
+  assert.ok(hit(...p,b1+eye),'Missing support at '+p)
+  assert.ok(!hit(...p,eye),'Support protrudes through the deck at '+p)
+  assert.equal(ground(...p,street),street)
+ }
+})
+
+test('C5 · the glazed light well has a continuous guard and no stair or intermediate floor',()=>{
+ const well=voids[2]
+ for(const [x,z] of well){
+  assert.ok(hit(x,z,eye),'Missing upper guard at '+[x,z])
+  assert.ok(!hit(x,z,b1+eye),'Light well edge obstructs B1 at '+[x,z])
+ }
+ let samples=0
+ for(let x=-19;x<-11.8;x+=.32)for(let z=-65.6;z<-59.4;z+=.32){
+  if(!openToSky(x,z))continue
+  samples++
+  assert.equal(ground(x,z,street),b1,'Unexpected stair or landing at '+[x,z])
+ }
+ assert.ok(samples>150,'Missing opening')
+ roundTrip([[-17.4,-63.22],[-15.46,-63.54],[-14.31,-62.4],[-15.61,-60.97]])
 })

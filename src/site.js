@@ -1,3 +1,4 @@
+import {courtWings} from "./courtWings.js"
 import {tea} from './tea.js'
 import {seminar} from './seminar.js'
 import {approach} from './approach.js'
@@ -11,7 +12,7 @@ import {marks} from './marks.js'
 import * as T from 'three'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats,model,canvas} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench,planter} from './garden.js'
-import {ang,c5,companion,letters} from './buildings.js'
+import {ang,c5,letters} from './buildings.js'
 const stone='d6d3cd',metal='a49c8c',ink='363b40'
 import {flag,wind} from './flags.js'
 import {north} from './north.js'
@@ -125,14 +126,15 @@ export function stairs(a,b,w,low,high,red=false){
   }
  })
 }
+import {basement} from './courtPlan.js'
 import {lowerCourt} from './lowerCourt.js'
 function garden(){
- lowerCourt(railing,bridge)
+ lowerCourt(railing)
 }
 function streets(){
  section('Paving')
  groundPlate(35,-52,396,226,0,'f7f6f5','pave',6.4,[
-  [[-39,-71],[21,-71],[21,-39],[-39,-39]],northVoid
+  basement,northVoid
  ])
  slab(21,-5.6,0,1800,1800,'b4c48d','lawn',12)
  for(let s of [1,-1]){
@@ -175,11 +177,8 @@ function streets(){
 export function campus(){
  streets();c5();gate();garden();retail();tea()
  section('West court')
- companion(-53,-78,.14,50,17,'C8')
- companion(8,-84,-.09,43,23,'C7')
+ courtWings()
  seminar()
- section('West court')
- companion(35,-75,.94,19,13,'')
  section('North court')
  north()
  cwalk()

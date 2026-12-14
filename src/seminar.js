@@ -3,7 +3,7 @@ import {at,section,box,plane,pole,face,beam,slab,block,path,label,text,canvas,ma
 import {shade} from './garden.js'
 
 // Interior studies after the Academy's two films. The floor plan is illustrative.
-// Local coordinates are shared with companion(8,-84,-.09,43,23,'C7').
+// The aisle meets the angled C7 vestibule in courtWings.js at (8, -84).
 const room='C7-interior', lit='C7-strip', slide='C7-screen', carpet='C7-carpet'
 const steel='85919b', black='232932', white='fafafa', blue='14549b', trim='54493e'
 const B=(x,y,z,w,h,d,c,ao=.77)=>box(x,y,z,w,h,d,c,room,ao)
@@ -90,32 +90,32 @@ function seat(x,z,angle=0,office=false){
  })
 }
 function frontStage(){
- B(0,.032,-7.45,21.58,.267,3.02,'bd9366')
- W(0,.298,-7.45,21.6,.045,3.04,'edd2a7')
- path(0,-7.45,21.6,3.04,.343)
- for(let i=-11;i<=11;i++)slab(.9*i,.345,-7.45,.008,3,'d7b887',room)
- for(let i=-10;i<=10;i++)B(i*1.028,.35,-8.935,1.021,3.722,.109,i%2?'c6b9a6':'cabeab')
+ B(0,.032,-6.2,20.38,.267,1.89,'bd9366')
+ W(0,.298,-6.2,20.4,.045,1.91,'edd2a7')
+ path(0,-6.2,20.4,1.91,.343)
+ for(let i=-11;i<=11;i++)slab(.9*i,.345,-6.2,.008,1.87,'d7b887',room)
+ for(let i=-10;i<=10;i++)B(i*.967,.35,-7.135,.96,3.722,.109,i%2?'c6b9a6':'cabeab')
  for(const i of [-1,0,1]){
   const w=i?3.52:6.12,h=w*9/16,y=i?1.14:.47,x=i*8
-  B(x,y-.078,-8.802,w+.29,h+.155,.105,black)
-  plane(x,y,-8.743,w,h,white,slide)
+  B(x,y-.078,-7.002,w+.29,h+.155,.105,black)
+  plane(x,y,-6.943,w,h,white,slide)
  }
  for(const x of [-5.2,5.2]){
-  B(x,3.205,-8.655,.616,.405,.39,black)
-  plane(x,3.24,-8.456,.54,.331,'161b20',room)
-  B(x,.045,-5.564,.663,.35,.49,'202329')
-  plane(x,.075,-5.313,.588,.24,'15181c',room)
-  stop(x,-5.564,.663,.49)
+  B(x,3.205,-6.855,.616,.405,.39,black)
+  plane(x,3.24,-6.656,.54,.331,'161b20',room)
+  B(x,.045,-4.916,.663,.35,.49,'202329')
+  plane(x,.075,-4.665,.588,.24,'15181c',room)
+  stop(x,-4.916,.663,.49)
  }
  // A blue lectern with two gooseneck microphones.
  const p=-4.2
- B(p,.343,-6.708,.86,1.101,.623,'12638b')
- B(p,1.44,-6.708,.944,.046,.71,'2d99bd')
+ B(p,.343,-5.978,.86,1.101,.623,'12638b')
+ B(p,1.44,-5.978,.944,.046,.71,'2d99bd')
  for(const s of [-1,1]){
-  beam([p+s*.256,1.46,-6.6],[p+s*.211,1.75,-6.83],.013,black,room)
-  beam([p+s*.211,1.75,-6.83],[p+s*.203,1.77,-6.911],.025,'161920',room)
+  beam([p+s*.256,1.46,-5.87],[p+s*.211,1.75,-6.10],.013,black,room)
+  beam([p+s*.211,1.75,-6.10],[p+s*.203,1.77,-6.181],.025,'161920',room)
  }
- label(p,.35,-6.391,.855,1.09,(c,W,H)=>{
+ label(p,.35,-5.661,.855,1.09,(c,W,H)=>{
   const g=c.createLinearGradient(0,0,W,H)
   g.addColorStop(0,'#11b9da');g.addColorStop(1,'#035da4')
   c.fillStyle=g;c.fillRect(0,0,W,H)
@@ -123,11 +123,13 @@ function frontStage(){
   text(c,'北京中关村学院',W*.5,H*.224,W*.098,'#ffffff')
   text(c,'ZHONGGUANCUN ACADEMY',W*.5,H*.303,W*.039,'#ffffff')
  },384,488)
- stop(p,-6.708,.89,.65,1.75)
+ stop(p,-5.978,.89,.65,1.75)
 }
 function lecture(){
- slab(0,.035,0,22.22,18.16,'949ba7',carpet,2.42)
- frontStage()
+ // The chamfered outer wall shortens the stage and rear return. The
+ // original aisle and seating positions remain fixed.
+ slab(-.8,.035,.9,20.62,16.36,'949ba7',carpet,2.42)
+ at(-.8,0,0,frontStage)
  for(let j=0;j<6;j++)for(const s of [-1,1]){
   const x=s*4.885,z=-3.576+1.728*j
   stop(x,z+.31,7.64,1.239,1.16)
@@ -153,17 +155,17 @@ function lecture(){
   }
  }
  // Suspended acoustic rafts alternate with recessed black tracks.
- for(let j=0;j<15;j++){
-  const z=-8.4+j*1.2
-  B(0,4.01,z,22.12,.16,j%2?1.144:1.061,'f4f5f4')
-  if(j%2)led(0,3.977,z,21.86,.039,.115)
+ for(let j=0;j<14;j++){
+  const z=-6.66+j*1.16
+  B(-.8,4.01,z,20.52,.16,j%2?1.144:1.061,'f4f5f4')
+  if(j%2)led(-.8,3.977,z,20.26,.039,.115)
   else{
-   B(0,4.027,z+.569,22,.08,.122,'262c32')
+   B(-.8,4.027,z+.569,20.4,.08,.122,'262c32')
    for(let i=-4;i<=4;i++)B(i*2.27,3.987,z+.57,.138,.051,.087,'9c9b95')
   }
  }
- for(let x of [-6.37,6.37])B(x,3.876,0,.249,.165,18,'e9e8e6')
- for(let j=0;j<15;j++)W(11.083,.04,(j-7)*1.2,.064,3.958,1.189,j%3?'cea87f':'cb9f75')
+ for(let x of [-6.37,6.37])B(x,3.876,.9,.249,.165,16.2,'e9e8e6')
+ for(let j=0;j<14;j++)W(9.483,.04,(j-6.5)*1.16+.9,.064,3.958,1.149,j%3?'cea87f':'cb9f75')
 }
 function foliage(x,z){
  B(x,.04,z,.718,.541,.718,'f2f2ef')
@@ -234,22 +236,22 @@ function meeting(){
    slab(0,.843,-.01,.308,.127,'555e65',room)
   })
  }
- B(0,1.03,-22.106,3.699,2.156,.178,'20262d')
- plane(0,1.115,-22.011,3.504,1.971,white,slide)
+ B(0,1.03,-20.506,3.699,2.156,.178,'20262d')
+ plane(0,1.115,-20.411,3.504,1.971,white,slide)
 }
 function studio(){
- slab(0,.035,-11.2,18.18,22.24,'c7d0d8',carpet,3.1)
+ slab(0,.035,-10.4,18.18,20.64,'c7d0d8',carpet,3.1)
  for(let x of [-4.53,4.53])workstation(x,-6.919)
  workstation(4.53,-15.254)
  at(-4.53,0,0,meeting)
- for(let x of [-7.99,7.99])for(let z of [-2.05,-10.95,-20.667]){
+ for(let x of [-7.99,7.99])for(let z of [-2.05,-10.95,-20.143]){
   B(x,.036,z,.899,4.106,.899,blue)
   B(x,.036,z,.95,.098,.95,'5a6a7e')
   for(let s of [-1,1])B(x+s*.292,.136,z+.464,.062,3.959,.061,'2572bd')
   stop(x,z,.96,.96,4.2)
   foliage(x-Math.sign(x)*1.005,z)
  }
- for(let z of [-3.1,-7.51,-11.8,-16.21,-20.56]){
+ for(let z of [-3.1,-7.51,-11.8,-16.21,-19.46]){
   B(0,3.843,z,18.09,.365,.398,'e2e7e9')
   B(0,3.92,z+.45,18.09,.174,.184,'c9d5d9')
  }
@@ -279,19 +281,19 @@ function studio(){
  // Study boards with storage along the base.
  for(let i=0;i<5;i++){
   const x=1.478+i*1.342
-  B(x,.04,-21.881,1.333,.758,.721,'eff2f1')
-  B(x,.8,-21.866,1.338,.066,.769,'dfc6ab')
-  B(x,.508,-21.5,.226,.03,.045,steel)
-  B(x,1.121,-22.114,1.322,1.999,.047,'f0f4f6')
+  B(x,.04,-20.281,1.333,.758,.721,'eff2f1')
+  B(x,.8,-20.266,1.338,.066,.769,'dfc6ab')
+  B(x,.508,-19.9,.226,.03,.045,steel)
+  B(x,1.121,-20.514,1.322,1.999,.047,'f0f4f6')
  }
- stop(4.16,-21.849,6.73,.793)
+ stop(4.16,-20.249,6.73,.793)
 }
 function passage(){
- slab(0,.036,-11.2,4.607,22.39,'d0cec7',room)
- for(let i=0;i<18;i++)slab(0,.039,-.54-i*1.262,4.29,.011,'888c92',room)
+ slab(0,.036,-10.4,4.607,20.79,'d0cec7',room)
+ for(let i=0;i<17;i++)slab(0,.039,-.54-i*1.262,4.29,.011,'888c92',room)
  for(const s of [-1,1]){
   const x=s*2.22,c=s<0?'c49d77':'d5dce3'
-  for(const [a,b] of [[-.04,-1.92],[-5.437,-16.809],[-20.26,-22.35]]){
+  for(const [a,b] of [[-.04,-1.92],[-5.437,-16.809],[-20.26,-20.75]]){
    const w=a-b,z=(a+b)*.5
    if(s<0){
     const n=Math.ceil(w/.742)
@@ -306,8 +308,8 @@ function passage(){
    B(x,3.013,z,.301,.125,3.59,trim)
    for(let k of [-1,1])B(x,.038,z+k*1.701,.273,3,.13,trim)
   }
-  for(let z of [-2.1,-6.67,-11.21,-15.75,-20.3])led(s*1.34,3.99,z,.119,.024,3.817)
-  slab(s*1.934,.041,-11.2,.044,22.28,s<0?'ab7e58':blue,room)
+  for(let z of [-2.1,-6.28,-10.46,-14.64,-18.82])led(s*1.34,3.99,z,.119,.024,3.817)
+  slab(s*1.934,.041,-10.4,.044,20.68,s<0?'ab7e58':blue,room)
  }
  // Single freestanding overhead directional panel, clear of the walking volume.
  B(0,2.841,-2.197,3.438,.53,.134,'243b52')
@@ -322,13 +324,13 @@ export function seminar(){
  section('C7 · seminar')
  materials()
  at(8,-84,-.09,()=>{
-  B(0,4.169,-11.204,41.344,.212,22.4,'f3f4f6')
-  B(0,.027,-22.4,41.36,4.23,.177,'e5e5e1')
-  B(0,.038,-22.293,41.26,.117,.086,'75726e')
-  stop(0,-22.4,41.36,.177,4.23)
+  B(.9,4.169,-10.404,39.544,.212,20.8,'f3f4f6')
+  B(.9,.027,-20.8,39.56,4.23,.177,'e5e5e1')
+  B(.9,.038,-20.693,39.46,.117,.086,'75726e')
+  stop(.9,-20.8,39.56,.177,4.23)
   for(const s of [-1,1]){
-   B(s*20.6,.027,-11.195,.213,4.212,22.39,s<0?'b8ac9a':'d9e0e6')
-   stop(s*20.6,-11.195,.213,22.39,4.21)
+   B(.9+s*19.7,.027,-10.395,.213,4.212,20.79,s<0?'b8ac9a':'d9e0e6')
+   stop(.9+s*19.7,-10.395,.213,20.79,4.21)
   }
   passage()
   at(-11.38,-11.2,-PI/2,lecture)

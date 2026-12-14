@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京中关村学院 · 两处下沉广场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112027;color:#f3f5f3;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
+main{width:min(1170px,95%,139vh);margin:2.7vh auto}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:clamp(19px,2.5vw,27px);margin:0;font-weight:550;letter-spacing:.04em}a{color:#a5e5d3;text-decoration:none}nav{margin:1em 0}button{background:#223944;color:#dae9ee;border:none;border-radius:6px;font:inherit;cursor:pointer;padding:6px 13px}button[aria-pressed=true]{background:#aee5d2;color:#14282e}button:hover{box-shadow:inset 0 0 0 1px #aee5d2}
+figure{position:relative;aspect-ratio:1840/1120;margin:0;background:#091723;overflow:hidden;border-radius:9px;--split:42%;user-select:none;touch-action:pan-y}
+img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #0007}
+#divider:before{content:"‹   ›";font:bold 21px/34px system-ui;text-align:center;white-space:pre;position:absolute;top:50%;left:1px;width:37px;height:37px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);color:#20313a}
+input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize}figure:focus-within{outline:2px solid #aee5d2}
+b{position:absolute;top:11px;background:#0d1921cc;color:white;padding:5px 11px;border-radius:5px;font-size:13px;font-weight:500}
+#old{left:11px}#now{right:11px}p{margin:.75em 0}footer{color:#a5b8c1;font-size:13px;justify-content:space-between}
+@media(max-width:720px){main{width:94%}nav{gap:6px}button{font-size:14px;padding:5px 10px}header a{font-size:13px}b{top:7px;padding:3px 7px;font-size:11px}}
+</style>
+<main><header><h1>北京中关村学院 · 下沉广场</h1><a id="link" target="_blank" rel="noopener">打开此处三维漫游 ↗</a></header>
+<nav aria-label="选择观察位置"></nav>
+<figure><img id="after" alt="更新后的模型"><img id="before" alt="更新前的模型"><b id="old">原模型　1.4</b><b id="now">新模型　1.5</b><div id="divider"></div>
+<input type="range" min="0" max="100" value="42" aria-label="拖动查看同角度前后对比"></figure>
+<p id="note" aria-live="polite"></p>
+<footer><span>左右拖动分隔线，或用方向键切换比例</span><span>同机位三维渲染 · 尺寸与部分铺位按实拍推算</span></footer></main>
+<script>
+const data=[
+  {"id":"courtplan","name":"C5 俯视","note":"从 C3 一端看向 D 区。跨庭连桥沿两侧楼间的通道斜穿广场，靠天井一侧变宽。","pics":["./before-courtplan.jpg","./after-courtplan.jpg"]},
+  {"id":"courtsteps","name":"双层阶梯","note":"下层的警务室与 AI 港湾靠着宽梯。从 B1 到地面平台，再沿台阶或右侧双扶梯上连廊。","pics":["./before-courtsteps.jpg","./after-courtsteps.jpg"]},
+  {"id":"vista","name":"连桥与天井","note":"玻璃围栏环绕独立的采光口。向下的扶梯位于天井旁，桥下通往两边的庭院。","pics":["./before-vista.jpg","./after-vista.jpg"]},
+  {"id":"northplan","name":"公寓区俯视","note":"沿楼脚扩大下沉层开口。左侧外楼梯间、花阶和下层底商一同围合庭院。","pics":["./before-northplan.jpg","./after-northplan.jpg"]},
+  {"id":"shops","name":"阶梯花池","note":"两条石阶分列花池两侧，错层种植池中穿插木座台。下方是弧形木平台。","pics":["./before-shops.jpg","./after-shops.jpg"]}],q=s=>document.querySelector(s),range=q('input')
+function show(){
+ q('figure').style.setProperty('--split',range.value+'%')
+ const min=10400/q('figure').clientWidth
+ q('#old').hidden=+range.value<min;q('#now').hidden=+range.value>100-min
+}
+function scene(i){
+ const item=data[i]
+ history.replaceState(null,"","#"+item.id)
+ q('#after').src=item.pics[1];q('#before').src=item.pics[0]
+ q('#note').textContent=item.note
+ q('#link').href='https://liwenyu2002.github.io/zgca-campus-3d/#'+item.id
+ Array.from(q('nav').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ range.value=42;show()
+}
+data.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>scene(i);q('nav').append(b)})
+function load(){
+ const index=data.findIndex(s=>s.id===location.hash.slice(1))
+ scene(index<0?0:index)
+}
+range.oninput=show
+addEventListener('resize',show)
+addEventListener('hashchange',load)
+load()
+</script></html>

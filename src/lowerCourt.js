@@ -1,60 +1,21 @@
 import {FrontSide,ShapeUtils,Vector2} from 'three'
 import {at,section,box,plane,pole,span,face,beam,slab,block,label,text,PI,path,decals,mats,canvas} from './geometry.js'
-import {hedge,shade,lamp,bench} from './garden.js'
+import {hedge,shade,bench} from './garden.js'
 import {letters} from './buildings.js'
 
 // Keep all the lower-level rooms inside the B1 walkable footprint. The
 // stairs, the community police office, AI 港湾 and the blue Dining Hall
 // arrows are traced from campus photographs. The reading room and
 // interior layouts are approximations and marked on the visitor directory.
-const F=-5.24
+import {escalators} from './grandStair.js'
+import {basement,voids,columns,lawns,bridgeAxis,east,hall,coffee,food,books,runs,lifts,liftRun,floorY as F} from './courtPlan.js'
 const ivory='e6e2d9',steel='a9aaa6',frame='374049',wood='ac744d',oak='d4aa78'
 const wall=(x,z,w,d)=>block(x,z,w,d,-.63,F,false)
 const fixture=(x,z,w,d)=>block(x,z,w,d,F+1.19,F,false)
-// Radii are tangent distances. Keep both the paving and the walking
-// rectangles tied to these same openings, including the stair mouths.
-function rounded(nodes){
- const pts=[]
- for(let i=0;i<nodes.length;i++){
-  const [x,z,r]=nodes[i]
-  if(!r){pts.push([x,z]);continue}
-  const tangent=([a,b])=>{
-   const k=r/Math.hypot(x-a,z-b)
-   return [(a-x)*k,(b-z)*k]
-  }
-  const [dx,dz]=tangent(nodes[(i+nodes.length-1)%nodes.length])
-  const [ex,ez]=tangent(nodes[(i+1)%nodes.length])
-  const n=Math.max(3,Math.ceil(r*2.7))
-  for(let j=0;j<=n;j++){
-   const s=1-j/n,t=1-s
-   pts.push([x+s*s*dx+t*t*ex,z+s*s*dz+t*t*ez])
-  }
- }
- return pts
-}
-function openings(){
- const west=rounded([
-  [-32.1,-67.32],[-19.29,-67.32,.98],[-19.29,-59.14,2.52],[-12.17,-53.28,1.88],
-  [-12.17,-44.72,1.98],[-32.1,-44.72,1.18],[-32.1,-58.39],
-  ...Array.from({length:8},(_,i)=>{
-   const a=(i+1)*PI/16
-   return [-30.4-1.7*Math.cos(a),-58.39-1.7*Math.sin(a)]
-  }),[-32.1,-60.09]
- ])
- const east=rounded([
-  [-6.19,-68.95,2.14],[14,-68.95,1.96],[14,-51.61],
-  ...Array.from({length:8},(_,i)=>{
-   const a=(i+1)*PI/16
-   return [12.3+1.7*Math.cos(a),-51.61+1.7*Math.sin(a)]
-  }),[14,-49.91],[14,-42.73],[-6.19,-42.73,2.03]
- ])
- const stairwell=rounded([[-17.84,-67.19,1.28],[-10.33,-67.19,1.19],
-  [-10.33,-64.78],[-10.33,-62.37,.65],[-17.84,-62.37,1.28]])
- return [west,east,stairwell]
-}
 function terrace(railing){
- const loops=openings(),cuts=new Set([-39,21]),edges=[]
- const outer=[[-39,-71],[21,-71],[21,-39],[-39,-39]]
+ const loops=voids,outer=basement
+ const mouths=runs.map(([f,,w])=>[f(0,-w/2),f(0,w/2)]).concat([[lifts(0,-1.66),lifts(0,1.66)]])
+ const close=([a,b],[c,d])=>Math.hypot(c-a,d-b)<.001
  const points=outer.concat(...loops)
  const contour=pts=>pts.map(([x,z])=>new Vector2(x,z))
  for(const tri of ShapeUtils.triangulateShape(contour(outer),loops.map(contour))){
@@ -66,22 +27,13 @@ function terrace(railing){
  }
  for(const [j,loop] of loops.entries())for(let i=0;i<loop.length;i++){
   const [x,z]=loop[i],[u,v]=loop[(i+1)%loop.length]
-  if(u!==x){
-   edges.push([x,z,u,v])
-   // Keep the step approximation on diagonals within the guardrail
-   // collision margin. Straight edges need no extra subdivisions.
-   const n=Math.ceil(Math.abs(v-z)/.28)||1
-   for(let k=1;k<n;k++)cuts.add(x+(u-x)*k/n)
-  }
-  cuts.add(x)
+  if(mouths.some(([a,b])=>close([x,z],a)&&close([u,v],b)))continue
   span([x,z],[u,v],w=>{
    box(0,-.788,0,w,.783,.103,'aba8a3')
    const n=Math.ceil(w/1.38)
    for(let k=0;k<n;k++)box(((k+.5)/n-.5)*w,-.771,0,w/n-.012,.75,.121,ivory)
-   const exit=x===u&&((x===-32.1&&Math.max(z,v)<=-60.09)||(x===14&&Math.min(z,v)>=-49.91)||(x===-10.33&&Math.min(z,v)>=-64.78))
-   if(exit)return
    if(w>.92){
-    const art=j!==2&&w>5.8&&x===u&&(x===14||x===-32.1||x===-6.19)
+    const art=j===1&&w>8.5&&(x>14||x<1&&z> -42)
     railing(0,0,w,0,art)
     if(art){
      // The lettering is readable from both the bridge and the lower lawn.
@@ -98,71 +50,67 @@ function terrace(railing){
    block(0,0,w,.103,1.265,-.12,false)
   })
  }
- const sorted=[...cuts].sort((a,b)=>a-b)
- for(let i=1;i<sorted.length;i++){
-  const a=sorted[i-1],b=sorted[i],x=(a+b)*.5
-  if(b-a<.0001)continue
-  const zs=[-71,-39]
-  for(const [l,z,r,v] of edges)if((x>l)!==(x>r))zs.push(z+(x-l)/(r-l)*(v-z))
-  zs.sort((a,b)=>a-b)
-  for(let j=1;j<zs.length;j+=2)path(x,(zs[j]+zs[j-1])/2,b-a,zs[j]-zs[j-1],0)
- }
- // Narrow bands of darker granite, aligned with the long axis of the bridge.
- for(const [x,w] of [[-9.96,.16],[-9.41,.7],[-8.89,.106],[-8.62,.24],[-6.75,.086]]){
-  slab(x,.008,-55,w,31.99,'cac9c6','pave',5.76)
- }
- for(const [x,z] of [[-7.83,-49.16],[-15.57,-59.73],[-7.83,-63.72]]){
+ // Three narrow bands set out along the line between the opposing foyers.
+ at(...bridgeAxis.pose,()=>{
+  for(const [x,w] of [[-1.03,.18],[-.24,.69],[.36,.137],[1.43,.18]]){
+   slab(x,.008,0,w,39.4,'cac9c6','pave',5.76)
+  }
+  for(const z of [-16,-11.5,-6.6,5.84,10.73,15.45])for(const x of [-1.8,1.8]){
+   box(x,-.763,z,.733,.074,.132,'f9ead5','lit')
+  }
+ })
+ for(const [x,z] of columns){
   pole(x,F,z,.381,4.53,'999586',32,.381,'signStone')
   for(const [y,r,c] of [[F,.422,'6e6b65'],[F+.096,.4,'b3ae9c'],[-.96,.4,'726f68'],[-.82,.454,'a5a193']])pole(x,y,z,r,.105,c,28)
   fixture(x,z,.72,.72)
  }
- for(const x of [-8.36,-10.06])for(const z of [-46.09,-50.43,-63.67,-68.12]){
-  box(x,-.769,z,.739,.077,.133,'f9ead5','lit')
- }
 }
-function switchback(){
- // Two flights of 16 risers with a continuous half-landing below the
- // curved glass. The low flight returns towards the café service lane.
- const mid=F/2,back=-16.06,front=-10.33,L=front-back
- box(-16.928,F,-64.78,1.766,-mid,4.81,'b9b8b4')
- path(-16.93,-64.78,1.78,4.817,mid)
- for(const upper of [true,false]){
-  const z=upper?-63.606:-65.954
-  const y=upper?mid:F
-  at((back+front)*.5,z,upper?0:PI,()=>{
-   path(0,0,L,2.346,y,y-mid)
-   for(let k=0;k<16;k++){
-    const x=-L/2+L*k/16,h=y-mid*(k+1)/16
-    box(x+L/32,F-.014,0,L/16,h-F+.014,2.344,'bdbbb7')
-    box(x+.03,h-.028,0,.06,.032,2.34,'ece7db')
-    slab(x+.076,h+.007,0,.021,2.26,'827e76')
-   }
-   for(const v of [-1.118,1.118]){
-    beam([-L/2,y+.985,v],[L/2,y-mid+.985,v],.045,steel)
-    for(let k=0;k<=4;k++)pole((k/4-.5)*L,y-k*mid/4,v,.028,.988,'848277',8)
-    block(0,v,L,.053,y-mid+1.04,F,false)
-   }
-  })
- }
- // Side panels close the undersides of the stair without cutting across
- // either landing. The approach at x=-10.33 on B1 stays open.
- for(const z of [-67.22,-62.34])wall((front-17.84)/2,z,7.51,.094)
- wall(-17.88,-64.78,.094,4.82)
- wall(-10.34,-63.6,.09,2.29)
- for(const z of [-67.16,-62.4])box(-14.1,F,z,7.48,4.53,.133,ivory)
- box(-17.874,F,-64.78,.126,4.53,4.79,ivory)
+// A recessed glazed plinth connects the upper curtain wall to B1. Use
+// opaque spandrels and deep bronze reveals behind the reflection layer.
+function plinth(a,b){
+ span(a,b,w=>{
+  const bays=Math.ceil(w/1.48),d=w/bays
+  box(0,F,-.28,w,4.51,.44,'292d33')
+  wall(0,-.13,w,.21)
+  for(let i=0;i<bays;i++){
+   const x=-w/2+d*(i+.5)
+   box(x-d*.5,F,.037,.058,4.53,.18,'594e49')
+   plane(x,F+.12,.044,d-.052,3.38,i%3?'4d6774':'5d7881','glass')
+   plane(x,F+3.56,.035,d-.052,.919,'31424b','glass')
+   box(x,F+3.505,.037,d,.074,.135,frame)
+   if(i%4===0)box(x-d*.4,F,.135,.34,4.532,.315,'905e45')
+  }
+  box(0,F,.053,w,.127,.164,'66665f')
+ })
 }
 function stair(a,b,w,north){
- // Three eleven-riser flights and two level landings. Each ramp has
+ // Three twelve-riser flights and two level landings. Each ramp has
  // its own ground segment, so the eye height also pauses at landings.
  span(a,b,L=>{
   const run=(L-2.6)/3,rise=-F/3
+  const niche=2.49,depth=1.18,holeY=F+2.37
+  // The underside of the upper flight has a recessed service bay beside
+  // the event display. Split the cheek and the step supports at its lintel.
+  const recess=north?L*.5-run:Infinity
+  const jamb=recess+niche
+  const side=-w/2-.188
+  if(north){
+   for(const x of [recess,jamb])box(x,F,side+depth*.5,.051,2.378,depth,'bdafa3')
+   box(recess+niche*.5,holeY,side+depth*.5,niche,.05,depth,'ac9e93')
+   box(recess+niche*.5,F,side+depth,niche,2.4,.072,'716c69')
+   for(const k of [-1,1]){
+    box(recess+niche*.5+k*.434,F,side+depth-.06,.857,2.14,.048,'635e5e')
+    box(recess+niche*.5+k*.091,F+.83,side+depth-.09,.039,.42,.05,'d8d2ca')
+   }
+   fixture(recess+niche/2,side+depth,niche,.09)
+  }
   for(let j=0;j<3;j++){
    const x=-L*.5+j*(run+1.3),y=F+j*rise
    path(x+run/2,0,run,w,y,y+rise)
-   for(let i=0;i<11;i++){
-    const t=x+i*run/11,h=y+(i+1)*rise/11
-    box(t+run/22,F-.02,0,run/11,h-F+.02,w,'c7c6c2')
+   for(let i=0;i<12;i++){
+    const t=x+i*run/12,h=y+(i+1)*rise/12
+    const base=t>=recess&&t<jamb?holeY:F-.02
+    box(t+run/24,base,0,run/12,h-base,w,'c7c6c2')
     box(t+.035,h-.036,0,.085,.042,w-.04,'e1dfd7')
     for(let k=0;k<2;k++)slab(t+.071+.031*k,h+.013,0,.017,w-.17,'848078')
    }
@@ -179,11 +127,21 @@ function stair(a,b,w,north){
     block(x+run*.5+len*.5,z,run+len,.045,y+rise+1.04,y-.21,false)
    }
    // Limestone cheek facing the court, with a sloping coping.
-   const z=-w*.5-.092
+   const z=(north?-1:1)*(w*.5+.092)
    for(let s of [-1,1]){
     const Z=z+s*.096
-    const p=[[x,F-.03,Z],[x+run,F-.03,Z],[x+run,y+rise+.28,Z],[x,y+.28,Z]]
-    face(s===1?p:p.reverse(),ivory)
+    const u=x>=recess?niche:run/2
+    for(const [a,b] of [[0,u],[u,run]]){
+     const low=x>=recess&&!a?holeY:F-.03
+     const hi=t=>y+t/run*rise+.28
+     const p=[[x+a,low,Z],[x+b,low,Z],[x+b,hi(b),Z],[x+a,hi(a),Z]]
+     face(s===1?p:p.reverse(),ivory)
+     if(s===(north?-1:1)){
+      const H=hi(a)-low
+      if(H>.1)box(x+a,low,Z+s*.002,.015,H,.008,'999590')
+      for(let h=F+1.27;h<hi(a);h+=1.28)if(h>low)box(x+(a+b)/2,h,Z+s*.003,b-a,.014,.009,'a59e94')
+     }
+    }
    }
    beam([x,y+.265,z],[x+run,y+rise+.265,z],.154,ivory)
    if(len)box(x+run+len*.5,F,z,len,y+rise-F+.376,.202,ivory)
@@ -364,9 +322,9 @@ function harborSign(){
  },80,288)
 }
 function commons(){
- // The main reception and AI Harbor face the courtyard from the D end.
+ // The main reception and AI Harbor face the courtyard from the C3 end.
  section('Sunken courtyard · AI 港湾')
- at(-32.1,-49.67,-PI/2,()=>{
+ at(...hall.pose,()=>{
   at(-.84,0,0,()=>frontage(18.88,6.82,[-1.29,7.2]))
   returnWall()
   box(1.77,F,-3.37,.16,4.724,6.732,'d8d3cd')
@@ -421,10 +379,9 @@ function bookcase(x,z,w,index){
 }
 function readingRoom(){
  section('Sunken courtyard · 图书馆（位置估测）')
- at(14,-60.33,PI/2,()=>{
+ at(...books.pose,()=>{
   at(-.84,0,0,()=>frontage(18.88,6.82,[.28]))
-  returnWall()
-  // The C3-facing stair also carries blue service-station lettering.
+  // The D-facing stair also carries blue service-station lettering.
   harborSign()
   panel(-2.34,F+4.06,.367,5.51,.995,'图 书 馆','临时导览 · 位置估测','#405849')
   for(let j=0;j<8;j++)bookcase((j-3.5)*2.24-.84,-6.43,2.19,j)
@@ -445,8 +402,8 @@ function readingRoom(){
 }
 function dining(){
  section('Sunken courtyard · 学院餐厅')
- at(-24.76,-44.35,PI,()=>{
-  at(-4.31,0,0,()=>frontage(20.46,5.19,[-4.94,4.69]))
+ at(...food.pose,()=>{
+  at(-4.31,0,0,()=>frontage(20.46,5.19,[-4.94,2.11]))
   panel(-4.18,F+4.03,.405,6.78,1.051,'学 院 餐 厅','DINING HALL','#234166')
   for(let j=0;j<4;j++){
    const u=-11.88+4.862*j
@@ -467,7 +424,7 @@ function dining(){
    for(let s of [-1,1])box(u+s*2.196,F+1.063,-3.803,.043,.61,.054,'737571')
   }
   for(let i=0;i<5;i++){
-   const x=[-12.23,-6.6,-3.61,2.634,4.729][i]
+   const x=[-12.23,-6.7,-4.82,1.68,4.38][i]
    table(x,-1.23,1.52,i%2?'68898a':'b17b50')
    pendant(x,-1.23)
   }
@@ -475,7 +432,7 @@ function dining(){
 }
 function cafe(){
  section('Sunken courtyard · Tims')
- at(-6.36,-57.28,-PI/2,()=>{
+ at(...coffee.pose,()=>{
   frontage(8.56,5.19,[-1.11])
   // Projecting box sign and a round window mark below the span.
   box(-3.67,F+2.846,.626,.107,.142,1.317,frame)
@@ -597,7 +554,7 @@ function island(x,z,w,d){
 }
 function posters(){
  // The freestanding pair of notice boards at the edge of the C5 courtyard.
- at(-18.44,-37.15,PI,()=>{
+ at(-20.56,-38.12,PI+.13,()=>{
   for(const x of [-2.93,0,2.93])box(x,.014,0,.14,3.012,.144,frame)
   box(0,2.971,0,6.115,.129,.893,'555a5b')
   for(let s of [-1,1]){
@@ -620,7 +577,7 @@ function posters(){
  })
 }
 function landingSigns(){
- for(const [x,z,a] of [[-17.02,-44.72,0],[-10.33,-65.26,PI/2],[-15.98,-62.37,PI]]){
+ for(const [x,z,a] of [[...food(-5.8,0),.13],[-16.21,-65.53,-.022],[-12.93,-63.43,1.187]]){
   at(x,z,a,()=>{
    box(0,.166,0,.824,1.036,.025,'20507d')
    for(const turn of [0,PI])at(0,0,turn,()=>label(0,.178,.023,.817,1.014,(c,W,H)=>{
@@ -635,7 +592,7 @@ function landingSigns(){
  }
 }
 function stairDisplay(){
- at(11.892,-50.15,PI,()=>{
+ at(...east(-1.48,-6.43),hall.pose[2],()=>{
   box(0,F+.022,0,3.827,2.394,.142,'34314f')
   label(0,F+.066,.093,3.713,2.315,(c,W,H)=>{
    const g=c.createLinearGradient(0,0,W,H)
@@ -663,7 +620,7 @@ function stairDisplay(){
   [[-.318,-.31,-.318,.31,.209],[-.41,.31,.414,.31,.213],[-.41,-.31,.414,-.31,.211]],
   [[-.333,-.359,-.087,.374,.225],[.333,-.359,.087,.374,.225],[-.218,-.093,.218,-.093,.153],[-.19,.312,.19,.312,.19]]
  ]
- at(4.6,-50.46,PI,()=>{
+ at(...east(-10.29,-4.15),east.pose[2]+PI,()=>{
   for(let i=0;i<4;i++){
    const x=(i-1.5)*1.301
    box(x,F+.019,0,1.136,.245,.62,'f1f1ef')
@@ -682,23 +639,23 @@ function stairDisplay(){
 }
 function bands(){
  const shades=['ede8df','fffbf0','eee8da','cec6b8','fcf7ec','f7f4ec','9c9a95','dededb','bcb9b4','f2efe7','d4d0c9','ebdfcc']
- const nx=200,nz=40
+ const nx=300,nz=68
  // Map one offset paving sample onto each aligned, long granite strip.
  // Vary the tone in a deterministic sequence independent of garden RNG.
  let seed=7329
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
-  const a=-39+i*.3,b=-71+j*.8,X=a+.3,Z=b+.8
+  const a=-54+i*.3,b=-84+j*.8,X=a+.3,Z=Math.min(b+.8,-30)
   const v=(seed>>>14)%16,u=((seed>>>6)%8-(v%2)*.5)/8
   const t=v/16
   face([[a,F,Z],[X,F,Z],[X,F,b],[a,F,b]],shades[(seed>>>20)%shades.length],'pave',[u,t,u,t+.0625,u+.125,t+.0625,u+.125,t])
  }
- for(const z of [-68.29,-51.35,-45.57])slab(-9.04,F+.007,z,44.36,.051,'797773')
- for(const x of [-29.88,-13.02,-5.05,11.71])slab(x,F+.008,-57,.056,23.16,'817f79')
+ for(const z of [-66.29,-47.35,-44.57])slab(-9.04,F+.007,z,63.36,.051,'797773')
+ for(const x of [-29.88,-13.02,-5.05,11.71,15.41])slab(x,F+.008,-57,.056,23.16,'817f79')
 }
 function patio(){
- for(const z of [-54.07,-58.32,-60.92]){
-  const x=-4.54
+ for(const z of [-3.61,-1.11,3.85]){
+  const x=1.49
   pole(x,F,z,.226,.069,frame,12)
   pole(x,F,z,.044,.73,frame,8)
   pole(x,F+.735,z,.404,.05,'a97750',20)
@@ -710,26 +667,27 @@ export function lowerCourt(railing){
  section('Sunken courtyard')
  bands()
  terrace(railing)
- at(-9,-71,0,()=>retaining(60))
- at(-9,-39,PI,()=>retaining(60))
- at(-39,-55,-PI/2,()=>retaining(32))
- at(21,-55,PI/2,()=>retaining(32))
- stair([-.51,-46.36],[14,-46.36],6.84,true)
- stair([-20.05,-63.7],[-32.1,-63.7],6.84,false)
- switchback()
- island(-23.26,-53.08,9.16,7.71)
- island(3.14,-59.22,11.39,10.57)
- willow(-20.09,-50.42,8.57,439)
- willow(-1.03,-58.33,8.63,72)
- willow(5.74,-62.96,7.58,37)
- for(const z of [-68.05,-41.8])for(const x of [17.3,-36.25])lamp(x,z)
- directory(-3.86,-68.59,0)
+ for(let i=0;i<4;i++)span(basement[i],basement[(i+1)%4],retaining)
+ for(const [f,L,w] of runs)stair(f(-L,0),f(0,0),w,f===east)
+ // Solid outer cheek of the C3 stair. Its street edge carries the glass rail.
+ at(...east.pose,()=>at(-7.255,3.51,PI,()=>retaining(14.51)))
+ at(...lifts.pose,()=>at(-liftRun,0,0,()=>escalators(liftRun,-F,'b1',F,0)))
+ plinth([-41.36,-70.41],[-24.22,-69.12])
+ plinth([-10.56,-75.44],[11.62,-78.76])
+ plinth([11.62,-78.76],hall(-10.28,0))
+ plinth(east(-14.51,4.65),[-3.57,-34.7])
+ plinth([-3.57,-34.7],food(-14.54,-.87))
+ for(const bed of lawns)island(...bed)
+ willow(-24.65,-48.31,8.07,439)
+ willow(-.88,-58.3,8.12,72)
+ willow(7.41,-52.74,7.11,37)
+ directory(-9.2,-73.53,0)
  posters()
  landingSigns()
  stairDisplay()
  commons()
  dining()
  cafe()
- patio()
+ at(...bridgeAxis.pose,()=>at(2.28,-.7,0,patio))
  readingRoom()
 }

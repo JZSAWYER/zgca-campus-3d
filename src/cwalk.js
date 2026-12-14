@@ -9,9 +9,10 @@ import {lamp} from './garden.js'
 const deck=9.32, width=7.5
 const districtLine=[-173.7494432675,-111.74616786400003]
 const mall=[244.2,114.9]
-const southGate=[-91.4,-98.25]
+const southGate=[-94.8,-101.5]
 const c2=[62.6,-79.6]
 const court=[76.5,-49.7]
+const stairJoin=[67.99403,-67.997015]
 const c5=[88.5,-23.4]
 const fork=[117.1,33.9]
 
@@ -21,16 +22,18 @@ const spine=[
  districtLine,[-146.2,-94.4],[-137.2,-88.85],[-130.6,-87.92],[-120.5,-90.13],
  southGate,[-77.5,-103.55],[-26.1,-110],[23.5,-115.4],
  [36.6,-117.3],[42,-116.1],[46.42,-111.5],
- c2,court,c5,fork,[147.5,44.9],[157.7,48.7],[167.9,56.62],mall
+ c2,stairJoin,court,c5,fork,[147.5,44.9],[157.7,48.7],[167.9,56.62],mall
 ]
 const southLanding=[-98.4,-64.37]
 const northLanding=[82,-78.1]
-const gardenLanding=[51.4,-49.7]
+// The C5 stair and its broad timber landing share one axis. The landing
+// meets the through route almost squarely, between C2 and the court bend.
+const gardenLanding=[51,-59.5]
 const eastLanding=[76.9,23.614]
 const approaches=[
- {points:[southGate,[-89.2,-77],[-89.2,-69.5],[-91.8,-65.3],[-95.1,-63.65],southLanding],w:5.2,foot:[-120.4,-69.17]},
+ {points:[southGate,[-93.5,-77],[-93.5,-69.5],[-94.5,-65.3],southLanding],w:5.2,foot:[-120.4,-69.17]},
  {points:[c2,[74.2,-81.8],northLanding],w:5.64,foot:[102.28,-68.48]},
- {points:[court,gardenLanding],w:13.2,foot:[29.1,-49.7]},
+ {points:[stairJoin,gardenLanding],w:13.2,foot:[30,-49]},
  {points:[c5,[70.74,-21.06]],w:6.45},
  {points:[fork,eastLanding],w:12,foot:stairFoot,head:stairHead}
 ]

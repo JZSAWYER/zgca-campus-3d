@@ -21,11 +21,15 @@ test('The C4 map distinguishes the undercroft, light well and glass lift',()=>{
 })
 test('The two lower floors route to different named premises',()=>{
  const college=plan(1),residences=plan(2)
- assert.equal(college(410,592),'dining')
- assert.equal(college(610,320),'tims')
- assert.equal(college(143,378),'harbor')
- assert.equal(college(143,518),'police')
- assert.equal(residences(906,228),'pool')
+ assert.equal(college(388,603),'dining')
+ assert.equal(college(608,373),'tims')
+ assert.equal(college(1075,346),'harbor')
+ assert.equal(college(1028,163),'police')
+ assert.equal(college(157,280),'library')
+ assert.equal(residences(871,213),'pool')
+ for(const [,,id,[x,,z]] of places)if(['dining','library','harbor','tims'].includes(id)){
+  assert.equal(college(610+(x+9)*12.45,360+(z+56)*12.45),id)
+ }
 })
 test('The lift is in the right foreground when looking towards the sign',()=>{
  const [,,,,target]=places.find(p=>p[2]==='tea')

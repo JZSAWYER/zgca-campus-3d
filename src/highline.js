@@ -1,5 +1,6 @@
 import {teaCut,clearCourt} from './teaDeck.js'
 import {isTeaStair,teaStair} from './teaStair.js'
+import {floorY,inBasement} from './courtPlan.js'
 import {isGardenStair,atRearDoor,grandStair} from './grandStair.js'
 import * as T from 'three'
 import {at,box,beam,pole,slab,face,block,path,section,canvas,mats,obstacles} from './geometry.js'
@@ -289,7 +290,7 @@ function piers(line,y){
   }
   if(!R)continue
   at(...R.p,Math.atan2(R.t[1],R.t[0]),()=>{
-   const y0=R.p[0]>-39&&R.p[0]<21&&R.p[1]<-39&&R.p[1]>-71?-5.24:0
+   const y0=inBasement(...R.p)?floorY:0
    box(0,y0,0,1.13,.31,1.16,'ac9f8f')
    box(0,y0+.31,0,.812,y-3.65-y0,.86,'96785a')
    for(let t of [-1,1]){

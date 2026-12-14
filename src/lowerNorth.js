@@ -1,9 +1,9 @@
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,path,PI} from './geometry.js'
 import {hedge,shade} from './garden.js'
 
-// The six-sided opening between C1, C2 and C3. Two short returns square
-// off the stair heads. Floor height and shop divisions are estimates.
-export const northVoid=[[176.3,-87.4],[182.1,-71.5],[170.4,-57],[154.5,-58.8],[154.95,-62.78],[148.4,-74.6],[155.88,-81.44],[155.5,-85.4]]
+// Edges 0/1 follow the return towards C1. Edge 4 is the C3 shopfront,
+// and the long closing edge runs along C2's arcade. Dimensions are estimated.
+export const northVoid=[[180.6,-88.3],[187.13,-68.7],[175.3,-54.1],[157.5,-51.6],[150.11,-54.23],[142.4,-72.4],[150.73,-83.64],[150.86,-90.02]]
 const floor=-4.65,steel='768081',frame='333b3f',oak='ba8760',stone='d6d1c7'
 const shops=[
  [0,'卓悦游泳培训基地','256b82',pool,32],
@@ -15,7 +15,7 @@ const shops=[
  return {edge,name,color,interior,depth,x:(x+u)/2,z:(z+v)/2,c:(u-x)/w,s:(v-z)/w,half:w/2}
 })
 export function inLowerShop(x,z){
- if(x<140||x>215||z< -101||z> -52)return false
+ if(x<135||x>221||z< -102||z> -49)return false
  for(const room of shops){
   const dx=x-room.x,dz=z-room.z,d=dx*room.s-dz*room.c
   if(d>=-.025&&d<=room.depth&&Math.abs(dx*room.c+dz*room.s)<room.half)return true
@@ -39,7 +39,7 @@ function glassRail(x,y,X,Y,z,collide=true){
 function guard(a,b){
  span(a,b,w=>glassRail(-w/2,0,w/2,0,0))
 }
-const foot=160.6,head=172.3,lo=-82.8,hi=-65.2
+const foot=160.6,head=172.3,lo=-84.8,hi=-65.2
 function stair(z,side){
  const end=z+2.045*side
  for(const [x,w,y,Y,n] of [[foot,4.95,floor,floor/2,15],[foot+4.95,1.8,floor/2,floor/2,1],[head-4.95,4.95,floor/2,0,15]]){
@@ -72,8 +72,8 @@ function steppedGarden(){
  const n=10,depth=(head-foot)/n
  for(let j=0;j<n;j++){
   const x=foot+(j+.5)*depth,y=floor+(j+1)*-floor/n
-  const left=-78.6-.66*[.65,0,1.1,.36,.92,0,.32,.93,0,.64][j]
-  const right=-69.4+.66*[.29,.78,0,.67,1.15,0,.94,.45,1.04,.18][j]
+  const left=lo+4.2-.66*[.65,0,1.1,.36,.92,0,.32,.93,0,.64][j]
+  const right=hi-4.2+.66*[.29,.78,0,.67,1.15,0,.94,.45,1.04,.18][j]
   const length=right-left,center=(left+right)/2
   box(x,floor-.08,center,depth+.01,y-floor+.08,length,j%2?'aba69e':'b7b3ac')
   slab(x,y+.005,center,depth-.006,length,'d1ccc2','pave',2.9)
@@ -82,7 +82,7 @@ function steppedGarden(){
   const side=j%3===1?-1:1,w=j===4||j===8?length-.23:3.31+(j%3)*.91
   const p=center+side*(length-w-.25)/2
   slab(x,y+.012,p,depth-.18,w,'655d49')
-  at(x,p,PI/2,()=>hedge(0,0,w-.22,depth-.32,y+.013,.39,j===8?'793c34':j%2?'627441':'576738'))
+  at(x,p,PI/2,()=>hedge(0,0,w-.22,depth-.32,y+.013,.39,j===8?'9a5042':j%2?'7b8d4d':'687841'))
   if(length-w>1){
    const d=length-w-.29,a=center-side*(length-d-.22)/2
    box(x-.28,y-.025,a,.66,.103,d,'644333')
@@ -113,6 +113,15 @@ function upperLanding(){
  }
  for(const [p,q] of [[a,u],[u,[head,lo]],[[head,hi],v],[v,c]])guard(p,q)
  for(const [p,q] of [[u,b],[b,v]])span(p,q,w=>box(0,-.589,.88,w-.32,.064,.103,'ffefce','lit'))
+ // Paired low tree beds at the back of the landing, between the two exits.
+ for(let i=0;i<2;i++)at(180.81,-76.42+4.75*i,PI/2,()=>{
+  box(0,.033,0,4.19,.357,1.48,'aea8a1')
+  box(0,.39,0,4.28,.092,1.56,'dad5cd')
+  slab(0,.483,0,4.01,1.29,'716053')
+  hedge(0,0,3.93,1.19,.487,.398,'823e35')
+  bareTree(.08,4.6+i*.73)
+  block(0,0,4.24,1.53,1.058,0,false)
+ })
 }
 function pool(w){
  // Polished ivory reception counter, backlit fascia and check-in area.
@@ -152,7 +161,8 @@ function pool(w){
  at(0,-3.95,0,()=>lanes(w))
 }
 function lanes(w){
- const width=w-2.6
+ // Keep the basin at the scale of six lanes and leave the balance as deck.
+ const width=Math.min(15,w-2.6),apron=(w-width)/2
  plane(0,floor+1.52,-27.917,w-.62,1.24,'256b82')
  label(0,floor+1.72,-27.89,6.42,.81,(c,W,H)=>text(c,'卓悦游泳培训基地',W/2,H*.535,H*.8,'#f3fbff'),768,96)
  slab(0,floor+.081,-14.35,width,25.1,'328ead','poolWater')
@@ -169,6 +179,10 @@ function lanes(w){
   else for(let j=0;j<25;j++)box(x,floor+.091,-2.34-j,.125,.074,.94,j%2?'f4faf1':Math.abs(i)===2?'d74935':'1d59a2')
  }
  for(let s of [-1,1]){
+  const curb=width/2
+  slab(s*(curb+apron/2),floor+.078,-14.35,apron-.07,25.09,'dfddd2','pave',3.3)
+  for(const t of [.27,.42])slab(s*(curb+t),floor+.083,-14.35,.052,25.11,'537d91')
+  for(let i=0;i<51;i++)slab(s*(curb+apron/2),floor+.083,-1.85-i*.498,apron-.09,.012,'949994')
   box(s*(w*.5-.19),floor+.74,-14,.17,.067,27,'669bc0')
   for(let j=0;j<5;j++)box(s*(w*.5-.38),floor+.07,-j*5-4,.47,3.88,.48,'dee5e1')
   for(let j=0;j<4;j++)plane(s*w*.247,floor+.88+j*.153,-27.94,w*.49,.088,'77abbe')
@@ -177,6 +191,21 @@ function lanes(w){
 function gym(w){
  for(let i=-10;i<=10;i++)plane(i*.424,floor+.26,-5.88,.17,3.57,i%3?'5e6b77':'657384')
  for(const s of [-1,1])box(s*(w/2-.27),floor+2.69,-3,.19,.11,5.8,'e8bc6e','lit')
+ for(const s of [-1,1])at(s*(w*.5-.28),-3,s*PI/2,()=>{
+  box(0,floor+.083,0,5.69,2.61,.081,'5a6163')
+  for(let j=-2;j<=2;j++)plane(j*1.106,floor+.225,.05,1.081,2.361,'869da7','glass')
+  block(0,.51,3.52,.77,floor+1.069,floor,false)
+  for(const dx of [-1.57,1.57])box(dx,floor+.066,.5,.094,.93,.512,'4a5056')
+  for(let k=0;k<2;k++){
+   const y=floor+.36+k*.464
+   box(0,y,.493,3.49,.078,.551,'44474a')
+   for(let t=-4;t<=4;t++){
+    const x=t*.379,r=k?.103:.126
+    beam([x,y+r+.075,.263],[x,y+r+.075,.719],.027,'939693')
+    for(let j of [.294,.693])box(x,y+.078,j,r*2,r*2,.096,'282c32')
+   }
+  }
+ })
  for(const j of [-2,-1,1,2])at(j*1.56,-2.3,.18,()=>{
   block(0,0,.87,1.95,floor+1.46,floor,false)
   box(0,floor+.065,0,.85,.19,1.92,'41464c')
@@ -203,6 +232,20 @@ function gym(w){
 function salon(w){
  block(0,-4.08,w,.82,floor+2.81,floor,false)
  for(let i=0;i<31;i++)box(w*(i/31-.485),floor+.058,-4.63,.072,3.89,.14,'b57e55')
+ for(let side of [-1,1])at(side*(w*.5-.32),-2.42,side*PI/2,()=>{
+  block(0,.111,3.26,.51,floor+2.71,floor,false)
+  box(0,floor+.046,0,3.24,2.717,.27,'895f42')
+  for(let j=0;j<4;j++){
+   const y=floor+.61+j*.49
+   box(0,y,.224,3.14,.081,.368,oak)
+   plane(0,y-.022,.405,3.045,.024,'fad993','lit')
+   for(let i=-5;i<=5;i++){
+    const h=.223+.064*((j+i+5)%3)
+    pole(i*.274,y+.081,.281,.083,h,['d8c1a2','9a774c','bfc2b6'][(i+6)%3],6,.067)
+    pole(i*.274,y+.081+h,.281,.051,.043,'3a3430',6)
+   }
+  }
+ })
  for(const i of [-1.5,-.5,.5,1.5]){
   const x=i*w*.224
   block(x,-2.83,.82,.79,floor+1.16,floor,false)
@@ -231,8 +274,12 @@ function counter(w){
  block(0,-4.25,w,.53,floor+2.7,floor,false)
  box(0,floor+.02,-2.5,w*.53,.93,.81,'785f48')
  box(0,floor+.95,-2.5,w*.53+.16,.085,.98,'dfd5bd')
+ for(let i=-35;i<=35;i++)plane(i*.138,floor+.086,-2.089,.044,.84,'9e7853')
+ plane(0,floor+.867,-2.083,w*.52,.031,'ecd7bc','lit')
  for(const s of [-1,1]){
   box(s*1.69,floor+1.04,-2.55,.51,.42,.19,'2e3437')
+  plane(s*1.69,floor+1.13,-2.448,.435,.293,'45606b','lit')
+  for(let i=0;i<4;i++)plane(s*1.69,floor+1.17+i*.059,-2.442,.27+i*.027,.014,'c2ccc8','lit')
   for(let j=0;j<4;j++){
    box(s*4.5,floor+.45+j*.65,-4.25,2.72,.089,.48,'b99979')
    for(let t=-2;t<=2;t++)box(s*4.5+t*.46,floor+.54+j*.65,-4.24,.27,.28+.06*(j%2),.22,['9da7aa','846357','e2ca91','385061'][j])
@@ -294,12 +341,38 @@ function stoneWall(w){
  box(0,-.58,.125,w-.3,.049,.125,'fde3b6','lit')
 }
 
+function lowerArcade(w,c2){
+ // The C2 side has a projecting stair tower over a dark entrance level.
+ // Use the wall of the basement itself for the glazing and stone piers.
+ const n=Math.round(w/3.21),pitch=w/n
+ box(0,floor,-.189,w,4.64,.25,'504b47')
+ block(0,-.061,w,.241,-.07,floor-.2,false)
+ for(let i=0;i<n;i++){
+  const x=(i+.5-n/2)*pitch
+  if(c2&&i===1){
+   box(x,floor,.018,pitch,4.6,.28,'aaa49a')
+   box(x-pitch*.47,floor,.164,.123,4.65,.069,'8e5847')
+   for(let j=1;j<7;j++)plane(x,floor+j*.66,.164,pitch-.17,.019,'89847c')
+  }else{
+   for(let j=-1;j<=1;j++)plane(x+pitch*j*.294,floor+.162,.019,pitch*.285,3.421,
+    (i+j)%2?'384a53':'41515a','glass')
+   box(x,floor+2.72,.057,pitch,.076,.078,frame)
+   box(x,floor+.021,.057,pitch,.138,.078,frame)
+   for(let k=0;k<6;k++)plane(x,floor+3.644+k*.081,.013,pitch-.43,.037,'7e7a75')
+  }
+  box(x-pitch/2,floor,.025,.334,4.28,.399,'ccc7bf')
+ }
+ box(w/2,floor,.025,.334,4.28,.399,'ccc7bf')
+ box(0,-.622,.142,w,.62,.303,'c6c2b9')
+ box(0,-.69,.235,w,.068,.266,'857d71')
+}
+
 function paving(){
  poly(northVoid,floor,'8a8680','solid')
  // Running-bond light grey strips, clipped to the court rather than painted
  // across the lower shop entrances.
- for(let row=0;row<100;row++){
-  const z=-87.4+row*.304,pts=[]
+ for(let row=0;row<127;row++){
+  const z=-90.02+row*.304,pts=[]
   for(let i=0;i<northVoid.length;i++){
    const [x,a]=northVoid[i],[u,b]=northVoid[(i+1)%northVoid.length]
    if((z>a)!==(z>b))pts.push(x+(u-x)*(z-a)/(b-a))
@@ -320,10 +393,14 @@ function treeWell(x,z,h){
   pole(0,y,0,.764,.387,'746e62',26)
   pole(0,y+.385,0,.784,.043,'b9b1a0',26)
   pole(0,y+.428,0,.713,.007,'625849',26)
-  pole(0,y+.437,0,.104,1.19,'e6e0cf',7,.088)
-  pole(0,y+1.627,0,.088,h*.67-1.627,'665448',7,.027)
   block(0,0,1.26,1.26,y+1.1,y-.14,false)
   shade(0,0,2.9,y)
+  bareTree(y,h)
+ })
+}
+function bareTree(y,h){
+  pole(0,y+.437,0,.104,1.19,'e6e0cf',7,.088)
+  pole(0,y+1.627,0,.088,h*.67-1.627,'665448',7,.027)
   for(let j=0;j<13;j++){
    const t=j*2.4,q=(.94+(j%4)*.1)*(1.19-j*.038),u=Math.sin(t)*q,v=Math.cos(t)*q
    const Y=y+1.65+(h*.67-1.65)*j/12,L=(h+y-Y)*(.57+.09*(j%3))
@@ -337,14 +414,13 @@ function treeWell(x,z,h){
     for(let a of [-1,1])beam(e,[e[0]-v*.19*a,e[1]+.3+.087*s+a*.12,e[2]+u*.22*a],.008,'62564c','solid',.002)
    }
   }
- })
 }
 function timberIsland(){
  at(157.43,-67.96,.071,()=>{
-  const width=2.63,d=6.33
-  for(let j=-15;j<=15;j++){
+  const width=3.07,d=7.14
+  for(let j=-18;j<=18;j++){
    const x=j*.166,v=d*Math.sqrt(1-(x/width)**2)
-   box(x,floor+.016,0,.16,.086,v*2,['86634c','906a50','795a49','8b6a54'][(j+15)%4])
+   box(x,floor+.016,0,.16,.086,v*2,['86634c','906a50','795a49','8b6a54'][(j+18)%4])
   }
   for(let i=0;i<40;i++){
    const t=i*PI/20,u=t+PI/20
@@ -372,7 +448,7 @@ function board(){
   label(-.4,floor+.44,.12,.72,1.28,(c,w,h)=>{
    c.strokeStyle='#e6e9dd';c.lineWidth=4
    c.beginPath()
-   for(let [x,z] of northVoid)c.lineTo((x-145)*6,(z+94)*6+53)
+  for(let [x,z] of northVoid)c.lineTo((x-139)*4.65,(z+94)*4.65+37)
    c.closePath();c.stroke()
    text(c,'C1 · C2 · C3',w/2,260,29,'#f5efe6')
   },240,426)
@@ -388,11 +464,12 @@ export function lowerNorth(){
  paving()
  for(const [i,a] of northVoid.entries()){
   const b=northVoid[(i+1)%northVoid.length]
-  if(i>1)guard(a,b)
+  if(i>1&&i!==4)guard(a,b)
   span(a,b,w=>{
    box(0,-.54,-.04,w+.06,.546,.235,'d9d5ce')
    const shop=shops.find(s=>s.edge===i)
-   if(!shop){
+   if(i===2||i===7)lowerArcade(w,i===7)
+   else if(!shop){
     block(0,-.061,w,.241,-.07,floor-.2,false)
     stoneWall(w)
    }else{

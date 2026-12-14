@@ -3,6 +3,7 @@ import {escalator} from './grandStair.js'
 import {bakeCourts} from './indirect.js'
 import {places} from './places.js'
 import {roads} from './approach.js'
+import {voids} from './courtPlan.js'
 import {northVoid} from './lowerNorth.js'
 import {ground,hit} from './walking.js'
 import * as pano from './panorama.js'
@@ -40,8 +41,8 @@ const spots=[
  ['学院入口','gate','entry',[4.8,1.55,18.45],[0,6.85,2.1],68],
  ['C 区鸟瞰','air','aerial',[56,94,124],[0,2,-32],51],
  ['C5-1 门厅','door','c5',[23.8,1.69,8.5],[15.3,4.36,-1.4],68],
- ['彩绘连桥','pin','bridge',[-9.25,1.7,-54.6],[-11.76,2.54,-66.2],64],
- ['C5 下沉广场','garden','court',[-2.19,-3.54,-50.91],[-6.63,-2.69,-56.79],58,'C5 · B1','庭院 底商'],
+ ['彩绘连桥','pin','bridge',[-3.47,1.7,-39.88],[-11.8,1.48,-61.7],64],
+ ['C5 下沉广场','garden','court',[7.75,-3.54,-45.51],[-7.5,-1.34,-54.22],62,'C5 · B1','庭院 底商'],
  ['C 区连廊','bridge','skywalk',[85.9,11.03,-29.6],[116,11,13],44],
  ['楼前长街','gate','avenue',[76,8.76,14.68],[37,7.8,-3.9],62],
  ['西侧球场','pin','field',[-64,5,-143],[-40,.45,-157],61],
@@ -68,11 +69,11 @@ const spots=[
 ]
 const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id)).filter(i=>i>=0)
 const groups=[
- ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court shops tea lift ride'),
- ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing vista pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
+ ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
+ ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
  ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
  ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
- ids('court dining library police harbor tims shops pool gym salon binghun terrace')
+ ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan terrace pool gym salon binghun')
 ]
 let group=1
 function tabs(g,move=false){
@@ -153,7 +154,7 @@ function place(v,l,f){
 }
 // Keep both the door and the lift in the portrait frame. User zoom is
 // relative to this framing, including across a change of orientation.
-const minimumWidth={tea:.762,grand:.62,teacorner:.64,teastairs:.62,shops:.62}
+const minimumWidth={tea:.762,grand:.62,courtplan:.54,courtsteps:.83,northplan:.65,police:.7,vista:.68,teacorner:.64,teastairs:.62,shops:.62}
 function framedFov(id,base){
  const width=minimumWidth[id]
  if(!width||cam.aspect>=1)return aspectFov(base)
@@ -192,7 +193,7 @@ function jump(i,animate=true){
   const [name,kind,hash,p,t,f]=spots[i]
   free();active(i);place(p,t,f);walking=[0,2,3,4,5,11,12,13,14,17,20,23,24,26].includes(i)||i>=spots.length-places.length&&kind!=='air'
   if(i===0&&cam.aspect<.9)place(p,[.37,7,2],63)
-  orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t)),min:hash==='teaplan'?15:hash==='vista'?18:70}:null
+  orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t)),min:hash==='teaplan'?15:['courtsteps','vista'].includes(hash)?12:['courtplan','northplan'].includes(hash)?25:70}:null
   if(i===8&&cam.aspect<.9)place(p,t,66)
   if(i===19&&cam.aspect<.9)place(p,[1.09,13.45,2.32],clamp(2*Math.atan(.425/cam.aspect)*180/PI,48,100)-clamp(1-cam.aspect,0,.6)*47)
   if(cam.aspect<1&&hash==='tea')place(p,[88.21,6.5,11.93],f)
@@ -281,7 +282,8 @@ function closePanels(){
 const connectorStops=new Set(['threshold','tea','lift','teaplan','liftfront','backstair','tearoom','teacorner','teastairs','ride','grand','landing','pingpong','bars'])
 function currentLayer(){
  const id=spots[selected]?.[2]
- if(id==='shops'||id==='terrace')return 2
+ if(['shops','terrace','northplan'].includes(id))return 2
+ if(['courtsteps','courtplan','vista','bridge'].includes(id))return 1
  if(connectorStops.has(id))return 3
  return pos.y<-.1?(pos.x>100?2:1):0
 }
@@ -430,8 +432,10 @@ function map(){
   c.beginPath();for(let [x,z] of line)c.lineTo(mx(x),mz(z))
   c.lineWidth=11;c.strokeStyle='#3d5567';c.stroke()
  }
- c.fillStyle='#152937';c.fillRect(mx(-39),mz(-71),60*scale,32*scale)
- c.beginPath();for(let [x,z] of northVoid)c.lineTo(mx(x),mz(z));c.closePath();c.fill()
+ c.fillStyle='#152937'
+ for(const region of [...voids,northVoid]){
+  c.beginPath();for(let [x,z] of region)c.lineTo(mx(x),mz(z));c.closePath();c.fill()
+ }
  for(let pts of footprints){
   c.beginPath();for(let [x,z] of pts)c.lineTo(mx(x),mz(z))
   c.closePath();c.fillStyle='#87a9b8';c.fill()

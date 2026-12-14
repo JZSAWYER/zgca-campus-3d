@@ -1,3 +1,4 @@
+import {basement} from "./courtPlan.js"
 import {groundPlate} from './geometry.js'
 import {northVoid} from './lowerNorth.js'
 import {greenbelt} from './greenbelt.js'
@@ -58,7 +59,7 @@ export function district(){
  section('Edges')
  // Keep a continuous ground plane outside the lower courtyard.
  groundPlate(0,-7.5,1600,1453,-.078,'b4c396','lawn',9,[
-  [[-39,-71],[21,-71],[21,-39],[-39,-39]],northVoid
+  basement,northVoid
  ])
  slab(23,.013,-140,479,51,'bfd29e','lawn',8)
  slab(12,.012,45,407,35,'c3cc9f','lawn',8)
@@ -76,7 +77,7 @@ export function district(){
   tree(x,z,7+rnd()*3,.02,0,0)
   tree(-101+rnd()*4,z+4,6+rnd()*3,.02,0,0)
  }
- for(let [x,z,w,d] of [[-39,-111,91,6],[-66,-55,14,16],[63,-87,13,46],[-59,-33,5,8],[37,26,14,4],[18,-26,3,6],[51,-48,18,4]]){
+ for(let [x,z,w,d] of [[-39,-111,91,6],[-66,-49.6,14,3.78],[63,-87,13,46],[37,26,14,4],[18,-26,3,6]]){
   if(x===18)continue
   bed(x,z,w,d)
   for(let i=0;i<Math.max(2,Math.round(Math.max(w,d)/5.8));i++)tree(x+(rnd()-.5)*w*.93,z+(rnd()-.5)*d*.92,5.52+rnd()*3,.17)
@@ -88,12 +89,12 @@ export function district(){
   })
  }
  for(let i=1;i<6;i++)tree(85+i*1.4,-87+i*14,7.86,0,0,0)
- for(let x of [-67,65])for(let i=0;i<5;i++)lamp(x,-85+i*17)
+ for(const [x,z] of [[-71,-46],[-52,-46.9],[66,-75],[61,-109],[-19,-75]])lamp(x,z)
  for(let x of [-16.1,16.1]){
   bed(x,20.4,1.35,6.1)
   hedge(x,20.4,1.12,5.77,.14,.44,'799949')
  }
- for(let [x,z,w,d] of [[-59,-53,19,4],[42,-57,16,3],[.1,-76,12.2,3],[-29,-37,8,2],[-49,-42,10,2],[29,-38,8,2]]){
+ for(let [x,z,w,d] of [[-53.6,-50.6,6,2],[-46.45,-59,1.93,8],[-.67,-74.91,8,1.52],[-34.6,-40.23,4.25,1.11]]){
   bed(x,z,w,d)
   hedge(x,z,w-.46,d-.53,.14,.42)
   tree(x+.31*w,z,5.58,.17)

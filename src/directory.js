@@ -1,68 +1,75 @@
+import {voids,columns,lawns,rooms,runs,lifts,liftRun,bridgeAxis,diagonal,frame} from './courtPlan.js'
 import {opening,outer,lift,axis,onSite,stairFoot,stairHead,stairAngle} from './teaDeck.js'
 import {northVoid} from './lowerNorth.js'
 import {footprints} from './geometry.js'
 
 // Views share the 1220 × 720 canvas and the orientation of the district map.
 // Bounds, openings and landings are in model metres, labels in screen pixels.
-const views=[null,[-9,-55,17.6],[175,-76.5,14.35],[82,-25.7,4.86]]
+const views=[null,[-9,-56,12.45],[176.5,-74.6,13.5],[82,-25.7,4.86]]
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]]
 const local=(x,z,a)=>([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)]
 const mint='#baf4cc',cream='#ffcf91',edge='#79a9b6',dark='#122c3c'
 
-function college({c,scale,X,Z,poly,line,room,stairs,tag}){
- poly(rect(-39,-71,60,32),'#304a5b','#82a4b3')
- // Dashed outline of the deck above the café, including the widening
- // towards the staircase and the three freestanding metal columns.
- line([[-14.15,-44.72],[-12.7,-45.21],[-12.17,-46.7],[-12.17,-52.12],
-       [-12.73,-53.74],[-18.18,-58.22],[-19.29,-60.43],[-19.29,-67.32]],'#b7ced6',3,[13,10])
- line([[-4.16,-42.73],[-5.75,-43.23],[-6.19,-44.76],[-6.19,-66.81],
-       [-5.71,-68.45],[-4.05,-68.95]],'#b7ced6',3,[13,10])
- for(const [x,z] of [[-7.83,-49.16],[-15.57,-59.73],[-7.83,-63.72]]){
+function college({c,scale,X,Z,poly,line,room,tag}){
+ // The two open courts communicate under the bridge at B1. Use the
+ // same edge and threshold coordinates as the model so the pointer,
+ // door highlights and dashed outline stay registered when rotated.
+ poly([[-45,-70],[-24,-70],[-11,-76],[12,-79],[17,-69],[26,-51],[28,-44],
+       [15,-36],[-4,-34.7],[-17,-39],[-44,-44]],'#304a5b','#82a4b3')
+ for(const loop of voids){
+  poly(loop,'#3a5567')
+  line([...loop,loop[0]],'#b7ced6',2.5,[10,9])
+ }
+ for(const [x,z] of columns){
   c.beginPath();c.arc(X(x),Z(z),scale*.4,0,2*Math.PI)
   c.fillStyle='#d6d7cd';c.fill()
  }
- for(const [x,z,w,d] of [[-23.26,-53.08,9.16,7.71],[3.14,-59.22,11.39,10.57]]){
-  poly(rect(x-w/2,z-d/2,w,d),'#466e5e','#668f71')
+ for(const [x,z,w,d] of lawns)poly(rect(x-w/2,z-d/2,w,d),'#466e5e','#668f71')
+ for(const [f,L,w] of [...runs,[lifts,liftRun,3.32]]){
+  const project=([a,b])=>f(a,b)
+  poly(rect(-L,-w/2,L,w).map(project),dark,'#91b4c2',1)
+  for(let a=-L+.3;a<-.1;a+=.65)line([f(a,-w/2),f(a,w/2)],'#546777',1.3)
+  line([f(-1.8,-.69),f(-1,0),f(-1.8,.69)],cream,3.4)
+  c.font='600 28px system-ui';c.fillStyle=cream
+  const [x,z]=f(-L/2-.48,0)
+  c.fillText(f===lifts?'扶梯':'楼梯',X(x),Z(z))
  }
- stairs(-32.1,-67.12,12.05,6.84,-1)
- stairs(-.51,-49.78,14.51,6.84,1)
- stairs(-17.84,-67.19,7.51,4.82,0)
- room('police',rect(-38.92,-51.44,6.82,12.05))
- room('harbor',rect(-38.92,-58.27,6.82,6.83))
- room('library',rect(14,-70.61,6.82,18.88))
- room('dining',rect(-30.68,-44.35,20.46,5.19))
- room('tims',rect(-11.55,-61.56,5.19,8.56))
- for(const [x,z] of [[-32.1,-47.54],[-32.1,-56.03],[-6.36,-56.17],[14,-60.89]]){
-  line([[x,z-1.14],[x,z+1.14]],mint,7)
+ for(const [id,[f,a,b,depth,doors]] of Object.entries(rooms)){
+  room(id,[f(a,0),f(a,-depth),f(b,-depth),f(b,0)])
+  for(const x of doors)line([f(x-1.14,0),f(x+1.14,0)],mint,6)
  }
- for(const x of [-25.14,-15.51])line([[x-1.14,-44.35],[x+1.14,-44.35]],mint,7)
- tag('police','警务室',[-35.51,-46.02])
- tag('harbor','AI 港湾',[-35.51,-54.86])
- tag('library','图书馆',[17.41,-60.95],null,'楼层估测')
- tag('dining','学院餐厅',[-20.45,-41.75])
- tag('tims','Tims',[-8.97,-57.28])
- tag('court','广场',[-3.51,-50.51])
+ tag('police','警务室',[24.6,-71.85],[22.48,-66.36])
+ tag('harbor','AI 港湾',[28.33,-57.15])
+ tag('library','图书馆',[-45.37,-62.41],null,'位置估测')
+ tag('dining','学院餐厅',[-26.83,-36.47],[-26.6,-39.17])
+ tag('tims','Tims',[-9.16,-54.95])
+ tag('court','广场',[3.86,-45.55])
 }
 function residences({c,scale,X,Z,poly,line,room,stairs,tag,pick}){
  poly(northVoid,'#304a5b','#82a4b3')
- stairs(160.6,-82.8,11.7,4.2,1)
+ // Dashed edge of the upper landing. The arcade below it stays open.
+ const [a,b,d]=northVoid
+ const atEdge=(z,[x,u],[y,v])=>x+(z-u)*(y-x)/(v-u)
+ line([[atEdge(-84.8,a,b),-84.8],[172.3,-84.8],[172.3,-65.2],
+       [atEdge(-65.2,b,d),-65.2]],'#b4d2dc',2.5,[12,9])
+ stairs(160.6,-84.8,11.7,4.2,1)
  stairs(160.6,-69.4,11.7,4.2,1)
  for(let i=0;i<10;i++){
   const x=160.6+1.17*i
-  poly(rect(x,-78.6,1.17,9.2),'#9c8368','#685f55',1)
-  const d=i===4||i===8?9.2:3.31+i%3*.91
-  poly(rect(x+.07,i%3===1?-78.6:-69.4-d,1.03,d),i%2?'#49725c':'#60805d')
+  poly(rect(x,-80.6,1.17,11.2),'#9c8368','#685f55',1)
+  const depth=i===4||i===8?11.2:3.31+i%3*.91
+  poly(rect(x+.07,i%3===1?-80.6:-69.4-depth,1.03,depth),i%2?'#49725c':'#60805d')
  }
  c.fillStyle='#926f57'
- c.beginPath();c.ellipse(X(157.43),Z(-67.96),2.63*scale,6.33*scale,.071,0,2*Math.PI);c.fill()
+ c.beginPath();c.ellipse(X(157.43),Z(-67.96),3.07*scale,7.14*scale,.071,0,2*Math.PI);c.fill()
  for(const [x,z] of [[157.1,-71.7],[157.48,-67.96],[157.6,-64.24]]){
   c.beginPath();c.arc(X(x),Z(z),.76*scale,0,2*Math.PI);c.fillStyle='#9fc997';c.fill()
  }
  for(const [id,label,side,depth,point] of [
-  ['pool','卓悦泳馆',0,32,[195.8,-85.5]],
-  ['binghun','BINGHUN',1,4.8,[188.9,-61.35]],
-  ['salon','SWANS 理发店',4,4.8,[146.7,-61.9]],
-  ['gym','悦力健身',5,6,[145.9,-85.03]]
+  ['pool','卓悦泳馆',0,32,[200.3,-84.1]],
+  ['binghun','BINGHUN',1,4.8,[193.9,-59.3]],
+  ['salon','SWANS 理发店',4,4.8,[145.1,-58.9]],
+  ['gym','悦力健身',5,6,[145.8,-86.22]]
  ]){
   const [x,z]=northVoid[side],[u,v]=northVoid[side+1]
   const w=Math.hypot(u-x,v-z)
@@ -70,7 +77,7 @@ function residences({c,scale,X,Z,poly,line,room,stairs,tag,pick}){
   room(id,rect(-w/2,-depth,w,depth).map(project))
   if(id==='pool'){
    // Six 25 m lanes behind the reception desk and viewing rail.
-   const width=w-2.6
+   const width=Math.min(15,w-2.6)
    poly(rect(-width/2,-30.85,width,25.1).map(project),'#326886','#77b9d6')
    for(let k=-2;k<=2;k++){
     const x=width*k/6
@@ -80,9 +87,9 @@ function residences({c,scale,X,Z,poly,line,room,stairs,tag,pick}){
   line([[-1.44,0],[1.44,0]].map(project),mint,7)
   tag(id,label,point,project([0,0]))
  }
- tag('shops','广场',[155.95,-74.78])
- tag('terrace','花阶',[166.45,-74])
- pick('terrace',rect(160.6,-78.6,11.7,9.2))
+ tag('shops','广场',[154.16,-78.1])
+ tag('terrace','花阶',[166.45,-75])
+ pick('terrace',rect(160.6,-80.6,11.7,11.2))
 }
 function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  // C5, the two sports areas outside the apartments and the tea room
@@ -105,9 +112,9 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  }
  c.lineCap='butt'
  line([[82.5,-67],[103,-68],[143.2,-78.4],[151.7,-83.4]],'#58707a',5.46*scale)
- room('court',rect(-39,-71,60,32))
+ for(const region of voids)room('court',region)
  room('shops',northVoid)
- line([[-9,-71],[-9,-39]],'#70a49c',6.1*scale)
+ line([bridgeAxis(0,-19),bridgeAxis(0,19)],'#70a49c',5.32*scale)
  for(const [id,x,z,w,d] of [['pingpong',111.6,-79.7,16.7,9.4],['bars',131.3,-86.7,16.1,9.48]]){
   const project=local(x,z,-.38)
   room(id,rect(-w/2,-d/2,w,d).map(project))
@@ -125,13 +132,14 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  deck([[62.6,-79.6],[74.2,-81.8],[82,-78.1]],5.64)
  deck([[102.28,-68.48],[82,-78.1]],5.64,true)
  deck([[88.5,-23.4],[70.74,-21.06]],6.45)
- deck([[51.4,-49.7],[76.5,-49.7]],13.2)
- deck([[29.1,-49.7],[51.4,-49.7]],13.2,true)
- for(const z of [-45.715,-44.055])line([[29.1,z],[51.4,z]],dark,4)
- // Include the crest of the last riser in the platform hit target.
- pick('landing',rect(51.14,-56.3,25.36,13.2))
- pick('grand',rect(29.1,-56.3,22.3,9.8))
- pick('ride',rect(29.1,-46.5,22.3,3.4))
+ const flight=frame(30,-49,diagonal),lengthUp=Math.hypot(21,10.5)
+ const mapFlight=([x,z])=>flight(x,z)
+ deck([flight(lengthUp,0),flight(lengthUp+19,0)],13.2)
+ deck([flight(0,0),flight(lengthUp,0)],13.2,true)
+ for(const z of [3.985,5.645])line([flight(0,z),flight(lengthUp,z)],dark,4)
+ pick('landing',rect(lengthUp,-6.6,19,13.2).map(mapFlight))
+ pick('grand',rect(0,-6.6,lengthUp,9.8).map(mapFlight))
+ pick('ride',rect(0,3.2,lengthUp,3.4).map(mapFlight))
  pick('threshold',[[70.32,-24.26],[88.08,-26.6],[88.92,-20.2],[71.16,-17.86]])
  deck([stairFoot,stairHead],12,true)
  const length=Math.hypot(stairFoot[0]-stairHead[0],stairFoot[1]-stairHead[1])
@@ -147,9 +155,9 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  room('lift',rect(-2.1,-2.1,4.2,4.2).map(local(...lift,axis)).map(localEast))
  c.lineCap='round'
  tag('court','学院 B1',[-9,-55])
- tag('grand','大台阶',[21.1,-80.1],[38.5,-49.7])
- tag('landing','桥头平台',[65,-88.9],[54,-49.7])
- tag('ride','双扶梯',[30,-27],[40.4,-44.85])
+ tag('grand','大台阶',[21.1,-80.1],flight(10,-1))
+ tag('landing','桥头平台',[65,-88.9],flight(30,0))
+ tag('ride','双扶梯',[30,-27],flight(13,4.8))
  tag('threshold','C5 接驳口',[65,-8.9],[70.74,-21.06])
  tag('pingpong','乒乓球',[109,-57.1],[111.6,-79.7])
  tag('bars','单双杠',[163.4,-87.1],[131.3,-86.7])

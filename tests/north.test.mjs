@@ -29,28 +29,38 @@ function roundTrip(points,start,end,offset=0){
 }
 
 test('Both broad stairs flank the C1–C3 planted terraces and reach the upper arcade',()=>{
- for(const z of [-81.05,-66.95]){
+ for(const z of [-83.05,-66.95]){
   for(const offset of [-.89,0,.89])roundTrip([[174,z],[159.48,z]],street,court,offset)
  }
 })
 
 test('Walk from the C2 skyway landing through the plaza and back via the opposite stair',()=>{
- const approach=[[102.28,-68.48],[144,-78],[151,-86.6],[176,-89],[183,-85],[185,-78]]
- walk([...approach,[174,-80.7],[159.48,-80.7],[159.48,-67.3],[174,-67.3],
-       [183,-69],...approach.reverse()],street,street)
+ const approach=[[102.28,-68.48],[139,-79],[145,-87],[149,-91.73],[160.2,-90.47],
+                 [174,-90],[182,-89.45],[186.9,-83],[187.7,-78]]
+ walk([...approach,[174,-82.7],[159.48,-82.7],[159.48,-67.3],[174,-67.3],
+       [182,-68],[186.2,-72],...approach.reverse()],street,street)
 })
 
 test('The tree wells and benches leave the B1 side passages open',()=>{
  for(const point of [[157.1,-71.7],[157.48,-67.96],[157.6,-64.24],[164,-74],[169,-73]]){
   assert.ok(hit(...point,court+eye),'Missing planter at '+point)
  }
- roundTrip([[157,-83],[160,-84.5],[174,-84.5],[176,-80]],court,court)
+ roundTrip([[157,-83],[160,-86.5],[174,-86.5],[176,-80]],court,court)
  roundTrip([[160,-62],[170,-62],[174,-64]],court,court)
 })
 
 test('The landing over the shops is walkable on both levels',()=>{
- for(const y of [street,court])roundTrip([[175,-80.7],[175,-67.3]],y,y)
- for(const z of [-82.8,-65.2])assert.ok(hit(174,z,eye),'Missing upper railing')
+ for(const y of [street,court])roundTrip([[175,-82.7],[175,-67.3]],y,y)
+ for(const z of [-84.8,-65.2])assert.ok(hit(174,z,eye),'Missing upper railing')
+})
+
+test('The C3 return sits directly above the salon, with no gap in the B1 floor',()=>{
+ const wall=doorway(4)
+ for(const dx of [-6,0,6]){
+  assert.ok(hit(...wall(dx,0),eye),'Missing C3 ground-level wall')
+  assert.equal(ground(...wall(dx,-1),court),court)
+ }
+ roundTrip([[155.8,-60.8],[163,-58.5],[173,-58.5]],court,court)
 })
 
 test('The C2 sports courts leave clear paths past the tables and exercise bars',()=>{
@@ -72,6 +82,19 @@ function doorway(edge){
  const c=(u-x)/length,s=(v-z)/length
  return (across,depth)=>[(x+u)/2+across*c+depth*s,(z+v)/2+across*s-depth*c]
 }
+
+test('All four B1 front doors connect to the stair feet around the terrace',()=>{
+ for(const [edge,points] of [
+  [0,[[159.48,-82.7],[159.48,-86.5],[176,-86.5],[178.5,-80]]],
+  [1,[[159.48,-67.3],[160,-62],[174,-62],[176.65,-64.2]]],
+  [4,[[159.48,-67.3],[159.48,-60],[153,-60]]],
+  [5,[[159.48,-82.7],[153,-80]]]
+ ]){
+  const point=doorway(edge)
+  roundTrip([...points,point(0,-3.6),point(0,1.4)],court,court)
+ }
+})
+
 for(const [name,edge,depth] of [['swimming hall',0,4.47],['BINGHUN',1,1.4],['salon',4,2.9],['gym',5,3.6]]){
  test('Enter and exit the '+name+' under the street without crossing its glazing',()=>{
   const point=doorway(edge)

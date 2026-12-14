@@ -1,13 +1,18 @@
 import * as T from 'three'
-import {at,to,box,slab,pole,plane,face,block,path,section,canvas,mats,PI} from './geometry.js'
+import {at,to,box,slab,pole,plane,face,span,poly,block,path,section,canvas,mats,PI} from './geometry.js'
 
 // The courtyard flight is the exception to the narrower steel staircases.
 // In the C5 photographs the low landing faces the B1 stairs and the upper
 // landing faces C3. Positive local z is the side with two escalators.
 const limestone='d3c8b9',joint='92877c',steel='a5acb1',ink='252933',bronze='875c41'
 const left=-2.85,right=2.85,deckHalf=6.6
-const belts=[3.985,5.645],rails=[3.33,4.64,4.99,6.30]
+const beltCentre=4.815
 const mix=(a,b,t)=>a+(b-a)*t
+// ground() samples .14 m past each end of a path. Trim only the start
+// of the higher flat panel to avoid snapping up at the last inclined step.
+function rest(a,b,z,d,h){
+ path((a+b+.14)/2,z,b-a-.14,d,h)
+}
 
 // Closed raking stringer or strip, rectangular in vertical cross-section.
 export function ribbon(x,u,y,v,z,d,lo,hi,c,end=false){
@@ -58,7 +63,7 @@ export function stoneStairs(L,H,wingWidth=null){
   const low=j*rise,high=(j+1)*rise
   ribbon(a,b,low,high,0,5.7,-.883,.008,'a9a49c')
   path((a+b)/2,0,run,5.7,low,high)
-  path((b+c)/2,0,c-b,5.7,high)
+  rest(b,c,0,5.7,high)
   soffit(a,b,low,high,0,5.7)
   soffit(b,c,high,high,0,5.7)
   for(let k=0;k<n;k++){
@@ -123,7 +128,7 @@ const phase={value:0}
 export function escalator(time){
  phase.value=(time*1.24)%1
 }
-function treadMaterial(dx,dy,tag){
+function treadMaterial(dx,dy,tag,center){
  // Closely spaced high-contrast ribs are filtered together at a distance.
  const map=mats.comb?.map??canvas(512,128,(c,W,H)=>{
   c.fillStyle='#2e3239';c.fillRect(0,0,W,H)
@@ -138,7 +143,7 @@ function treadMaterial(dx,dy,tag){
  mats.comb??=new T.MeshLambertMaterial({map,vertexColors:true})
  // Batches store world positions. Project onto the normal of the current
  // pair to select the opposite lane, then advance along the same axis.
- const [x,z]=to(0,(belts[0]+belts[1])/2),[X,Z]=to(1,(belts[0]+belts[1])/2)
+ const [x,z]=to(0,center),[X,Z]=to(1,center)
  const c=X-x,s=Z-z
  for(const id of ['beltSlope','beltFlat']){
   const m=mats[tag+id]=mats.comb.clone()
@@ -176,10 +181,9 @@ function turn(x,y,z,s){
  }
  block(x+s*.244,z,.513,.108,y+1.12,y-.06,false)
 }
-function beltSide(z,L,H,start,end){
- const bottom=.85,top=L-1.41
- const A=t=>mix(start,end,t),B=t=>H*t
- const knots=[[bottom,0],[start,0],...[...Array(11)].map((_,i)=>[A((i+1)/12),B((i+1)/12)]),[end,H],[top,H]]
+function beltSide(z,bottom,top,start,end,low,high){
+ const A=t=>mix(start,end,t),B=t=>mix(low,high,t)
+ const knots=[[bottom,low],[start,low],...[...Array(11)].map((_,i)=>[A((i+1)/12),B((i+1)/12)]),[end,high],[top,high]]
  for(let j=0;j<knots.length-1;j++){
   const [a,y]=knots[j],[b,v]=knots[j+1]
   ribbon(a,b,y,v,z,.235,-.214,.217,steel)
@@ -191,16 +195,22 @@ function beltSide(z,L,H,start,end){
   ribbon(a,b,y,v,z,.061,1.114,1.122,'363b40')
   obstacle(a,b,z,.136,y-.28,v+1.15)
  }
- turn(bottom,0,z,-1)
- turn(top,H,z,1)
+ turn(bottom,low,z,-1)
+ turn(top,high,z,1)
 }
-export function escalators(L,H,tag=''){
- const start=2.77,end=L-3.4,n=47,dx=(end-start)/n,dy=H/n
- treadMaterial(dx,dy,tag)
- for(const z of belts){
-  for(const [a,b,y,v] of [[0,start,0,0],[start,end,0,H],[end,L,H,H]]){
+// L includes both comb plates. H is the rise, independent of the lower
+// floor. A tag assigns each oriented pair its own world-space animation.
+export function escalators(L,H,tag='',baseY=0,center=beltCentre){
+ const apron=Math.min(6.17,Math.max(3.45,L-H*1.82))
+ const start=apron*2.77/6.17,end=L+start-apron,n=Math.round(H/.2)
+ const dx=(end-start)/n,dy=H/n
+ const Y=baseY+H,bottom=.85,top=L-Math.min(1.41,(L-end)*.57)
+ treadMaterial(dx,dy,tag,center)
+ for(const z of [center-.83,center+.83]){
+  for(const [a,b,y,v] of [[0,start,baseY,baseY],[start,end,baseY,Y],[end,L,Y,Y]]){
    ribbon(a,b,y,v,z,1.594,-.986,-.011,'898c8f',true)
-   path((a+b)/2,z,b-a,1.438,y,v)
+   if(a===end)rest(a,b,z,1.438,Y)
+   else path((a+b)/2,z,b-a,1.438,y,v)
    soffit(a,b,y,v,z,1.56)
    for(let s of [-1,1]){
     ribbon(a,b,y,v,z+s*.552,.055,-.052,.239,'343a40')
@@ -208,26 +218,26 @@ export function escalators(L,H,tag=''){
    }
   }
   for(let i=-4;i<n+3;i++){
-   const x=start+i*dx,y=Math.max(0,Math.min(H,(i+1)*dy))+.014
+   const x=start+i*dx,y=baseY+Math.max(0,Math.min(H,(i+1)*dy))+.014
    const m=tag+(i>=-1&&i<n-1?'beltSlope':'beltFlat')
    tread(x,x+dx,y,z,1.079,'d3d8dc',m)
    face([[x,y-dy-.018,z-.54],[x,y-dy-.018,z+.54],[x,y,z+.54],[x,y,z-.54]],'747a80',m,[0,0,1,0,1,1,0,1])
   }
   for(const s of [-1,1]){
-   const x=s<0?start:end,h=s<0?.031:H+.031
+   const x=s<0?start:end,h=(s<0?baseY:Y)+.031
    const outside=s<0?0:L,r=x+s*dx*3
    box((outside+r)/2,h-.061,z,Math.abs(r-outside),.06,1.637,'90979e')
    tread(Math.min(r,outside),Math.max(r,outside),h+.002,z,1.399,'ffffff')
    slab(r+s*.024,h+.005,z,.047,1.12,'d6a93f')
    for(const side of [-1,1]){
-    const head=s<0?.85:L-1.41
+    const head=s<0?bottom:top
     box(head-s*.108,h+.007,z+side*.653,.581,.224,.234,'464c52')
     box(head+s*.123,h+.037,z+side*.653,.119,.108,.246,'1d2024')
     box(head-s*.104,h+.229,z+side*.653,.542,.019,.235,'b5bec5')
    }
   }
  }
- for(const z of rails)beltSide(z,L,H,start,end)
+ for(const d of [-1.485,-.175,.175,1.485])beltSide(center+d,bottom,top,start,end,baseY,Y)
 }
 
 function clippedBed(x,z,w,d,H,index){
@@ -316,13 +326,74 @@ function metalLetters(y){
  strip(arc(-.793,0,.65,.53,2*PI-.53),.085)
  strip([[1.251,.653],[.426,.653],[.377,.049],...arc(.788,-.164,.477,2.53,-2.536)],.084)
 }
+// The stair runs obliquely to C5-1. Close the widening wedge between the
+// flights and the rear facade, with a splayed end clear of the through deck.
+// Coordinates here are relative to the head of the stair.
+function wing(H){
+ const start=-20.5,end=13.25,near=8.75,rear=14.92
+ const corner=[6.06,23.76]
+ const shape=[[start,near],[end,near],corner,[start,rear]]
+ poly(shape,18.42,'b4b2ac','roof',18.42)
+ const bays=(a,b,returnWall=false)=>span(a,b,w=>{
+  const n=Math.ceil(w/1.55),pitch=w/n
+  // Two storeys of grey curtain wall carry the stepped copper screen.
+  block(0,0,w,.33,18.85,0,false)
+  for(const [low,high] of [[.21,3.95],[4.83,8.32],...(returnWall?[[9.59,18.1]]:[])]){
+   for(let i=0;i<n;i++){
+    const x=(i+.5)*pitch-w/2
+    plane(x,low,.024,pitch-.024,high-low,i%4?'394955':'425761','glass')
+    box(x-pitch/2,low,.092,.069,high-low,.158,'403e3e')
+    if(returnWall&&low>9){
+     box(x-.34,low,.24,.39,high-low,.36,'85503a')
+     box(x+.34,low,.21,.105,high-low,.43,'996244')
+    }else{
+     box(x,high-.79,.08,pitch,.066,.089,'383935')
+     if(i%4===0)box(x-pitch/2,low,.14,.294,high-low,.295,'5a524a')
+    }
+   }
+  }
+  for(const [low,h,c] of [[.003,.22,'514d49'],[3.94,.89,'6e5b51'],[8.31,.76,'504c4a']]){
+   box(0,low,.083,w,h,.32,c)
+   for(let j=1;j<n;j++)box(j*pitch-w/2,low,.244,.019,h,.013,'423e3c')
+  }
+  if(returnWall){
+   for(const h of [8.95,18.03]){
+    box(0,h,.153,w+.12,.812,.84,'c7b5a2')
+    box(0,h+.806,.144,w+.15,.086,.883,'e0d6cc')
+   }
+  }
+ })
+ bays([end,near],[start,near])
+ bays([start,near],[start,rear],true)
+ bays(corner,[end,near],true)
+ // Step the upper face out over the glazing, leaving the lower floor
+ // recessed alongside the moving handrails.
+ const b=2.61,w=b-start,mid=(start+b)*.5
+ box(mid,H-.048,8.419,w,9.38,1.024,'3d444d')
+ block(mid,8.19,w,1.448,H+9.4,H-.48,false)
+ for(const [h,d] of [[-.462,.654],[8.55,.962]]){
+  box(mid,H+h,8.095,w,d,1.64,'b6a99e')
+  for(let j=1;j<13;j++)box(start+w*j/13,H+h,7.272,.016,d,.009,'8f8175')
+ }
+ for(let i=0;i<5;i++)box(start+.263,H+i*1.9,8.21,.647,1.884,1.943,'d2c7ba')
+ const n=34,pitch=(w-.568)/n
+ for(let i=0;i<n;i++){
+  at(b-(i+.5)*pitch,7.89,PI,()=>{
+   plane(0,H+.17,.026,pitch-.009,8.373,'385260','glass')
+   const u=i%4===1?1.114:.43,d=i%3===0?.374:.575
+   box(.074,H+u,.136+d*.5,.103,8.529-u,d,'895e46')
+   box(.074,H+u,.14+d,.117,8.527-u,.024,'b08365')
+   if(i%3===0)box(-.152,H+.172,.11,.307,8.37,.117,'785038')
+  })
+ }
+}
 function portal(H){
  // The upper rear door is adjacent to the escalator head, distinct from
  // the short bridge on the east face of C5.
- const centre=8.805
- box(centre,H-.95,7.749,14.462,.928,2.395,'ae9c89')
- slab(centre,H+.004,7.749,14.462,2.395,'c5bab1','planks',4)
- path(centre,7.749,14.462,2.395,H)
+ const centre=9.65
+ box(centre,H-.95,7.749,10.42,.928,2.395,'ae9c89')
+ slab(centre,H+.004,7.749,10.42,2.395,'c5bab1','planks',4)
+ path(centre,7.749,10.42,2.395,H)
  box(10.01,H+.011,8.72,10.106,9.388,1.226,'493e36')
  block(10.01,8.72,10.106,1.28,H+9.36,H-.13,false)
  at(8.652,8.09,PI,()=>{
@@ -348,22 +419,6 @@ function portal(H){
   block(x,7.46,w,2.364,H+9.54,H-.15,false)
  }
  at(12.973,6.257,PI,()=>metalLetters(H+7.867))
- // The copper fins continue along the upper return beside the stair.
- box(-1.785,H-.048,9.375,12.492,9.378,2.863,'3d444d')
- for(let i=0;i<5;i++)box(-8.067,H+i*1.9,9.298,.211,1.888,3.371,'d2c7ba')
- box(-7.713,H+.002,7.617,.748,9.414,.375,'d2c7ba')
- box(-1.785,H-.459,7.925,12.492,.613,.676,'b6a99e')
- box(-1.785,H+8.548,7.912,12.492,.967,.707,limestone)
- for(let i=0;i<19;i++){
-  const x=4.155-i*.658
-  at(x,7.933,PI,()=>{
-   plane(0,H+.17,.038,.655,8.373,'385260','glass')
-   const u=i%4===1?1.114:.43,d=i%3===0?.374:.575
-   box(.074,H+u,.136+d*.5,.103,8.529-u,d,'895e46')
-   box(.074,H+u,.14+d,.117,8.527-u,.024,'b08365')
-   if(i%3===0)box(-.152,H+.172,.11,.307,8.37,.117,'785038')
-  })
- }
  // The equipment cabinet is set off from the doorway on the right.
  box(6.396,H,7.504,.555,1.306,.43,'826e58')
  box(6.396,H+.026,7.272,.495,1.241,.042,'98846d')
@@ -374,20 +429,21 @@ function portal(H){
 
 // The adjacent short spur at the side of C5 keeps its original threshold.
 export function isGardenStair({a,b}){
- return Math.abs(a[0]-29.1)<.01&&Math.abs(a[1]+49.7)<.01&&Math.abs(b[0]-51.4)<.01
+ return Math.hypot(a[0]-30,a[1]+49)<.01&&Math.hypot(b[0]-51,b[1]+59.5)<.01
 }
 export function atRearDoor(x,z){
- return x>=51.39&&x<66.17&&Math.abs(z+43.205)<.02
+ const u=(2*(x-51)-(z+59.5))/Math.sqrt(5),v=(x-51+2*(z+59.5))/Math.sqrt(5)
+ return u>=2.59&&u<=13&&Math.abs(v-6.495)<.02
 }
 export function grandStair({a,b,h}){
- const L=b[0]-a[0]
+ const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),heading=Math.atan2(dz,dx)
  section('C5 · garden stair')
- at(a[0],a[1],0,()=>{
+ at(a[0],a[1],heading,()=>{
   stoneStairs(L,h)
   escalators(L,h)
   sideGarden(L,h)
  })
- at(b[0],b[1],0,()=>{
+ at(b[0],b[1],heading,()=>{
   // Staggered ash pavers at the stair. The dark timber starts at the door.
   for(let i=0;i<21;i++){
    const x=.143+i*.285
@@ -401,9 +457,10 @@ export function grandStair({a,b,h}){
   }
   slab(5.995,h-.009,0,.054,13.04,'646367')
   // A single white separator crosses the stone and timber surfacing.
-  slab(10.614,h-.005,.81,21.19,2.30,'cf7d42')
-  slab(10.614,h,.81,21.19,.046,'efe5d1')
-  portal(h)
+  slab(7.62,h-.005,.81,15.2,2.30,'cf7d42')
+  slab(7.62,h,.81,15.2,.046,'efe5d1')
+  wing(h)
+  at(-1.85,0,0,()=>portal(h))
  })
  section('Skywalk · stairs')
 }

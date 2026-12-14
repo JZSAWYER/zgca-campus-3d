@@ -1,16 +1,16 @@
 import * as T from 'three'
 
 // Static horizontal light field for the two lower courtyards. Each half of
-// the atlas covers 80 m x 56 m. R is light from fittings, G is occlusion
+// the atlas covers 104 m x 64 m. R is light from fittings, G is occlusion
 // below furniture. Store linear coefficients, not the surface colour.
-const scale=4,W=640,H=224
+const scale=4,W=832,H=256
 export const atlas=new T.DataTexture(new Uint8Array(W*H*4),W,H)
 atlas.minFilter=atlas.magFilter=T.LinearFilter
 
 export function bakeCourts(model){
  const energy=new Float32Array(W*H),shadow=new Float32Array(W*H)
  function stamp(x,z,r,power,map){
-  const u=(x+(x>100?-58:48))*scale-.5,v=(z+(x>100?104:84))*scale-.5
+  const u=(x+(x>100?-22:62))*scale-.5,v=(z+(x>100?108:88))*scale-.5
   const radius=r*scale,falloff=4/(radius*radius)
   for(let j=Math.max(0,Math.floor(v-radius));j<Math.min(H,v+radius);j++){
    for(let i=Math.max(0,Math.floor(u-radius));i<Math.min(W,u+radius);i++){
@@ -56,7 +56,7 @@ export function bakeCourts(model){
 export const indirect=`
  if(wp.y<-.16){
   bool northSide=wp.x>100.;
-  vec2 uv=(wp.xz+(northSide?vec2(-58.,104.):vec2(48.,84.)))/vec2(160.,56.);
+  vec2 uv=(wp.xz+(northSide?vec2(-22.,108.):vec2(62.,88.)))/vec2(208.,64.);
   vec2 atlasRG=texture2D(courtLight,uv).rg;
   float h=wp.y+(northSide?4.65:5.24);
   float spread=smoothstep(.01,.84,atlasRG.x);

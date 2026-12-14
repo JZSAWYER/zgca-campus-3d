@@ -6,6 +6,18 @@
 
 场景覆盖海淀大悦信息科技园 C、D 两区，连同周边住宅、海淀大悦城、绿道和水渠。可以在 C5 门前绕看旗帜，穿过下沉庭院和空中步道，或从 D5 广场出发探索 D 区。
 
+## 从上往下看两处下沉广场
+
+[拖动分隔线对比更新前后](https://liwenyu2002.github.io/zgca-campus-3d/comparison/)，五组画面采用相同的机位、朝向和视角。
+
+| [C5 与跨庭连桥](https://liwenyu2002.github.io/zgca-campus-3d/#courtplan) | [C1–C3 公寓组团](https://liwenyu2002.github.io/zgca-campus-3d/#northplan) |
+|---|---|
+| [![C5 斜向连桥和天井](media/courtplan-view.jpg)](https://liwenyu2002.github.io/zgca-campus-3d/#courtplan) | [![公寓庭院开口和阶梯](media/northplan-view.jpg)](https://liwenyu2002.github.io/zgca-campus-3d/#northplan) |
+
+从 [C5 双层阶梯](https://liwenyu2002.github.io/zgca-campus-3d/#courtsteps) 可以同时看到 B1 的警务室、AI 港湾、地面平台和上连廊的双扶梯。到 [跨庭连桥边](https://liwenyu2002.github.io/zgca-campus-3d/#vista) 可查看天井与下行扶梯。切到自由漫游，能从阶梯走到广场，经过桥下的 Tims 去另一端。
+
+在 [公寓广场](https://liwenyu2002.github.io/zgca-campus-3d/#shops) 选择一侧石阶下楼，沿 [木平台和阶梯花池](https://liwenyu2002.github.io/zgca-campus-3d/#terrace) 绕行。两处下沉广场的标高和边界依据照片估计，店内布局为示意。
+
 ## 从桥下茶舍出发
 
 [正对茶舍](https://liwenyu2002.github.io/zgca-campus-3d/#tea)　·　[站在店门回望电梯](https://liwenyu2002.github.io/zgca-campus-3d/#liftfront)　·　[仰望天井](https://liwenyu2002.github.io/zgca-campus-3d/#lift)　·　[从桥上俯视](https://liwenyu2002.github.io/zgca-campus-3d/#teaplan)　·　[绕到双扶梯一侧](https://liwenyu2002.github.io/zgca-campus-3d/#teastairs)
@@ -67,7 +79,7 @@
 | 空中连廊 | [D 区弯道](https://liwenyu2002.github.io/zgca-campus-3d/#dwalk) · [C 区连廊](https://liwenyu2002.github.io/zgca-campus-3d/#skywalk) · [跨街段](https://liwenyu2002.github.io/zgca-campus-3d/#mallwalk) |
 | 商业区 | [华为店前](https://liwenyu2002.github.io/zgca-campus-3d/#stores) · [大悦城双檐主入口](https://liwenyu2002.github.io/zgca-campus-3d/#joy) |
 
-学院入口、广场、三旗近景和彩绘连桥四处全景中的旗帜实时随风变化。两组扶梯的踏步在实时漫游模式下运动。点击左上角的模式标签可以在固定视点全景和自由漫游间切换。步行、飞行、切换时刻或季节会自动进入实时三维。
+学院入口、广场、三旗近景和彩绘连桥四处全景中的旗帜实时随风变化。三组扶梯的踏步在实时漫游模式下运动。点击左上角的模式标签可以在固定视点全景和自由漫游间切换。步行、飞行、切换时刻或季节会自动进入实时三维。
 
 | 操作 | 桌面 | 触屏 |
 |---|---|---|
