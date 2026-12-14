@@ -48,7 +48,14 @@ nav button{flex-shrink:0;min-height:46px;border-radius:14px;padding:0 13px;lette
 #plan{width:100%;display:block;border-radius:10px;cursor:crosshair}
 #notice{opacity:0;bottom:150px;left:50%;transform:translateX(-50%);transition:opacity .25s;border-radius:12px;padding:10px 18px;font-size:13px;white-space:nowrap}
 #veil{background:#0c1826;opacity:0;pointer-events:none;transition:opacity .22s}
-#timeline{gap:10px;width:min(450px,85%);border-radius:17px}.track{flex:1;font-size:13px}.track div{height:3px;background:#ffffff36;border-radius:2px;margin-top:7px;overflow:hidden}.track b{background:var(--mint);display:block;height:100%;width:0}
+#timeline{gap:7px;width:min(480px,88%);border-radius:17px}.track{flex:1;font-size:13px}
+.track{min-width:0;font-variant-numeric:tabular-nums;padding-top:6px}
+#seek{display:block;appearance:none;width:100%;height:24px;cursor:pointer;margin:0;touch-action:none;background:linear-gradient(to right,var(--mint) var(--progress,0%),#ffffff36 var(--progress,0%)) center/100% 3px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#f4fff7;border-radius:50%}
+#seek::-moz-range-thumb{width:12px;height:12px;border:0;background:#f4fff7;border-radius:50%}
+#stops{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:8px}
+#stops button{min-height:33px;color:var(--mint);font-size:12px;padding:0 7px;min-width:0}
+#walkTour{color:#d6efff}#walkTour svg{width:17px}
 #restore{position:fixed;right:17px;top:17px;opacity:.28}#restore:hover{opacity:1}
 #loading{z-index:10;background:radial-gradient(circle at 50% 34%,#214158,#0b1825);display:grid;place-items:center;text-align:center;transition:opacity .48s}
 #loading .brand{font-size:45px}
@@ -123,3 +130,24 @@ h1{font-size:21px;letter-spacing:4px;font-weight:550;margin:18px 0}
  #zones button{padding:0 7px;min-width:35px}
  #position{gap:6px}
 }
+
+@media(max-width:860px){#play,#walkTour{font-size:12px;padding:0 7px;gap:4px}}
+@media(max-width:760px){
+ nav{grid-template-columns:auto auto 1fr}
+ #walkTour{grid-column:2;grid-row:1;min-height:34px;padding:0 10px}
+ #zones{grid-column:3}#spots{grid-column:1/4}
+ #zones button{padding:0 6px;min-width:32px}
+ #timeline{width:calc(100% - 2 * var(--pad));gap:4px}
+ .track{font-size:12px}
+}
+@media(max-width:620px){
+ #play{font-size:0;gap:0}#walkTour{padding:0 9px 0 5px}
+}
+@media(max-width:375px){
+ #walkTour svg{display:none}#walkTour{padding:0 6px}
+ #timeline>button{padding:0 6px}#stops button{padding:0 3px}
+}
+
+#pace{font:600 13px system-ui;min-width:34px;padding:0 6px;color:var(--mint)}
+@media(max-width:430px){#timeline>button{padding:0 5px;min-width:29px}#timeline{gap:2px}}
+@media(max-width:345px){.track{font-size:11px}#timeline>button{min-width:24px;padding:0 3px}}

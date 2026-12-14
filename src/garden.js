@@ -1,3 +1,5 @@
+import {underCWalk} from './cwalk.js'
+import {to as worldXZ} from './geometry.js'
 import {V,canvas,at,face,slab,pole,beam,box,PI,tau,rnd,pick,tint,plane,block} from './geometry.js'
 export function leafMap(){
  return canvas(512,512,c=>{
@@ -33,6 +35,11 @@ function clump(x,y,z,w,h,c,n=3){
 export function shade(x,z,d,y=0,w=d){slab(x,y+.022,z,w,d,'ffffff','shade')}
 const leafColors=['89a757','a0b962','78a35e','90aa56','a5b966','7c9e59','8fa959','699359']
 export function tree(x,z,h=7,y=0,type=0,detail=1){
+ const [worldX,worldZ]=worldXZ(x,z)
+ if(underCWalk(worldX,worldZ,h+y)){
+  h=Math.min(h,4.85)
+  if(underCWalk(worldX,worldZ,h+y))return
+ }
  let c=type===1?'517c59':type===2?'b7c969':pick(leafColors)
  let base=h*(type===1?.15:.34),radius=h*(type===1?.19:type===2?.35:.32)
  let bark=pick(['62513e','6d6253','6e6358','59483c'])

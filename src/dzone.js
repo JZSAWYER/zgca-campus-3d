@@ -1,5 +1,5 @@
 import {bridge,stairs} from './site.js'
-import {at,section,span,plane,box,poly,slab,block,path,pole,label,text,pick,rnd,tint,PI} from './geometry.js'
+import {at,section,span,plane,box,poly,slab,block,to,pole,label,text,pick,rnd,tint,PI} from './geometry.js'
 import {bed,tree,shrub,hedge,lamp,bench,shade} from './garden.js'
 import {letters} from './buildings.js'
 
@@ -33,7 +33,38 @@ function portal(id,w=7.4){
  else letters(0,3.54,2.19,1.95,.51,id)
  shade(0,1,5,.08,w*1.5)
 }
-function facade(w,h,id,style,main){
+// At the D3 bend the third and fourth storeys share a light stone surround.
+// The wide piers here are visible from the deck on both sides of the corner.
+function stoneCorner(w,h){
+ const bays=Math.max(2,Math.round(w/11.7)),pitch=w/bays
+ const sill=h/2+.35,cap=h-1.61,col='d9dad8',joint='a3a5a6'
+ box(0,cap,.48,w+.26,h-cap+.51,.77,col)
+ box(0,h+.5,.48,w+.34,.088,.81,'e7e6e1')
+ const fence=w-2.3, bars=Math.floor(fence/.19)
+ box(0,h+1.024,-.64,fence+.05,.046,.061,'bcc7cb')
+ box(0,h+.699,-.64,fence+.05,.036,.045,'b2bcc1')
+ for(let j=0;j<=bars;j++){
+  const x=(j/bars-.5)*fence
+  if(j%9===0||j===bars)box(x,h+.02,-.64,.045,1.03,.046,'b8c0c5')
+  else plane(x,h+.705,-.64,.023,.32,'c3ccd0')
+ }
+ for(let j=0;j<=bays;j++){
+  let end=j===0||j===bays
+  let x=-w/2+j*pitch+(end?(j===0?.94:-.94):0)
+  let b=end?2.1:2.73
+  box(x,sill,.41,b,cap-sill,.89,col)
+  for(let y=sill+.9;y<cap;y+=1.06)plane(x,y,.861,b,.021,joint)
+  plane(x,sill,.862,.017,cap-sill,joint)
+ }
+ for(let j=1;j<bays*5;j++)plane(-w/2+j*pitch/5,cap,.871,.022,h-cap+.46,joint)
+ plane(0,h-.61,.873,w,.022,joint)
+ // Dark opaque spandrels alternate with the double-height glass bays.
+ for(let j=0;j<bays;j++){
+  const x=-w/2+(j+.5)*pitch
+  for(let s of [-1,1])box(x+s*pitch*.19,sill,.13,1.04,cap-sill,.13,'465769')
+ }
+}
+function facade(w,h,id,style,main,stone=false){
  const f=h/4, n=Math.round(w/1.48), p=w/n
  for(let floor=0;floor<4;floor++){
   let y=f*floor
@@ -52,20 +83,25 @@ function facade(w,h,id,style,main){
   let wide=j%4===0 || j===n
   if(j%2===0 || wide){
    box(x,0,.23,wide?.54:.155,f*2,.48,wide?'878887':'aaa9a2')
-   box(x,2*f,.29,wide?.45:.22,f*2,.61,tint(bronze,.83+.36*rnd()))
-   box(x,2*f,.617,wide?.45:.22,f*2,.047,'d29e74')
-  }else if(main || style===1)box(x,2*f,.27,.092,f*2,.49,'b77d52')
+   let copper=tint(bronze,.83+.36*rnd())
+   if(!stone){
+    box(x,2*f,.29,wide?.45:.22,f*2,.61,copper)
+    box(x,2*f,.617,wide?.45:.22,f*2,.047,'d29e74')
+   }
+  }else if(!stone&&(main || style===1))box(x,2*f,.27,.092,f*2,.49,'b77d52')
  }
- for(let y of [2*f-.09,h-.45])box(0,y,.45,w+1.54,.66,.85,ivory)
+ for(let y of stone?[2*f-.09]:[2*f-.09,h-.45])box(0,y,.45,w+1.54,.66,.85,ivory)
  for(let s of [-1,1]){
-  box(s*(w/2-.13),f*2,.43,1.18,2*f,.87,ivory)
+  if(!stone)box(s*(w/2-.13),f*2,.43,1.18,2*f,.87,ivory)
   box(s*(w/2-.16),0,.31,.94,2*f,.67,'9d9b96')
  }
  if(style===2){
   for(let j=-1;j<=1;j++)box(j*w*.31,f*2,.52,.56,2*f,.56,ivory)
  }
+ if(stone)stoneCorner(w,h)
  if(id){
-  letters(-w*.5+2.66,h-2.65,.96,3.6,1.7,id)
+  if(stone)letters(w*.5-1.55,h-1.55,.944,4.14,2.18,id,'#edf3f8')
+  else letters(-w*.5+2.66,h-2.65,.96,3.6,1.7,id)
   if(id!=='D5')at(0,.6,0,()=>portal(id+'-1'))
  }
 }
@@ -142,20 +178,22 @@ function terrace(id,outline,body,entry,style=0){
  poly(pts,h,'dbdbd7','roof')
  pts.forEach((p,i)=>span(pts[(i+1)%pts.length],p,w=>{
   plane(0,-.1,-.065,w,h+.1,'393e40')
-  facade(w,h,i===entry?id:'',style,false)
+  facade(w,h,i===entry?id:'',style,false,id==='D3'&&i<=1)
   box(0,h,0,w,.54,.27,'c7c8c3')
   box(0,h+.54,0,w,.073,.32,ivory)
  }))
  for(const [u,v,a,w,d] of body)place(u,v,a,()=>{
   block(0,0,w,d,h+.55)
-  box(0,h+.03,0,w*.45,2.4,d*.7,'c0bcb6')
-  box(0,h+2.43,0,w*.45+.38,.17,d*.7+.37,'dcdad1')
+  // On D3's narrow return the plant is screened behind the parapet.
+  const low=id==='D3'&&w<20,plant=low?1.13:2.4
+  box(0,h+.03,0,w*.45,plant,d*.7,'c0bcb6')
+  box(0,h+plant+.03,0,w*.45+.38,.17,d*.7+.37,'dcdad1')
   for(let k of [-1,1]){
    box(k*w*.32,h+.05,0,.74,.55,d*.85,'a1a5a2')
    for(let j=0;j<3;j++){
     let z=(j-1)*1.8
-    box(k*w*.32,h+.62,z,1.56,1.24,1.55,'c4c4bf')
-    pole(k*w*.32,h+1.86,z,.63,.06,'555958',10)
+    box(k*w*.32,h+.62,z,1.56,low?.56:1.24,1.55,'c4c4bf')
+    pole(k*w*.32,h+(low?1.18:1.86),z,.63,.06,'555958',10)
    }
   }
  })
@@ -249,41 +287,107 @@ function boulevard(){
 
 function landscape(){
  section('D grounds')
- const outer=[[615,690],[623,519],[692,475],[758,442],[899,306],[1114,348],[1130,817],[1092,866],[785,980],[727,956],[622,753]]
+ const outer=[[600,690],[606,517],[631,482],[735,442],[893,292],[1114,348],[1130,817],[1092,866],[788,977],[720,974],[600,755]]
  poly(outer.map(p=>point(...p)),.002,'f1f1ef','pave',.12,6)
- const loop=[[632,733],[634,514],[747,470],[900,323],[1111,370],[1111,837],[770,959],[632,733]]
+ const loop=[[612,750],[616,618],[617,519],[636,494],[742,451],[896,303],[1111,370],[1111,837],[770,959],[724,961],[704,931],[612,750]]
  for(let i=1;i<loop.length;i++){
   span(point(...loop[i-1]),point(...loop[i]),L=>{
    slab(0,.008+i*.001,0,L+2.3,6.58,'afafb1','road',5.2)
    for(let s of [-1,1])box(0,.01,s*3.33,L,.11,.19,'cfcfc8')
    for(let j=2-L/2;j<L/2;j+=4)slab(j,.026,0,1.81,.102,'f5d799')
    for(let j=5-L/2;j<L/2-5;j+=10.8){
-    lamp(j,4.08,.01)
-    tree(j,-5.24,6+rnd()*4,.01,0,0)
+    // Keep the access stairs and their landings clear of trunks and lamp columns.
+    if(!underWalk(...to(j,4.08),.8))lamp(j,4.08,.01)
+    if(!underWalk(...to(j,-5.24),2.4))tree(j,-5.24,6+rnd()*4,.01,0,0)
    }
   })
  }
  boulevard()
  for(let spec of [
   [751,687,0,13,26,5,true],[804,805,-.47,10,24,4,true],[775,523,-.47,9,17,3,true],
-  [793,487,-.47,10,19,3,false],[954,450,-.47,24,25,6,true],[984,567,0,10,31,6,false],
+  [788,487,-.47,8,14,3,false],[954,450,-.47,24,25,6,true],[984,567,0,10,31,6,false],
   [1000,745,0,8,42,7,false],[938,894,.28,13,16,3,false],[896,916,.28,14,22,4,false],
-  [837,883,-.47,5,32,5,false],[729,948,-.47,9,17,3,false],[989,398,0,8,34,6,false],
-  [1041,844,0,25,7,3,false],[859,383,-.785,9,14,3,false]
+  [837,883,-.47,5,32,5,false],[684,918,-.47,8,16,3,false],[989,398,0,8,34,6,false],
+  [1041,844,0,25,7,3,false],[946,360,-.785,9,14,3,false]
  ])gardenIsland(...spec)
 }
 
+// The main deck follows D4, turns around D3, then runs past D2 to D1.
+// The municipal greenway diagram establishes the southern extent. The
+// radii and the two stair landings are estimates from the site imagery.
+// The shorter connection turns into the forecourt facing D5. The junction
+// is shared, including its exact end coordinates, with the continuous deck.
+const walkLevel=9.32, throughWidth=7.5, branchWidth=5.2
+const junction=point(790,446)
+const westWalk=[
+ point(918,331),point(893,345),point(813,425),junction,
+ point(770,461),point(752,469),point(695,487),point(663,499),
+ point(645,507),point(636,518),point(633,534),point(631,627),
+ point(630,715),point(629,737),point(631,753),point(636,772),
+ point(647,793),point(710,900)
+]
+const hallWalk=[junction,point(811,462),point(819,477)]
+// Align each stair with its final span so the top tread meets the full
+// deck cross-section without an open wedge below either handrail.
+function stairFoot(stations,run){
+ const [a,b]=stations.slice(-2)
+ const dx=b[0]-a[0],dz=b[1]-a[1],k=run/Math.hypot(dx,dz)
+ return [b[0]+k*dx,b[1]+k*dz]
+}
+const walks=[
+ {stations:westWalk,foot:stairFoot(westWalk,22.69),width:throughWidth,stair:5.2,through:true},
+ {stations:hallWalk,foot:stairFoot(hallWalk,21.46),width:branchWidth,stair:4.56,through:false}
+]
+function underWalk(x,z,clearance){
+ for(const {stations,foot,width,stair} of walks){
+  for(let j=0;j<stations.length;j++){
+   const [u,v]=stations[j],[X,Z]=stations[j+1]||foot
+   const dx=X-u,dz=Z-v
+   const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)))
+   if(Math.hypot(x-u-dx*t,z-v-dz*t)<clearance+(stations[j+1]?width:stair)/2)return true
+  }
+ }
+ return false
+}
+function venueSign(){
+ // The sign stands on the inner verge, ahead of the split, clear of the runners.
+ span(westWalk[2],junction,L=>at(L/2-5.75,-2.8,PI/2,()=>{
+  box(0,walkLevel+.002,0,.858,.019,.56,'7e828d')
+  box(0,walkLevel+.021,0,.87,.088,.58,'dfdddb')
+  box(0,walkLevel+.109,0,.748,.018,.133,'9ba5bc')
+  box(0,walkLevel+.109,0,.73,2.12,.094,'283678')
+  for(const s of [-1,1]){
+   box(s*.361,walkLevel+.127,0,.012,2.11,.104,'34498a')
+   for(const z of [-.178,.178])pole(s*.374,walkLevel+.109,z,.013,.009,'a9b3c0',6)
+  }
+  block(0,0,.87,.58,walkLevel+2.24,walkLevel,false)
+  label(0,walkLevel+.127,.054,.718,2.098,(c,w,h)=>{
+   let g=c.createLinearGradient(0,0,w,h)
+   g.addColorStop(0,'#3d4398');g.addColorStop(.24,'#18276b')
+   g.addColorStop(.73,'#15135a');g.addColorStop(1,'#411a79')
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+   for(let i=0;i<39;i++){
+    c.fillStyle=['#4850a2','#4b3191','#a94f86'][i%3]
+    c.fillRect(i*10,0,i%2?2:3,29+164*Math.pow(Math.abs(i/19-1),2))
+   }
+   text(c,'ICAIS 2026',w*.5,109,39,'#f7cf8d')
+   text(c,'国际人工智能科学家大会',w*.5,151,17,'#e6e7ff')
+   text(c,'INTERNATIONAL CONFERENCE ON AI SCIENTISTS',w*.5,194,11,'#b7bee5')
+   for(let [y,cn,en,arrow] of [[313,'会场','Venue','↙'],[580,'餐厅','Dining Hall','→']]){
+    text(c,cn,w*.776,y,31,'#ffffff')
+    text(c,en,en==='Venue'?w*.744:w*.665,y+39,29,'#f1ebff','Arial',400)
+    text(c,arrow,w*.786,y+91,63,'#ffffff')
+   }
+  },384,1114)
+ }))
+}
 function highline(){
  section('D high line')
- const route=[[-183,-93],...[ [918,323],[899,325],[765,454],[687,481],[652,491] ].map(p=>point(...p))]
- for(let i=1;i<route.length;i++){
-  bridge(route[i-1],route[i],6.65,9.32,true,true)
-  const [x,z]=route[i]
-  pole(x,8.72,z,3.32,.56,'bdb8b1',20)
-  pole(x,9.28,z,3.32,.032,'d9d9d6',20)
-  path(x,z,5.55,5.55,9.32)
+ for(const {stations,foot,width,stair,through} of walks){
+  for(let i=1;i<stations.length;i++)bridge(stations[i-1],stations[i],width,walkLevel,true,through)
+  stairs(foot,stations.at(-1),stair,0,walkLevel,true)
  }
- stairs(point(636,537),route.at(-1),6.4,0,9.32,true)
+ venueSign()
  // Covered pedestrian galleries from the glass hall to the two flanking wings.
  for(let [a,b,w] of [
   [[877,503],[899,546],27.8],[[846,715],[865,752],31.5],

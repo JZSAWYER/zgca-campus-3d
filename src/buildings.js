@@ -191,6 +191,6 @@ export function companion(x,z,a,w,d,style=0){
     if(j===0)letters(-l*.36,16.84,.94,2.7,1.31,style)
    })
   }
-  roof(w,d,18.32)
+  roof(w,d,18.35)
  })
 }

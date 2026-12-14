@@ -107,7 +107,8 @@ export function canvas(w,h,f,repeat=false){
 export function label(x,y,z,w,h,draw,px=1024,py=256){
  const k='decal'+decals.length;decals.push(k)
  const tex=canvas(px,py,draw)
- mats[k]=new T.MeshLambertMaterial({map:tex,alphaTest:.28,side:T.DoubleSide,emissiveMap:tex,emissive:0x333333})
+ tex.anisotropy=8
+ mats[k]=new T.MeshLambertMaterial({map:tex,alphaTest:.12,alphaToCoverage:true,side:T.DoubleSide,emissiveMap:tex,emissive:0x333333})
  plane(x,y,z,w,h,white,k)
 }
 export function text(ctx,str,x,y,size,color,font='Arial, "PingFang SC", sans-serif',weight=600,max=2400){

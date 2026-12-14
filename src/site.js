@@ -1,3 +1,5 @@
+import {cwalk} from './cwalk.js'
+import {collectDeck,collectFlight,buildSkyway} from './highline.js'
 import {dzone} from './dzone.js'
 import {marks} from './marks.js'
 import * as T from 'three'
@@ -82,6 +84,7 @@ function railing(x,z,w,y=0,art=false,red=false){
  }
 }
 export function bridge(a,b,w=4.26,y=0,red=false,track=false){
+ if(red)return collectDeck(a,b,w,y,track)
  const artBridge=a[0]===-12
  span(a,b,L=>{
   box(0,y-.61,0,L,.6,w,'cdc6b9')
@@ -97,6 +100,7 @@ export function bridge(a,b,w=4.26,y=0,red=false,track=false){
  })
 }
 export function stairs(a,b,w,low,high,red=false){
+ if(red)return collectFlight(a,b,w,low,high)
  span(a,b,L=>{
   let n=Math.ceil((high-low)/.162)
   path(0,0,L,w,low,high)
@@ -209,33 +213,15 @@ function streets(){
  }
  for(let s of [-1,1])planter(s*21.8,15.35)
 }
-function arcade(){
- section('High line')
- // Elevated link from the north flight past the west side and on to the next block.
- stairs([61,14.6],[81.24,14.6],6.4,0,9.32,true)
- bridge([81,14.6],[98,14.6],6.63,9.32,true,true)
- bridge([94.7,14.6],[94.7,-53.3],6.63,9.32,true,true)
- bridge([95,-53.3],[53,-53.3],6.65,9.32,true,true)
- bridge([53,-53.3],[23,-70],6.65,9.32,true,true)
- bridge([23,-70],[-20,-66],6.65,9.32,true,true)
- bridge([-20,-66],[-89,-60],6.65,9.32,true,true)
- bridge([-89,-60],[-141,-68],6.65,9.32,true,true)
- bridge([-141,-68],[-183,-93],6.65,9.32,true,true)
- stairs([29,-44],[49,-44],4.43,0,9.32,true)
- bridge([49,-44],[55,-44],5.68,9.32,true)
- bridge([52,-44],[52,-53.3],5.68,9.32,true)
- for(let i=-3;i<4;i++){
-  lamp(70,-22+i*5.5,0,3.14)
- }
-}
 export function campus(){
  streets();c5();gate();garden()
  section('West court')
- companion(-53,-78,.14,50,25,'C6')
- companion(8,-84,-.09,43,28,'C7')
- companion(44,-83,.94,25,24,'')
+ companion(-53,-78,.14,50,17,'C6')
+ companion(8,-84,-.09,43,23,'C7')
+ companion(35,-75,.94,19,13,'')
  section('North court')
  north()
- arcade()
+ cwalk()
  dzone()
+ buildSkyway()
 }

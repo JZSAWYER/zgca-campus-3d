@@ -4,7 +4,16 @@ import {decoded,surfacesReady} from './surfaces.js'
 export {surfacesReady}
 
 export const small=matchMedia('(pointer:coarse)').matches||innerWidth<700
-export const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})
+// A conventional 24-bit Z buffer with a 10 cm near plane loses centimetres of
+// precision across the courtyard. Reverse Z keeps hardware early depth tests
+// on supporting devices. Other WebGL 2 devices use logarithmic depth.
+const view=document.createElement('canvas')
+const options={antialias:true,powerPreference:'high-performance',alpha:false}
+const gl=view.getContext('webgl2',options)
+const reversed=!!gl?.getExtension('EXT_clip_control')&&
+ gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT32F,gl.SAMPLES).includes(4)
+export const renderer=new T.WebGLRenderer({...options,canvas:view,context:gl,
+ reversedDepthBuffer:reversed,logarithmicDepthBuffer:!reversed})
 export const cam=new T.PerspectiveCamera(56,1,.105,1900),scene=new T.Scene()
 scene.add(model)
 scene.background=new T.Color(0xcfdeea)
@@ -18,13 +27,25 @@ sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:10,far:590})
 sun.shadow.camera.updateProjectionMatrix()
 const detailSize=Math.min(renderer.capabilities.maxTextureSize,small?2048:4096)
-sun.shadow.mapSize.setScalar(detailSize);sun.shadow.bias=-.00009;sun.shadow.normalBias=.042
+// Three initializes this state at first draw, after LightShadow has copied
+// the projection matrix for the first cascade. Set it before that copy.
+if(reversed)sun.shadow.camera._reversedDepth=true
+sun.shadow.mapSize.setScalar(detailSize);sun.shadow.bias=reversed?.00009:-.00009;sun.shadow.normalBias=.042
 let zone=null
 let horizonFog=.0019
 const sight=new V()
 function shadowAt(x,z,extent){
  sun.target.position.set(x,6,z)
- sun.position.copy(sun.target.position).addScaledVector(shared.sunVec.value,extent*1.45+140)
+ // Snap to whole texels in light space. Moving to the next cached region
+ // leaves the same PCF samples on the overlapping windows and railings.
+ const dir=shared.sunVec.value,texel=2*extent/sun.shadow.mapSize.x
+ const right=new V(dir.z,0,-dir.x).normalize()
+ const up=new V().crossVectors(dir,right).normalize()
+ for(const axis of [right,up]){
+  const p=sun.target.position.dot(axis)
+  sun.target.position.addScaledVector(axis,Math.round(p/texel)*texel-p)
+ }
+ sun.position.copy(sun.target.position).addScaledVector(dir,extent*1.45+140)
  Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:extent*3+300})
  sun.shadow.camera.updateProjectionMatrix()
  renderer.shadowMap.needsUpdate=true
@@ -38,7 +59,7 @@ export function region(camera){
  const x=T.MathUtils.clamp(pos.x+sight.x*step,-490,530)
  const z=T.MathUtils.clamp(pos.z+sight.z*step,-230,280)
  if(mallPending&&broadMap&&(x>244||pos.x>156&&pos.z>57))captureMall()
- const level=pos.y>160?2:pos.y>49?1:0
+ const level=pos.y>(zone?.level===2?147:160)?2:pos.y>(zone?.level?44:49)?1:0
  const radius=[110,225,440][level]
  if(zone&&zone.level===level&&Math.abs(zone.x-x)<radius*.54&&Math.abs(zone.z-z)<radius*.54)return
  const q=radius*.64
@@ -71,7 +92,9 @@ const sky=new T.Mesh(new T.SphereGeometry(1500,48,24),new T.ShaderMaterial({
  if(photo){
   float u=atan(d.z,d.x)*.15915494+yaw;
   float v=asin(min(h,1.))*.63661977;
-  vec3 texel=texture2D(cloudMap,vec2(u,v)).rgb;
+  vec2 uv=vec2(u,v),dx=dFdx(uv),dy=dFdy(uv);
+  dx.x-=round(dx.x);dy.x-=round(dy.x);
+  vec3 texel=textureGrad(cloudMap,uv,dx,dy).rgb;
   float cloud=smoothstep(.24,.78,texel.r);
   vec3 daylight=pow(texel,vec3(1.25,1.13,1.07))*vec3(.96,1.01,1.13);
   vec3 dusk=mix(col,mix(low,warm,.54),cloud*(.71-.37*evening));
@@ -125,6 +148,11 @@ function probe(x,y,z,resolution){
 const probeA=probe(0,7,7,512),probeB=probe(-5,7,-54,384),probeD=probe(-344.5,7,-61.5,384)
 const probes={...shared,exterior:uniform(probeA.renderTarget.texture),garden:uniform(probeB.renderTarget.texture),boulevard:uniform(probeD.renderTarget.texture),plaza:uniform(probeA.renderTarget.texture)}
 let mallPending=true,probeMall
+// The guided routes always pass the glazed plaza. Prepare reflections
+// during setup so the six cubemap passes don't interrupt the crossing.
+export function preparePlaza(){
+ if(mallPending&&broadMap)captureMall()
+}
 function captureMall(){
  // Reuse the cached distant illumination while capturing the plaza.
  // Only visitors to the north side need this fourth cubemap.
@@ -169,7 +197,7 @@ const campusShadow=`
   float fine=getShadow(depthTex,size,strength,bias,radius,uv);
   if(!detailOn||edge<.414)return fine;
   vec4 q=broadMatrix*vec4(wp,1.);
-  float wide=getShadow(broadShadow,vec2(${broadSize}.),strength,-.00017,radius,q);
+  float wide=getShadow(broadShadow,vec2(${broadSize}.),strength,${reversed?'.00017':'-.00017'},radius,q);
   return mix(fine,wide,smoothstep(.414,.493,edge));
  }
  #endif`
@@ -182,6 +210,18 @@ function material(kind,options={},shader='',before=''){
   s.fragmentShader=`varying vec3 wp;varying vec2 tex;uniform vec3 sunVec,high,low,warm; uniform float evening,autumn,snow;
   uniform samplerCube exterior,garden,boulevard,plaza;
   float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+  // Average an unresolved procedural detail over the screen pixel's footprint.
+  float grainAA(vec2 cell){
+   vec2 extent=fwidth(cell);
+   float weight=1.-smoothstep(.36,1.55,max(extent.x,extent.y));
+   return mix(.5,hash(floor(cell)),weight);
+  }
+  float periodArea(float t,float fill){return floor(t)*fill+min(fract(t),fill);}
+  float band(float t,float start,float width){
+   float dx=max(fwidth(t),.00015);
+   t-=start;
+   return clamp((periodArea(t+.5*dx,width)-periodArea(t-.5*dx,width))/dx,0.,1.);
+  }
   `+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+before).replace('#include <opaque_fragment>',shader+'\n#include <opaque_fragment>')
    .replace('#include <shadowmap_pars_fragment>',campusShadow)
    .replace('#include <lights_fragment_begin>',shadows)
@@ -199,11 +239,11 @@ export function materials(leaves){
  float vertical=1.-abs(wn.y);
  float glint=pow(1.-abs(dot(ray,wn)),3.);
  float panel=dot(wp.xz,vec2(1.,1.));
- float wear=hash(floor(vec2(panel*5.,wp.y*33.)));
- float joint=pow(abs(sin(panel*2.47+.14)),93.);
+ float wear=grainAA(vec2(panel*5.,wp.y*33.));
+ float joint=mix(pow(abs(sin(panel*2.47+.14)),93.),.083,smoothstep(.028,.14,fwidth(panel)));
  float edgeDirt=.22*exp(-max(wp.y,.0)*2.6);
  float bias=dot(diffuseColor.rgb,vec3(.25,.69,.06));
- float grit=hash(floor(vec2(panel+wp.y*.15,wp.y+wp.z*.217)*138.));
+ float grit=grainAA(vec2(panel+wp.y*.15,wp.y+wp.z*.217)*138.);
  float cloud=.032*sin(panel*2.8+.15*wp.y)*sin(wp.y*1.1)+.024*cos(2.3*panel-.5*wp.y);
  outgoingLight*=1.+cloud+.05*(grit-.5)+.035*(wear-.5)-vertical*(.045*joint+edgeDirt);
  outgoingLight+=mix(vec3(.006,.009,.012),vec3(.024,.029,.04),brushed)*glint;
@@ -231,21 +271,22 @@ export function materials(leaves){
  else if(wp.x<-131.)refl=textureCube(boulevard,rd).rgb;
  else if(wp.z<-28.)refl=textureCube(garden,rd).rgb;
  else refl=textureCube(exterior,rd).rgb;
- float y=fract((wp.y+.18)/4.38+dot(i,vec3(0.,.17,0.)));
- float blind=step(.84-a*.21,y)*step(.37,a);
- float edge=step(.977,fract(y*6.));
+ float level=(wp.y+.18)/4.38+.17*i.y;
+ float y=fract(level);
+ float blind=band(level,.84-a*.21,.16+a*.21)*step(.37,a);
+ float edge=band(level*6.,.977,.023);
  vec3 room=mix(vec3(.0035,.008,.011),vec3(.032,.043,.058),a);
  vec3 through=wp+i*(2.1/max(.25,abs(dot(i,wn))));
- float depth=fract((through.x+through.z)*.26);
- float interior=fract(through.y/4.38);
- float frameMask=smoothstep(.0,.046,depth)*(1.-smoothstep(.984,1.,depth));
+ float depth=(through.x+through.z)*.26;
+ float interior=through.y/4.38;
+ float frameMask=band(depth,.023,.969);
  room*=.25+.75*frameMask;
- room+=vec3(.13,.142,.145)*step(.74,interior)*step(interior,.771)*frameMask*step(.64,a);
- room*=.46+.54*smoothstep(.0,.28,interior);
+ room+=vec3(.13,.142,.145)*band(interior,.74,.031)*frameMask*step(.64,a);
+ room*=.46+.54*smoothstep(.0,.28,fract(interior));
  room+=blind*(.023+.012*edge);
  float light=step(.49,a);
  room+=vec3(.85,.57,.27)*light*evening*(.35+.52*y);
- float strip=(1.-smoothstep(.0,.034,abs(y-.79)))*step(.3,a);
+ float strip=band(level,.773,.034)*step(.3,a);
  room+=strip*vec3(.07,.08,.084);
  vec3 mirror=refl*vec3(.72,.89,.98)*(.325+f*f*.49+.075*a);
  outgoingLight=outgoingLight*.142+mirror+room*(1.-f*.72)*(.73+evening*.75);
@@ -253,12 +294,18 @@ export function materials(leaves){
  `)
  material('far',{},`
  float a=hash(floor(wp.xz*.26)+floor(wp.y*.31)*31.);
- vec2 u=vec2(fract((wp.x+wp.z)*.31),fract(wp.y*.306));
- float w=step(.21,u.x)*step(.3,u.y)*step(u.y,.9);
+ float w=band((wp.x+wp.z)*.31,.21,.79)*band(wp.y*.306,.3,.6);
  outgoingLight=mix(outgoingLight,vec3(.07,.115,.17)*(.25+.86*a)+evening*step(.79,a)*vec3(.8,.51,.27),w*.85);
  `)
- material('hill',{side:T.DoubleSide})
- material('leaf',{map:leaves,alphaTest:.36,side:T.DoubleSide,forceSinglePass:true},`
+ // Distant hills inherit the horizon light, with progressively softer
+ // silhouettes. Bypass the fog boundary that hides the edge of the ground.
+ material('hill',{side:T.DoubleSide,fog:false},`
+  float depth=smoothstep(855.,1190.,length(wp.xz));
+  float fade=1.-smoothstep(1.,59.,wp.y);
+  vec3 ridge=(.77*low+.23*high)*vec3(.63,.72,.83);
+  outgoingLight=mix(ridge,low,clamp(.16+.40*depth+.35*fade,0.,.92));
+ `)
+ material('leaf',{map:leaves,alphaTest:.22,alphaToCoverage:true,side:T.DoubleSide,forceSinglePass:true},`
   float back=pow(max(dot(normalize(wp-cameraPosition),sunVec),0.),4.);
   outgoingLight+=diffuseColor.rgb*((.093+.21*back)*(1.-.76*evening));`,`
  float mixA=autumn*smoothstep(.0,.5,diffuseColor.r*3.);
@@ -273,7 +320,7 @@ export function materials(leaves){
   lawn:`vec2 soil=wp.xz*mat2(.021,.039,-.039,.021);
    vec3 patchColor=texture2D(map,soil).rgb;
    outgoingLight*=clamp(vec3(.70,.66,.78)+patchColor*vec3(1.51,1.25,2.3),.64,1.48);`,
-  pave:`float fine=hash(floor(wp.xz*209.));
+  pave:`float fine=grainAA(wp.xz*209.);
    outgoingLight*=1.+(fine-.5)*.09*(1.-smoothstep(4.,14.,distance(wp,cameraPosition)));`
  }
  for(let k of ['pave','road','roof','lawn'])material(k,{map:stone(k)},detailPass[k]||'',`diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.92,1.),snow*${{pave:'.35',lawn:'.92',roof:'.9',road:'.065'}[k]});`)

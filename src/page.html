@@ -33,6 +33,7 @@
  <h2>画质 <span id="meter">移动时测量帧率</span></h2>
  <div id="quality" class="segments"><button>自动</button><button>流畅</button><button>精细</button></div>
  <h2>自由探索</h2><p>底栏带绿点的站点有光追全景。点击左上角的模式标签可切换全景和实时漫游。全景中移动会自动进入漫游。</p>
+ <p>沿桥漫游从 D1 出发，经 C 区抵达海淀大悦城二层。点站名跳转，拖动进度条选段，点倍速切换步行速度。途中可拖动画面环视，退出后可从原地继续走。</p>
  <p class="desktop">拖动环视，滚轮变焦。鸟瞰时拖动可绕园区旋转。按 <b>F</b> 切换鼠标锁定。</p>
  <p class="desktop"><b>W A S D</b> 移动　 <b>R</b> 加速　 <b>Q E</b> 转向<br><b>空格</b> 上升　 <b>Shift</b> 下降　 <b>G</b> 落地<br><b>H</b> 隐藏界面　 <b>L</b> 光照　 <b>Esc</b> 返回</p>
  <p class="mobile">左摇杆移动，右侧滑动环视，双指缩放。按住上下箭头升降。点小地图可直接到达空地。</p>
@@ -46,8 +47,12 @@
 <div id="altitude" class="mobile"><button data-icon="up" id="up" aria-label="上升"></button><button data-icon="down" id="down" aria-label="下降"></button></div>
 <footer>
  <div id="help"><span class="desktop">拖动环视　·　滚轮变焦　·　WASD 移动　·　空格起飞</span><span class="mobile">左侧移动　·　右侧环视　·　双指缩放</span></div>
- <nav class="glass"><button id="play" data-icon="play">自动导览</button><div class="rule"></div><div id="zones" role="group" aria-label="选择区域"><button>全园</button><button>C 区</button><button>D 区</button><button>大悦城</button></div><div class="rule"></div><div id="spots"></div></nav>
- <div id="timeline" class="glass" hidden><button id="pause" data-icon="pause" aria-label="暂停或播放"></button><div class="track"><span id="sceneName"></span><div><b id="progress"></b></div></div><button id="exit" data-icon="close" aria-label="结束导览"></button></div>
+ <nav class="glass"><button id="play" data-icon="play">自动导览</button><button id="walkTour" data-icon="bridge" aria-label="沿桥漫游，从 D1 经 C 区到海淀大悦城">沿桥漫游</button><div class="rule"></div><div id="zones" role="group" aria-label="选择区域"><button>全园</button><button>C 区</button><button>D 区</button><button>大悦城</button></div><div class="rule"></div><div id="spots"></div></nav>
+ <div id="timeline" class="glass" hidden><button id="pause" data-icon="pause" aria-label="暂停或播放"></button><div class="track">
+  <div id="stops" hidden><button data-start="0">D1</button><button data-start=".22">D3</button><button data-start=".47">C 区</button><button data-start=".726">C5</button><button data-start=".865">大悦城</button></div>
+  <span id="sceneName"></span>
+  <input id="seek" type="range" min="0" max="10000" value="0" step="1" aria-label="导览进度">
+ </div><button id="pace" hidden aria-label="漫游速度 4 倍，点击切换" title="切换速度">4×</button><button id="exit" data-icon="close" aria-label="结束导览"></button></div>
 </footer>
 </div>
 <button id="restore" data-icon="show" class="glass" aria-label="显示界面" hidden></button>
