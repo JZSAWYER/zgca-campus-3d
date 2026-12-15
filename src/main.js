@@ -70,7 +70,7 @@ const spots=[
 const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id)).filter(i=>i>=0)
 const groups=[
  ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
- ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
+ ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing quanhui courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
  ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
  ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
  ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan terrace pool gym salon binghun')

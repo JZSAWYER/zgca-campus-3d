@@ -12,7 +12,7 @@ import {marks} from './marks.js'
 import * as T from 'three'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats,model,canvas} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench,planter} from './garden.js'
-import {ang,c5,letters} from './buildings.js'
+import {ang,c5,c6Quanhui,letters} from './buildings.js'
 const stone='d6d3cd',metal='a49c8c',ink='363b40'
 import {flag,wind} from './flags.js'
 import {north} from './north.js'
@@ -179,6 +179,7 @@ export function campus(){
  section('West court')
  courtWings()
  seminar()
+ c6Quanhui()
  section('North court')
  north()
  cwalk()

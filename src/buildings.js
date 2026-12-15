@@ -1,4 +1,4 @@
-import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats} from './geometry.js'
+import {at,to,footprints,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench} from './garden.js'
 const ivory='eee6da',limestone='dfddda',bronze='b77851',copper='cb8a5f',steel='4b4946',black='2c343a'
 const panes=['375262','405864','426176','354953','4b6172','3b5969']
@@ -194,6 +194,125 @@ export function c5(){
  for(let s of [-1,1])at(s*12,0,-s*ang,()=>{
   box(.03,18.19,-17,1.48,.9,34,'efe4d5')
   box(0,8.92,-17,1.39,.7,34,'e3d5be')
+ })
+}
+export function c6Quanhui(){
+ section('C6 · Quanhui Convenience Store')
+ // North-facing convenience store pavilion (17号院6号楼) between C5 and C7.
+ at(61.8,-63.2,1.1356-PI,()=>{
+  const w=14.8,d=9.8,r=2.0,h=5.28,glassH=3.72
+  footprints.push([[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(p=>to(...p)))
+  block(0,0,w-.1,d-.1,h+.2,0,false)
+  slab(0,.026,1.9,28.0,15.6,'d6d3cb','pave',4.2)
+  for(const x of [-6.4,3.8,9.2,14.6]){
+   box(x,.03,8.15,2.15,.76,2.15,'8c4a2d')
+   box(x,.79,8.15,2.24,.05,2.24,'6e3922')
+   slab(x,.795,8.15,1.98,1.98,'524237')
+   hedge(x,8.15,1.76,1.76,.80,.32,'5c7e3a')
+   if(x>=3.8)tree(x,8.15,4.3,.82,0,1)
+   block(x,8.15,2.22,2.22,1.25,0,false)
+  }
+  at(-4.1,7.95,0,()=>{
+   box(0,.03,0,.92,.96,.48,'24272b')
+   box(0,1.06,0,1.04,.07,.56,'2d3136')
+   for(const s of [-1,1])box(s*.24,.99,0,.06,.1,.36,'3b4046')
+   block(0,0,.96,.52,1.15,0,false)
+  })
+  slab(0,.04,0,w-.3,d-.3,'ebe4d7','pave',3.4)
+  slab(0,glassH-.06,0,w-.4,d-.4,'fff7e5','lit')
+  for(const z of [-2.4,-.3,1.6]){
+   for(const s of [-1,1]){
+    if(z>1&&s<0)continue
+    box(s*3.2,.05,z,4.1,1.92,.56,'dfd9ce')
+    for(let lv=0;lv<4;lv++){
+     const sy=.38+lv*.45
+     box(s*3.2,sy,z,4.02,.04,.6,'8c7a6b')
+     for(let k=-5;k<=5;k++)box(s*3.2+k*.33,sy+.04,z,.25,.26,.44,['d94e34','2f7bbd','e5a93b','4c9a5a','8e5ea2'][(k+lv+7)%5])
+    }
+   }
+  }
+  box(-3.3,.05,2.3,3.1,1.04,.76,'594035')
+  box(-3.3,1.09,2.3,3.2,.06,.82,'efe8dc')
+  box(0,.05,-4.1,9.6,2.6,.65,'d83b32')
+  for(let k=-4;k<=4;k++)plane(k*1.02,.22,-3.76,.9,2.22,'9ad0e6','lit')
+  const cw=w-2*r,cd=d-2*r
+  for(const [cx,cz,angF,len,hasDoor,signMode] of [
+   [0,d/2,0,cw,true,'north'],
+   [-w/2,0,-PI/2,cd,false,'east'],
+   [w/2,0,PI/2,cd,false,'none'],
+   [0,-d/2,PI,cw,false,'none']
+  ]){
+   at(cx,cz,angF,()=>{
+    box(0,0,-.06,len,.16,.18,'2c3238')
+    const cols=Math.max(2,Math.round(len/1.45)),step=len/cols
+    for(let k=0;k<cols;k++){
+     const u=-len/2+(k+.5)*step
+     const isDoor=hasDoor&&Math.abs(u)<1.15
+     plane(u,.16,0,step-.07,isDoor?2.72:glassH-.18,'4a6c7e','rail')
+     box(u-step/2,.02,.02,.068,glassH,.12,'2a3036')
+     if(isDoor){
+      plane(u,2.92,0,step-.07,glassH-2.94,'4a6c7e','rail')
+      box(u,2.80,.05,step,.12,.14,'262c32')
+      box(u,.24,.03,step-.09,.055,.06,'d8d4ca')
+      box(u+(u<0?.34:-.34),1.02,.07,.038,.92,.05,'e8dec8')
+     }
+    }
+    box(len/2,.02,.02,.068,glassH,.12,'2a3036')
+    box(0,glassH,-.05,len,h-glassH,.2,'4b3128')
+    plane(0,glassH+.2,.055,len,.11,'f3c12c','lit')
+    plane(0,glassH+.36,.055,len,.095,'faf8f2','lit')
+    if(signMode==='north'){
+     slab(0,.028,.62,2.5,1.05,'3d4044')
+     label(0,glassH+.42,.075,4.2,1.12,(c,W,H)=>{
+      const cx0=W*.63,cy0=H*.58,rad=H*.25
+      c.strokeStyle='#ffe44d';c.lineWidth=12;c.lineCap='round'
+      for(let i=0;i<7;i++){
+       const a=-PI*.90+i*PI*.80/6
+       c.beginPath();c.moveTo(cx0+Math.cos(a)*(rad+10),cy0+Math.sin(a)*(rad+10))
+       c.lineTo(cx0+Math.cos(a)*(rad+34),cy0+Math.sin(a)*(rad+34));c.stroke()
+      }
+      c.strokeStyle='#ef473a';c.lineWidth=13
+      c.beginPath();c.arc(cx0,cy0,rad,-PI*.72,PI*.68);c.stroke()
+      text(c,'全 惠',W*.40,H*.58,H*.50,'#ffffff',undefined,900,W*.54)
+     },512,140)
+    }else if(signMode==='east'){
+     label(0,glassH+.46,.07,4.8,.96,(c,W,H)=>{
+      text(c,'全惠便利店',W*.5,H*.56,H*.46,'#ffffff',undefined,800,W*.88)
+     },512,112)
+    }
+   })
+  }
+  for(const [sx,sz,aBase] of [[1,1,0],[-1,1,PI/2],[-1,-1,PI],[1,-1,1.5*PI]]){
+   const ox=sx*cw/2,oz=sz*cd/2,segs=8
+   for(let k=0;k<segs;k++){
+    const a0=aBase+k*PI/2/segs,a1=aBase+(k+1)*PI/2/segs,am=(a0+a1)/2
+    const x0=ox+r*Math.sin(a0),z0=oz+r*Math.cos(a0)
+    const x1=ox+r*Math.sin(a1),z1=oz+r*Math.cos(a1)
+    const chord=Math.hypot(x1-x0,z1-z0)
+    at((x0+x1)/2,(z0+z1)/2,am,()=>{
+     box(0,0,-.05,chord+.02,.16,.14,'2c3238')
+     plane(0,.16,0,chord-.02,glassH-.18,'4a6c7e','rail')
+     if(k%2===0)box(-chord/2,.02,.01,.05,glassH,.1,'2a3036')
+     box(0,glassH,-.04,chord+.02,h-glassH,.18,'4b3128')
+     plane(0,glassH+.2,.05,chord+.01,.11,'f3c12c','lit')
+     plane(0,glassH+.36,.05,chord+.01,.095,'faf8f2','lit')
+    })
+   }
+  }
+  slab(0,h,0,w-.2,d-.2,'d9d4ca','roof',5)
+  box(0,h-.07,0,cw,.14,d+.08,'6c5044')
+  box(0,h-.07,0,w+.08,.14,cd,'6c5044')
+  at(-cw/2-.2,d/2-.3,0,()=>{
+   box(0,0,0,2.15,h+1.32,.76,'e8e1d5')
+   box(0,h+1.32,0,2.28,.1,.86,'b5805a')
+   letters(0,h+.2,.41,1.68,.94,'C6','#5b3d2e',false)
+   at(0,0,-PI/2,()=>letters(0,h+.2,.41,1.68,.94,'C6','#5b3d2e',false))
+   label(0,2.5,.4,1.3,.6,(c,W,H)=>{
+    c.fillStyle='#172c6e';c.fillRect(0,0,W,H);c.fillStyle='#ffffff';c.fillRect(W*.68,0,W*.32,H)
+    text(c,'大牛房二环路',W*.34,55,43,'#ffffff');text(c,'17 号 院',W*.34,159,92,'#ffffff')
+    text(c,'6',W*.84,H*.51,170,'#c3392e')
+   },512,232)
+  })
  })
 }
 export function companion(x,z,a,w,d,style=0){
