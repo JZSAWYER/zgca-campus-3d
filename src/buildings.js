@@ -45,7 +45,7 @@ function doors(x,side){
   box(0,3.27,.22,3.27,.14,.09,'afb1ac')
   slab(0,.023,.88,3.21,1.24,'373c40')
   for(let i=0;i<15;i++)slab(0,.027,.34+i*.076,3.15,.026,'525454')
-  letters(0,4.134,1.316,2.56,.757,side===1?'C5-1':'C5-2')
+  letters(0,4.134,1.316,2.56,.757,side===1?'C5-1':'C9-1')
  })
 }
 // Split the actual glass, frame and spandrel geometry around openings.
@@ -78,7 +78,7 @@ function windows(w,h,y,module,deep,style,edge=true,gap=null){
 function crosspiece(w,y,z,h,d,color,gap){
  for(const [l,r] of outsideOpening(-w/2,w/2,gap))box((l+r)*.5,y,z,r-l,h,d,color)
 }
-function mainFront(w,side,rear=false,short=false){
+function mainFront(w,side,rear=false,short=false,num=side===1?'5':'9',outerGable=false){
  // Four storeys set between a continuous sill and a coping line.
  const h=18.9
  box(0,0,-.35,w,h,.655,'bdb8ae')
@@ -98,7 +98,7 @@ function mainFront(w,side,rear=false,short=false){
   if(!short)for(let j=0;j<=n;j++)box(-sw/2+j*sw/n,0,.147,j%3===0?1.04:.62,9.22,.267,limestone)
   for(let i of [-1,1])box(i*(sw*.5+.84),0,.15,1.25,9.24,.27,'b77450')
  })
- if(threshold)doors(entry,side)
+ if(threshold)doors(entry,num==='5'?1:-1)
  const n=Math.round((w-2.4)/1.53)
  for(let j=0;j<n;j++){
   let u=-w/2+1.2+(j+.5)*(w-2.4)/n
@@ -128,12 +128,19 @@ function mainFront(w,side,rear=false,short=false){
   box(u,18.16,1.145,.017,.87,.014,'b6a491')
   box(u,8.93,1.036,.019,.67,.014,'ab9583')
  }
+ if(short&&outerGable){
+  letters(side*(w/2-2.2),17.0,.62,2.45,1.52,'C'+num)
+  label(side*(w/2-1.9),9.98,.58,1.26,.58,(c,W,H)=>{
+   c.fillStyle='#172c6e';c.fillRect(0,0,W,H);c.fillStyle='white';c.fillRect(W*.69,0,W*.31,H)
+   text(c,'大牛房二环路',W*.34,55,43,'white');text(c,'17 号 院',W*.34,159,92,'white');text(c,num,W*.84,H*.51,170,'#c3392e')
+  },512,232)
+ }
  if(!short){
-  letters(side*(w/2-1.62),17.0,.93,2.57,1.6,'C5')
+  letters(side*(w/2-1.62),17.0,.93,2.57,1.6,'C'+num)
   if(!rear){
    label(side*(w/2-.8),9.98,.68,1.26,.58,(c,W,H)=>{
     c.fillStyle='#172c6e';c.fillRect(0,0,W,H);c.fillStyle='white';c.fillRect(W*.69,0,W*.31,H)
-    text(c,'大牛房二环路',W*.34,55,43,'white');text(c,'17 号 院',W*.34,159,92,'white');text(c,'5',W*.84,H*.51,170,'#c3392e')
+    text(c,'大牛房二环路',W*.34,55,43,'white');text(c,'17 号 院',W*.34,159,92,'white');text(c,num,W*.84,H*.51,170,'#c3392e')
    },512,232)
   }
  }
@@ -160,14 +167,15 @@ function roof(w,d,Y){
 }
 export function c5(){
  for(let s of [1,-1]){
-  section(s===1?'C5-1':'C5-2')
+  section(s===1?'C5-1':'C9-1')
   let w=60,d=34
   at(s*12,0,-ang*s,()=>at(s*w/2,0,0,()=>{
    box(0,.01,-d/2,w-.34,18.24,d-.34,'433f40')
    block(0,-d/2,w+.26,d+.26,19.39)
-   mainFront(w,s)
-   at(0,-d,PI,()=>mainFront(w,-s,true))
-   for(let j of [-1,1])at(j*w/2,-d/2,-j*PI/2,()=>mainFront(d,j,true,true))
+   const num=s===1?'5':'9'
+   mainFront(w,s,false,false,num)
+   at(0,-d,PI,()=>mainFront(w,-s,true,false,num))
+   for(let j of [-1,1])at(j*w/2,-d/2,-j*PI/2,()=>mainFront(d,j,true,true,num,j===s))
    roof(w,d,18.37)
    at(-s*w/2,-d*.5,s*PI/2,()=>{
     for(let j=0;j<7;j++)box(-12+j*4,0,.31,.51,9,.51,'b88459')

@@ -1,7 +1,8 @@
 // A view is [label, icon, hash, eye, target, field of view, context, extra search terms].
 // These are model coordinates in metres, not surveying or navigation data.
 export const places=[
- ['C5-2 入口','door','c52',[-17.14,1.65,5.45],[-17.3,2.22,-.69],60,'C 区 · 门厅','门厅'],
+ ['C9-1 入口','door','c52',[-17.14,1.65,5.45],[-17.3,2.22,-.69],60,'C9 · 门厅','门厅 C5-2 C9'],
+ ['C2–C7 丁字路口','gate','tjunction',[62.8,1.75,-131.0],[69.0,1.4,-96.0],66,'C 区 · 西北环路 T 字路口','T字路口 丁字路口 C2 C7 内街'],
  ['学院东侧入口','gate','east',[14.4,1.72,45.8],[22.8,3.6,18],55,'C 区 · 园区道路','东门'],
  ['C4 环岛','pin','circle',[88.9,1.7,-4.5],[99,2.2,-2.4],54,'C 区 · 茶舍前','环形路 内街'],
  ['抱朴诚之茶舍','gate','tea',[102.337,1.76,20.213],[87.984,5.75,12.567],58,'C4 · 廊桥下','茶社 茶室 茶馆'],

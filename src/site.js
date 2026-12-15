@@ -34,7 +34,7 @@ function gate(){
     let g=c.createLinearGradient(24,0,w,h);g.addColorStop(0,'#182561');g.addColorStop(.72,'#3c61c3');g.addColorStop(1,'#af8bb8')
     c.fillStyle=g;c.fillRect(0,0,w,h)
     c.drawImage(marks.a,57,55,142,142)
-    text(c,s===1?'C5-1':'C5-2',w/2,388,68,'#ffffff')
+    text(c,s===1?'C5-1':'C9-1',w/2,388,68,'#ffffff')
     c.drawImage(marks.academy,18,464,w-36,(w-36)*marks.academy.height/marks.academy.width)
     text(c,s===1?'→':'←',w/2,647,81,'#ffffff')
    },256,900)
@@ -133,44 +133,63 @@ function garden(){
 }
 function streets(){
  section('Paving')
- groundPlate(35,-52,396,226,0,'f7f6f5','pave',6.4,[
-  basement,northVoid
- ])
+ const pavePlate=(outer,hole)=>{
+  const rev=hole.slice().reverse(),verts=outer.concat(rev)
+  const contour=pts=>pts.map(([x,z])=>new T.Vector2(x,z))
+  for(const ids of T.ShapeUtils.triangulateShape(contour(outer),[contour(rev)])){
+   let [a,b,d]=ids.map(i=>verts[i])
+   if((b[0]-a[0])*(d[1]-a[1])>(d[0]-a[0])*(b[1]-a[1]))[b,d]=[d,b]
+   const tri=[a,b,d]
+   face(tri.map(([x,z])=>[x,0,z]),'f7f6f5','pave',tri.flatMap(([x,z])=>[x/6.4,-z/6.4]),[0,1,0])
+  }
+ }
+ // Shape campus core paving strictly inside the Zone C perimeter loop road so no white
+ // wedges protrude past the C9 SE curved bend or into the C7 NW green lawn triangle.
+ pavePlate([
+  [-89.5,-102],[-87.1,-112.4],[-80.1,-119.8],[-68.0,-122.4],[-45.0,-123.0],[10.0,-124.0],[37.5,-113.0],
+  [43.0,-109.2],[59.8,-76.0],[73.2,-70.6],[77.55,-61.3],[83.5,-36.0],[99.0,-4.3],[79.6,-3.1],[69.48,8.00],
+  [15.92,14.82],[12.0,15.2],[-12.0,15.2],[-15.92,14.82],[-78.41,6.78],
+  [-78.5,2.0],[-83.8,.25],[-88.4,-4.85],[-89.5,-10.8],[-89.5,-55.0]
+ ],basement)
+ // Keep the C1–C3 apartment precinct paved around northVoid while staying East of the E–W street.
+ pavePlate([
+  [85.5,-128.0],[233.0,-165.0],[233.0,61.0],[101.0,61.0],[99.0,-4.3],[83.5,-36.0],[77.55,-61.3],[73.2,-70.6],[71.0,-94.0]
+ ],northVoid)
  slab(21,-5.6,0,1800,1800,'b4c48d','lawn',12)
  for(let s of [1,-1]){
   at(12*s,0,-s*ang,()=>{
-   // approach.js continues the east carriageway around the tea house.
-   const end=s===1?56:74.6
-   slab((end-1)*s/2,.016,10.22,end+1,7.45,'b1b1b7','road',6)
-   for(let i=.28;i<end-.86;i+=4.26)slab(i*s,.018,10.18,1.73,.118,'e6af52','line')
-   for(let j=0;j<13;j++)slab(s*6.47,.018,6.93+.54*j,.38,.29,'e4e4e0','line')
-   for(let z of [6.17,14.32]){
-    // Leave the full entrance throat clear, including its paint and kerb.
-    const pieces=s<0?[[-74.98,1.38]]:z>9?[[-1.38,4.52],[16.53,end]]:[[-1.38,end]]
+   // approach.js continues the North carriageway around the tea house and curves the South carriageway around C9 SE.
+   const end=s===1?56:65.0
+   slab((end-1)*s/2,.033,10.22,end+1,7.67,'72757c','road',6)
+   for(let i=.28;i<end-.86;i+=4.26)slab(i*s,.037,10.18,1.73,.118,'e6af52','line')
+   for(let j=0;j<13;j++)slab(s*6.47,.037,6.93+.54*j,.38,.29,'e4e4e0','line')
+   for(let z of [6.16,14.28]){
+    // Stop South kerbs & blue strip cleanly at -end (-65.0) where roads[2] begins its rounded 90° bend.
+    const pieces=s<0?[[-end,1.38]]:z>9?[[-1.38,4.52],[16.53,end]]:[[-1.38,end]]
     for(const [a,b] of pieces){
      box((a+b)/2,.014,z,b-a,.138,.27,'cdc9c0')
-     slab((a+b)/2,.019,z+(z<9?.26:-.26),b-a,.104,'eeeeee')
+     slab((a+b)/2,.036,z+(z<9?.26:-.26),b-a,.104,'dddcd4')
      if(z>9)slab((a+b)/2,.02,14.94,b-a,.49,'2e68a4')
     }
    }
    for(let j of [23,s===1?53:56]){
-    pole(j*s,.023,8.24,.37,.023,'4a5056',24)
-    for(let k=-3;k<=3;k++)slab(j*s,.047,8.24+.07*k,.45,.021,'80837e')
+    pole(j*s,.038,8.24,.37,.02,'4a5056',24)
+    for(let k=-3;k<=3;k++)slab(j*s,.059,8.24+.07*k,.45,.021,'80837e')
    }
    // The next bay is the full width of the stone steps and escalators.
    // Keep both service doors and the apron beside the C4 stair clear.
    if(s===1)bed(24.2,20,15.6,6)
-   else bed(-36,20,46,6)
-   for(let i=0;i<(s===1?3:7);i++)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
+   else bed(-34,20,42,6)
+   for(let i=0;i<(s===1?3:6);i++)tree((17+5.53*i)*s,19,5.7+rnd()*2,.16)
    for(const x of s===1?[16.9,24.5,26.8]:[-14.5,-24.5,-34.5,-44.5,-54.5])lamp(x,16.2)
    for(let i=0;i<(s===1?2:4);i++)bench((18+10*i)*s,16.83)
   })
  }
- box(0,.014,14.29,24.29,.138,.27,'cdc9c0')
+ box(0,.014,14.28,24.29,.138,.27,'cdc9c0')
  slab(0,.02,14.94,24.8,.49,'2e68a4')
- for(let i=0;i<24;i++)box(i-11.5,.014,14.29,.015,.14,.28,'7e7b75')
- slab(0,.018,10.15,24.6,7.72,'b1b1b7','road',6)
- for(let i=-2;i<=2;i++)slab(i*4,.0193,10.12,2,.11,'e6af52','line')
+ for(let i=0;i<24;i++)box(i-11.5,.014,14.28,.015,.14,.28,'7e7b75')
+ slab(0,.033,10.22,24.6,7.67,'72757c','road',6)
+ for(let i=-2;i<=2;i++)slab(i*4,.037,10.18,1.73,.118,'e6af52','line')
  approach()
  for(let s of [-1,1])planter(s===1?17.8:-21.8,15.35)
 }
