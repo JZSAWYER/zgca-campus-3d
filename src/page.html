@@ -19,7 +19,7 @@
  <div class="signature"><img id="wordmark" alt="北京中关村学院"><span class="identity"><b>校园漫游</b><small>海淀 · 大牛房</small></span></div>
  <div class="tools glass">
   <button id="sun" data-icon="sun" aria-label="光照与季节"><span id="lightName">晴日</span></button>
-  <button id="locate" data-icon="map" aria-label="找地点和园区地图"><span class="desktop">找地点</span></button>
+  <button id="locate" data-icon="map" aria-label="找地点和园区地图" aria-controls="chart"><span class="desktop">找地点</span></button>
   <button id="settings" data-icon="tune" aria-label="画质与操作"></button>
   <button id="screen" data-icon="screen" aria-label="全屏"></button>
  </div>
@@ -38,14 +38,14 @@
  <p class="desktop"><b>W A S D</b> 移动　 <b>R</b> 加速　 <b>Q E</b> 转向<br><b>空格</b> 上升　 <b>Shift</b> 下降　 <b>G</b> 落地<br><b>H</b> 隐藏界面　 <b>L</b> 光照　 <b>Esc</b> 返回</p>
  <p class="mobile">左摇杆移动，右侧滑动环视，双指缩放。按住上下箭头升降。点小地图可直接到达空地。</p>
  <div class="actions"><button id="save" data-icon="camera">保存画面</button><button id="hide" data-icon="hide">隐藏界面</button></div>
- <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方三维重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。室内布局为示意。图书馆楼层、运动与生活服务铺位为估测，学习区与报告厅暂置 C7。尺寸、楼号分配、连廊、植被、远景与光照含推算和艺术化处理，不用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p></details>
+ <details><summary>关于模型与参考资料</summary><p>大牛房二环路 17 号院。非官方三维重建，覆盖海淀大悦信息科技园 C、D 区及周边的海淀大悦城。图书馆楼层、公寓底商、室内隔断和席位均为估测。部分活动空间暂置于 C7、C8。连廊高度和转弯、道路和绿化按照片与地图推算。请勿用于实地导航。</p><p><a href="https://www.bza.edu.cn/about" target="_blank" rel="noopener">学院概况</a>　<a href="https://www.bza.edu.cn/detail/39lo39yg0uvjvtkyeevoov8j4q6bjqmn" target="_blank" rel="noopener">报到实拍</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d" target="_blank" rel="noopener">GitHub</a></p><p><a href="https://liwenyu2002.github.io/zgca-campus-3d/comparison/" target="_blank" rel="noopener">同角度对比</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d/blob/main/SURVEY.md" target="_blank" rel="noopener">校对记录</a>　<a href="https://github.com/liwenyu2002/zgca-campus-3d/releases/tag/v1.6.0" target="_blank" rel="noopener">下载 v1.6.0</a></p></details>
 </div>
-<aside id="chart" class="panel glass" hidden><h2>找地点 <small id="count"></small></h2>
-<input id="query" type="search" placeholder="搜索楼号、茶室、食堂、游泳馆…" aria-label="搜索地点" autocomplete="off" />
+<aside id="chart" class="panel glass" aria-label="找地点和园区地图" hidden><h2>找地点 <small id="count" role="status"></small></h2>
+<input id="query" type="search" placeholder="搜索楼号、场馆或店名" aria-label="搜索地点" aria-controls="results" enterkeyhint="go" autocomplete="off" />
 <div id="results"></div>
 <h2>园区示意 <small id="mapHelp">点绿圈看全景，点空地移动</small></h2>
-<div id="layers" class="segments" role="group" aria-label="地图楼层"><button>全园</button><button>学院 B1</button><button>公寓 B1</button><button>C 区连廊</button></div>
-<canvas id="plan" width="1220" height="720"></canvas></aside>
+<div id="layers" class="segments" role="group" aria-label="地图楼层"><button>全园</button><button>学院 B1</button><button>公寓 B1</button><button>C 区连廊</button><button>D5 中庭</button><button>大悦城</button></div>
+<canvas id="plan" width="1220" height="720" aria-label="园区示意图" aria-describedby="mapHelp"></canvas></aside>
 <div id="position" class="glass"><i></i><span id="where"></span><span id="level"></span><button id="renderMode" hidden></button></div>
 <div id="notice" class="glass" role="status"></div>
 <div id="stick" class="mobile"><i></i></div>

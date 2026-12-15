@@ -6,10 +6,12 @@ let html=fs.readFileSync('src/page.html','utf8').replace('/*CSS*/',()=>fs.readFi
 const offline=process.argv.includes('--offline')
 const pictures={}
 const panoramas=[
- 'entry','square','flags','c52','c2','skywalk','bridge','court','police',
- 'dining','library','pool','studio','lecture','tims','harbor','shops',
- 'tea','lift','teacorner','teastairs','tearoom','grand','ride','landing',
- 'terrace','pingpong','bars','d5','d3','dwalk','mallwalk','stores','joy'
+ 'd3hall','d5hall','hall5301','joycourt','assembly','lounge','posters','meetup',
+ 'd5stage','d5water','d5court','bikes','joystair','quanhui','bars','pingpong',
+ 'terrace','tims','harbor','landing','ride','grand','teastairs','teacorner',
+ 'lift','dining','library','pool','tearoom','lecture','studio','c52',
+ 'court','shops','police','tea','entry','square','bridge','flags',
+ 'c2','d3','d5','skywalk','dwalk','mallwalk','stores','joy'
 ]
 // Only the 2:1 images are viewable panoramas. A missing station fails the
 // build instead of leaving an unexplained gap in the navigation.
@@ -20,7 +22,7 @@ for(const id of panoramas.sort()){
 const resultPath=offline?(process.argv[process.argv.indexOf('--offline')+1]||'ZGCA-Campus.html'):'index.html'
 html=html.replace('<script>window.onerror',()=>'<script>window.pictures='+JSON.stringify(pictures)+'</script>\n<script>window.onerror')
 if(!offline)html=html.replace('</head>',`<script>
-const initial=location.hash.slice(1)||'entry'
+const initial=location.hash==="#c9"?"c52":location.hash.slice(1)||'entry'
 const files=${JSON.stringify(pictures)}
 if(location.protocol!=="file:"&&Object.hasOwnProperty.call(files,initial)){
  const hint=document.createElement('link')

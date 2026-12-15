@@ -1,6 +1,6 @@
 import {stairFoot,stairHead} from './teaDeck.js'
 import {bridge,stairs} from './site.js'
-import {section,at,PI,plane,box,slab,label,text} from './geometry.js'
+import {section,at,PI,plane,box,slab,label,text,block} from './geometry.js'
 import {lamp} from './garden.js'
 
 // Crossings and alignment follow the municipal greenway diagram (p. 191)
@@ -94,5 +94,9 @@ export function cwalk(){
   if(foot)stairs(foot,head||points.at(-1),stair||w,0,deck,true)
  }
  threshold()
- for(let i=-3;i<4;i++)lamp(73.62+i*.7,-22+i*5.5,0,3.14)
+ for(let i=-3;i<4;i++){
+  const x=73.62+i*.7,z=-22+i*5.5
+  lamp(x,z,0,3.14)
+  block(x,z,.21,.2,3.14,0,false)
+ }
 }

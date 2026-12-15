@@ -1,3 +1,7 @@
+import {joyVoid} from './joyPlan.js'
+import {streets} from './streets.js'
+import {westField} from './westField.js'
+import {dVoids} from './dPlan.js'
 import {basement} from "./courtPlan.js"
 import {groundPlate} from './geometry.js'
 import {northVoid} from './lowerNorth.js'
@@ -5,24 +9,6 @@ import {greenbelt} from './greenbelt.js'
 import {surround} from './surround.js'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,rnd,tint,pick,PI,tau,path,mats,model} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench} from './garden.js'
-function avenue(a,b,w=22,y=.041,median=true){
- span(a,b,L=>{
-  slab(0,y,0,L,w,'aeaeb0','road',8)
-  for(let s of [-1,1]){
-   slab(0,y+.008,s*(w/2-.44),L,.13,'fff9df')
-   for(let j=0;j<L-4;j+=6)slab(j-L/2+2,y+.006,s*w*.256,2.5,.126,'fffbe5')
-   for(let j=5;j<L-4;j+=12){
-    let x=j-L/2
-    const X=a[0]+(b[0]-a[0])*j/L
-    if(j<15||j>L-15||(a[1]===-245&&[-501,-135,294].some(t=>Math.abs(X-t)<15))||(a[1]===51&&[-501,-462,-364,-175,-135,15,144].some(t=>Math.abs(X-t)<12)))continue
-    tree(x,s*(w/2+3),6.3+rnd()*4.2,0,0,0)
-    if(j%36===5)lamp(x+4.5,s*(w/2+1),0,7.68)
-   }
-  }
-  slab(0,y+.011,0,L,.19,'e8c36f')
-  if(median)slab(0,y+.016,0,L,1.45,'8b9a5d','lawn',4)
- })
-}
 function vehicle(x,z,theta,c){
  at(x,z,theta,()=>{
   shade(0,0,3.32,.05,6.21)
@@ -59,7 +45,7 @@ export function district(){
  section('Edges')
  // Keep a continuous ground plane outside the lower courtyard.
  groundPlate(0,-7.5,1600,1453,-.078,'b4c396','lawn',9,[
-  basement,northVoid
+  basement,northVoid,...dVoids,joyVoid
  ])
  slab(23,.013,-140,479,51,'bfd29e','lawn',8)
  slab(12,.012,45,407,35,'c3cc9f','lawn',8)
@@ -100,44 +86,17 @@ export function district(){
   tree(x+.31*w,z,5.58,.17)
   tree(x-.31*w,z,4.42,.17)
  }
- for(let i=0;i<6;i++){
-  let x=-86+i*16
-  tree(x,-185+rnd()*5,5.5+rnd()*4,0,0,0)
-  if(i===0||i===5)tree(x,-152,7.64,0,0,0)
- }
- for(let i=0;i<22;i++)tree(-91+rnd()*5,-165+rnd()*24,5.5+rnd()*4,0,0,0)
  for(let i=0;i<12;i++)tree(-122+rnd()*40,-33+i*4.8,6+rnd()*6,0,0,0)
  section('District')
- avenue([-500,51],[166,52],21)
- avenue([166,52],[267,-49],21,.044)
- avenue([267,-49],[280,-119],21,.045)
- avenue([-135,-255],[-135,57],17,.047,false)
- avenue([-512,-245],[312,-245],24,.05)
- avenue([-501,-245],[-501,53],20,.046)
- avenue([-95,-124],[72,-124],8,.036,false)
- for(let i=-5;i<6;i++)for(let j of [-1,1])slab(-119+i*.66,.078,51.6+j*7, .32,5.4,'f4f0df')
- for(let i=0;i<19;i++)vehicle(rnd()*357-210,51.6+pick([-7,7,3,-3]),pick([0,PI]),pick(['ffffff','808890','303442','e2e7eb','355771','a07b70']))
- for(let i=0;i<6;i++)vehicle(-135+pick([-4,4]),rnd()*218-172,PI*.5,'ececf2')
- surround()
- section('West field')
- at(-44,-157,.14,()=>{
-  slab(0,.015,0,40,25,'44725b')
-  for(let i=-5;i<=5;i++)slab(i*3.36,.039,0,3.34,21.53,i%2?'377d59':'388560')
-  for(let s of [-1,1]){
-   slab(s*18,.05,0,.09,20,'f4f6e8');slab(0,.05,10*s,36,.086,'f4f6e8')
-   slab(s*13,.05,0,.11,11,'f4f6e8')
-   for(let j of [-1,1]){
-    slab(s*15.47,.05,5.5*j,5.1,.09,'f4f6e8')
-    pole(s*18,.04,2*j,.064,2.23,'f4f6e8')
-    pole(s*19.8,.04,12*j,.058,4.28,'366157')
-    lamp(s*20.45,j*12,0,8)
-   }
-   box(18*s,2.26,0,.11,.088,4,'f4f6e8')
-   for(let j=-7;j<=7;j++)beam([18*s,2.24,j*.26],[19.26*s,.07,j*.26],.014,'dedede')
-  }
-  slab(0,.05,0,.107,20,'f4f6e8')
-  for(let i=0;i<52;i++)at(3.89*Math.cos(tau*i/52),3.89*Math.sin(tau*i/52),tau*i/52,()=>slab(0,.05,0,.09,.502,'fafafa'))
+ // West service street joins the north-south lane on the apartment side.
+ span([-95,-124],[72,-124],l=>{
+  slab(0,.039,0,l,8,'aaa9af','road',6)
+  for(let s of [-1,1])box(0,.016,4.09*s,l,.128,.18,'b9b6af')
+  for(let x=3-l/2;x<l/2;x+=4.3)slab(x,.049,0,1.7,.098,'e7bb6c')
  })
+ surround()
+ streets(vehicle)
+ westField()
  section('Outer tree belt')
  for(let i=0;i<405;i++){
   let x=rnd()*837-414,z=rnd()*640-393

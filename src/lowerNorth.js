@@ -1,5 +1,5 @@
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,path,PI} from './geometry.js'
-import {hedge,shade} from './garden.js'
+import {hedge,shade,shrub} from './garden.js'
 
 // Edges 0/1 follow the return towards C1. Edge 4 is the C3 shopfront,
 // and the long closing edge runs along C2's arcade. Dimensions are estimated.
@@ -8,8 +8,8 @@ const floor=-4.65,steel='768081',frame='333b3f',oak='ba8760',stone='d6d1c7'
 const shops=[
  [0,'卓悦游泳培训基地','256b82',pool,32],
  [1,'BINGHUN','404448',counter,4.8],
- [4,'SWANS HAIR SALON','5b4636',salon,4.8],
- [5,'悦力游泳健身俱乐部','245476',gym,6]
+ [4,'SWANS HAIR SALON','444349',salon,4.8],
+ [5,'悦力游泳健身俱乐部','35393b',gym,6]
 ].map(([edge,name,color,interior,depth])=>{
  const [x,z]=northVoid[edge],[u,v]=northVoid[edge+1],w=Math.hypot(u-x,v-z)
  return {edge,name,color,interior,depth,x:(x+u)/2,z:(z+v)/2,c:(u-x)/w,s:(v-z)/w,half:w/2}
@@ -23,17 +23,24 @@ export function inLowerShop(x,z){
  return false
 }
 
+// The polished cap runs continuously over the glass joints, including
+// the mitres at the landing. A light strip picks up the reflected sky.
+function cap(x,y,X,Y,z){
+ const colors=['d3d1c6','b6b8b5','747774','545957','626a6a','a7a7a2','e5e4d8','faf9ec']
+ const point=(x,y,i)=>[x,y+.034*Math.cos(i*PI/4),z+.034*Math.sin(i*PI/4)]
+ for(let i=0;i<8;i++)face([point(x,y,i),point(x,y,i+1),point(X,Y,i+1),point(X,Y,i)],colors[i])
+}
 function glassRail(x,y,X,Y,z,collide=true){
  const n=Math.ceil(Math.hypot(X-x,Y-y)/1.48),w=(X-x)/n,h=(Y-y)/n
  for(let j=0;j<n;j++){
   const u=x+w*j,v=y+h*j
-  box(u,v+.06,z,.046,1.086,.052,'848885')
-  face([[u+.015,v+.17,z],[u+w-.015,v+h+.17,z],[u+w-.015,v+h+1.108,z],[u+.015,v+1.108,z]],'9eafb0','rail')
-  for(const a of [.234,1.013])box(u,v+a,z,.138,.033,.086,'b3b4ae')
+  box(u,v+.059,z,.036,1.075,.046,'858983')
+  face([[u+.015,v+.115,z],[u+w-.015,v+h+.115,z],[u+w-.015,v+h+1.12,z],[u+.015,v+1.12,z]],'94afb1','rail')
+  for(const a of [.234,1.013])box(u,v+a,z,.119,.045,.081,'c4c4bc')
+  box(u,v+.082,z,.091,.044,.095,'5d6562')
  }
- beam([x,y+1.143,z],[X,Y+1.143,z],.052,'929894')
- beam([x,y+1.183,z],[X,Y+1.183,z],.023,'d4d4ca')
- beam([x,y+.082,z],[X,Y+.082,z],.112,'bdb3a4')
+ cap(x,y+1.143,X,Y+1.143,z)
+ beam([x,y+.061,z],[X,Y+.061,z],.073,'9e9d94')
  if(collide)block((x+X)/2,z,X-x,.15,Math.max(y,Y)+1.19,Math.min(y,Y),false)
 }
 function guard(a,b){
@@ -51,22 +58,79 @@ function stair(z,side){
    slab(u-w/n/2+.103,v+.007,z,.018,4.18,'625e59')
    if(j%4===0)slab(u,v+.006,z+.66,w/n,.017,'84817e')
   }
-  // Cladding below the two exposed ends of the stair.
+  // The return wall below the stone stringer is faced in full-height
+  // panels. Their joints meet the clipped coping on the incline.
   for(const s of [-1,1]){
-   const p=end+s*.141
-   face([[x,floor,p],[x+w,floor,p],[x+w,Y+.26,p],[x,y+.26,p]],'ad9e90')
-   face([[x,floor,p],[x,y+.26,p],[x+w,Y+.26,p],[x+w,floor,p]],'ad9e90')
+   const p=end+s*.144,count=Math.round(w/.99)
+   const panel=(a,b,low,high,color)=>{
+    const u=x+a*w,v=x+b*w,q=y+a*(Y-y),r=y+b*(Y-y)
+    const verts=[[u,low(q),p],[v,low(r),p],[v,r+high,p],[u,q+high,p]]
+    face(s>0?verts:verts.reverse(),color,'solid',undefined,undefined,s>0?[.72,.72,1,1]:[1,1,.72,.72])
+   }
+   for(let j=0;j<count;j++){
+    const a=j/count,b=(j+1)/count
+    panel(a,b,()=>floor-.18,-.17,'938e86')
+    panel(a,b,e=>e-.17,.349,'d2bfa9')
+    panel(a,b,e=>e+.353,.394,'e0d4bf')
+    const y0=y+a*(Y-y)
+    box(x+w*a,floor,p,.018,y0+.394-floor,.014,'78736c')
+   }
   }
-  beam([x,y+.232,end],[x+w,Y+.232,end],.141,'d5c6b4')
-  glassRail(x,y+.222,x+w,Y+.222,end,false)
-  block(x+w/2,end,w,.18,Y+1.4,floor-.12,false)
+  face([[x,y+.394,end+.144],[x+w,Y+.394,end+.144],[x+w,Y+.394,end-.144],[x,y+.394,end-.144]],'dfd6c9')
+  glassRail(x,y+.394,x+w,Y+.394,end,false)
+  block(x+w/2,end,w,.288,Y+1.55,floor-.12,false)
  }
  for(let x of [foot,head]){
   let y=x===foot?floor:.019
-  box(x,y,end,.23,1.37,.21,'b4aa9e')
+  box(x,y,end,.128,.394,.289,'c1b8aa')
+  box(x,y+.39,end,.052,1.14,.063,'9b9b93')
   slab(x+(x===foot?-.52:.52),y+.013,z,.52,3.64,'ada69a')
   for(let i=-15;i<=15;i++)slab(x+(x===foot?-.52:.52),y+.018,z+i*.11,.38,.044,'dbccb0')
  }
+}
+// Stagger the planks on the tread and carry the oak down the riser.
+// Recessing the dark backing keeps the fine joints open in side views.
+function terraceSeat(x,z,y,w){
+ at(x,z,PI/2,()=>{
+  const palette=['956142','905c44','805039','986449','896048','83543b']
+  box(0,y-.238,-.274,w,.304,.65,'4e382c')
+  for(let j=0;j<5;j++){
+   const d=.001-j*.129
+   for(let u=-w/2,k=0;u<w/2-.01;k++){
+    const v=Math.min(w/2,u+(k===0?1.13+(j%3)*.575:2.43))
+    slab((u+v)/2,y+.069,d,v-u-.008,.122,palette[(k+j)%6])
+    u=v
+   }
+  }
+  for(let j=0;j<3;j++){
+   const bottom=y-.237+j*.102
+   for(let u=-w/2,k=0;u<w/2-.01;k++){
+    const v=Math.min(w/2,u+(k===0?2.42-(j%2)*1.04:2.42))
+    plane((u+v)/2,bottom,.062,v-u-.008,.097,palette[(2*k+j+2)%6])
+    u=v
+   }
+   for(let s of [-1,1])at(s*(w/2+.002),-.257,-s*PI/2,()=>plane(0,bottom,0,.637,.097,palette[(j+4)%6]))
+  }
+  plane(0,y+.057,.066,w,.011,'b48362')
+  plane(0,y-.28,.013,w-.05,.045,'41342d')
+ })
+}
+function plantedTread(x,z,y,w,d,level){
+ at(x,z,PI/2,()=>{
+  slab(0,y+.013,0,w,d,'605342')
+  for(const s of [-1,1]){
+   box(0,y+.014,s*d*.5,w,.037,.073,'d9d6cd')
+   box(s*w*.5,y+.014,0,.076,.037,d,'cbc7be')
+  }
+  const shrubs=['7e914d','879455','6d7d40','92a45e','627743','a4a155']
+  const rows=Math.ceil(w/.515)
+  hedge(0,0,w-.06,d-.075,y+.039,.404,level===8?'874f3a':'67773e')
+  for(let i=0;i<rows;i++){
+   const a=i*6.96+level*4.39,px=((i+.5)/rows-.5)*(w-.1)
+   shrub(px,Math.sin(a)*.108,.563+.062*Math.sin(a*1.57),y+.059,
+    level===8?(i%3?'99563e':'91673d'):shrubs[(i+level)%6])
+  }
+ })
 }
 function steppedGarden(){
  const n=10,depth=(head-foot)/n
@@ -78,16 +142,21 @@ function steppedGarden(){
   box(x,floor-.08,center,depth+.01,y-floor+.08,length,j%2?'aba69e':'b7b3ac')
   slab(x,y+.005,center,depth-.006,length,'d1ccc2','pave',2.9)
   block(x,center,depth-.01,length,y+1.13,floor-.12,false)
-  for(let k=1;k<6;k++)box(x-depth/2,y-.459,left+length*k/6,.016,.451,.014,'797875')
+  const front=x-depth/2
+  at(front-.011,center,PI/2,()=>{
+   const count=Math.ceil(length/1.31),w=length/count
+   for(let i=0;i<count;i++){
+    const u=(i+.5-count/2)*w
+    plane(u,y-.46,0,w-.013,.449,['bfbdb6','c9c6bd','c5c1bf'][(j+i)%3],'solid',undefined,[.72,.72,1,1])
+    plane(u,y-.043,.01,w-.009,.042,'d4d2c9')
+   }
+  })
   const side=j%3===1?-1:1,w=j===4||j===8?length-.23:3.31+(j%3)*.91
   const p=center+side*(length-w-.25)/2
-  slab(x,y+.012,p,depth-.18,w,'655d49')
-  at(x,p,PI/2,()=>hedge(0,0,w-.22,depth-.32,y+.013,.39,j===8?'9a5042':j%2?'7b8d4d':'687841'))
+  plantedTread(x,p,y,w,depth-.28,j)
   if(length-w>1){
    const d=length-w-.29,a=center-side*(length-d-.22)/2
-   box(x-.28,y-.025,a,.66,.103,d,'644333')
-   for(let t=0;t<5;t++)box(x-.561+t*.14,y+.078,a,.13,.043,d,t%2?'83533d':'744530')
-   box(x-.61,y-.05,a,.049,.164,d,'6e4230')
+   terraceSeat(front-.027,a,y,d)
   }
  }
 }
@@ -145,11 +214,12 @@ function pool(w){
   box(x,floor+.992,-2.59,.19,.054,.23,'8be7ca','lit')
  }
  for(let x of [-4.47,4.47])box(x,floor,-4.07,.4,3.9,.43,'d6d9d0')
- for(let j=0;j<10;j++){
-  const x=(j-4.5)*w/10
-  if(Math.abs(x)>.85)plane(x,floor+.08,-4.06,w/10-.05,3.67,'66b2c2','rail')
+ // The two central bays open onto the viewing deck.
+ const bay=w/10
+ for(const side of [-1,1]){
+  for(let j=1;j<=4;j++)plane(side*(j+.5)*bay,floor+.08,-4.06,bay-.05,3.67,'66b2c2','rail')
+  block(side*3*bay,-4.06,4*bay,.12,-.79,floor,false)
  }
- for(const s of [-1,1])block(s*w*.3,-4.06,w*.4,.12,-.79,floor,false)
  // Glazed viewing barrier at the edge of the pool deck.
  block(0,-5.05,w,.12,floor+1.24,floor,false)
  box(0,floor+1.18,-5.05,w,.066,.085,steel)
@@ -188,6 +258,15 @@ function lanes(w){
   for(let j=0;j<4;j++)plane(s*w*.247,floor+.88+j*.153,-27.94,w*.49,.088,'77abbe')
  }
 }
+function weightPlate(x,y,z,r,side){
+ // The near end of each dumbbell has a machined hexagonal cap.
+ const end=z+side*.049,back=z-side*.049
+ const edge=(j,t)=>[x+r*Math.cos(j*PI/3),y+side*r*Math.sin(j*PI/3),t]
+ for(let j=0;j<6;j++){
+  face([edge(j,back),edge(j+1,back),edge(j+1,end),edge(j,end)],'24292c')
+  face([[x,y,end],edge(j,end),edge(j+1,end)],'384043','solid',undefined,[0,0,side])
+ }
+}
 function gym(w){
  for(let i=-10;i<=10;i++)plane(i*.424,floor+.26,-5.88,.17,3.57,i%3?'5e6b77':'657384')
  for(const s of [-1,1])box(s*(w/2-.27),floor+2.69,-3,.19,.11,5.8,'e8bc6e','lit')
@@ -202,7 +281,7 @@ function gym(w){
    for(let t=-4;t<=4;t++){
     const x=t*.379,r=k?.103:.126
     beam([x,y+r+.075,.263],[x,y+r+.075,.719],.027,'939693')
-    for(let j of [.294,.693])box(x,y+.078,j,r*2,r*2,.096,'282c32')
+    for(const s of [-1,1])weightPlate(x,y+r+.078,.493+s*.2,r,s)
    }
   }
  })
@@ -218,6 +297,15 @@ function gym(w){
   box(0,floor+1.14,.48,.84,.31,.14,frame)
   plane(0,floor+1.22,.553,.52,.19,'386872','lit')
   for(let i=0;i<4;i++)plane(-.13+i*.08,floor+1.25,.562,.034,.04+i*.025,'88ede3','lit')
+  for(const s of [-1,1]){
+   box(s*.267,floor+.108,-.964,.169,.083,.059,'20252b')
+   beam([s*.39,floor+1.126,.108],[s*.39,floor+1.04,-.27],.056,'292c2f')
+   for(let k=-2;k<=2;k++)plane(s*.335,floor+1.266+.031*k,.553,.039,.013,'a0a79e')
+  }
+  box(0,floor+1.134,.563,.47,.073,.057,'44484d')
+  plane(0,floor+1.154,.593,.086,.047,'cb4d3f')
+  plane(-.13,floor+1.154,.593,.062,.047,'70a784')
+  plane(.13,floor+1.154,.593,.062,.047,'a6aaaf')
  })
  for(const s of [-1,1]){
   block(s*1.52,-4.68,1.62,1.54,floor+2.51,floor,false)
@@ -228,6 +316,20 @@ function gym(w){
   for(let t of [-1,1])box(s*(1.54+t*.57),floor+1.29,-4.42,.13,.42,.42,'48505a')
  }
  box(0,floor+2.48,-4.66,3.89,.11,.11,frame)
+}
+function upholstery(x,y,z,w,h,d,color){
+ const r=Math.min(w,d)*.134
+ const a=w/2,b=d/2
+ const corners=[[-a+r,b],[a-r,b],[a,b-r],[a,-b+r],[a-r,-b],[-a+r,-b],[-a,-b+r],[-a,b-r]]
+ const point=(j,k)=>{
+  const [u,v]=corners[j%8],edge=k===2?.014:0
+  return [x+u-Math.sign(u)*edge,y+[0,h-.031,h][k],z+v-Math.sign(v)*edge]
+ }
+ for(let j=0;j<8;j++){
+  for(let k=0;k<2;k++)face([point(j,k),point(j+1,k),point(j+1,k+1),point(j,k+1)],color,
+   'solid',undefined,undefined,k?[.88,.88,1,1]:[.58,.58,.94,.94])
+  face([[x,y+h,z],point(j,2),point(j+1,2)],color,'solid',undefined,[0,1,0])
+ }
 }
 function salon(w){
  block(0,-4.08,w,.82,floor+2.81,floor,false)
@@ -248,18 +350,23 @@ function salon(w){
  })
  for(const i of [-1.5,-.5,.5,1.5]){
   const x=i*w*.224
-  block(x,-2.83,.82,.79,floor+1.16,floor,false)
+  block(x,-2.72,.82,1.02,floor+1.16,floor,false)
   box(x,floor+.63,-4.18,1.35,2.11,.16,oak)
   plane(x,floor+.75,-4.084,1.22,1.88,'849aa2','glass')
   box(x,floor+.82,-3.94,1.62,.11,.52,oak)
   pole(x,floor+.04,-2.83,.43,.06,steel,12)
   pole(x,floor+.07,-2.83,.089,.39,'bfc0bd',7)
-  box(x,floor+.44,-2.83,.72,.152,.71,'634c42')
-  box(x,floor+.51,-3.14,.74,.61,.137,'634c42')
+  upholstery(x,floor+.44,-2.83,.72,.152,.71,'765a4a')
+  upholstery(x,floor+.51,-3.14,.74,.61,.137,'715242')
+  box(x,floor+.21,-2.284,.56,.035,.143,steel)
+  for(let j=-3;j<=3;j++)slab(x+j*.07,floor+.248,-2.284,.027,.109,'414345')
   for(const s of [-1,1]){
    box(x+s*.55,floor+.92,-4.065,.037,1.61,.046,'ffe5ae','lit')
-   box(x+s*.35,floor+.53,-2.83,.093,.24,.51,'835f4b')
+   upholstery(x+s*.35,floor+.53,-2.83,.093,.24,.51,'815e48')
+   beam([x+s*.218,floor+.463,-2.56],[x+s*.218,floor+.217,-2.29],.023,'adb1af')
+   beam([x+s*.35,floor+.609,-3.066],[x+s*.35,floor+.609,-2.594],.012,'48392d')
    pole(x+s*.57,floor+.93,-3.88,.069,.17,s===1?'a99b83':'453e38',6)
+   pole(x+s*.57,floor+1.1,-3.88,.035,.043,'4f4338',6)
   }
   pole(x,floor+2.96,-2.46,.178,.187,'a87e48',8,.104)
   pole(x,floor+2.93,-2.46,.136,.044,'ffedcb',8,.136,'lit')
@@ -328,17 +435,64 @@ function frontage(w,{name,color,interior,depth}){
    plane(center,floor+1.069,.05,pitch-.05,.014,'e6e1da')
   }
  }
- const sw=Math.min(w-.94,name.length*.52+1.35)
- label(0,floor+3.31,.286,sw,.673,(c,W,H)=>text(c,name,W/2,H*.557,H*.775,'#fff8e7',undefined,600,W*.99),Math.round(sw*100),67)
+ const title=interior===gym?'YL  悦力游泳健身':name
+ const sw=Math.min(w-.94,title.length*.52+1.35)
+ label(0,floor+3.31,.286,sw,.673,(c,W,H)=>text(c,title,W/2,H*.557,H*.775,'#fff8e7',undefined,600,W*.99),Math.round(sw*100),67)
  slab(0,floor+.021,.83,3.56,1.21,'464748')
+ if(interior===salon)salonReturn(w)
  interior(w)
 }
-function stoneWall(w){
- box(0,floor,-.14,w,4.66,.3,'b8b2a7')
- for(let i=1;i<8;i++)plane(0,floor+i*.55,.02,w,.023,'95928b')
- for(let x=.79-w/2;x<w/2;x+=1.6)plane(x,floor,.021,.02,4.56,'95928b')
- box(0,-.55,.047,w,.46,.12,'797774')
- box(0,-.58,.125,w-.3,.049,.125,'fde3b6','lit')
+// White bowed return and dark vertical salon sign on the wood-deck side.
+function salonReturn(w){
+ const edge=-w/2,point=t=>[edge+.05+6.38*t,.227+1.003*Math.sin(t*PI)]
+ const coping=Array.from({length:11},(_,j)=>point(j/10))
+ poly([[edge+.05,.012],...coping,[edge+6.43,.012]],.018,'8d8270','solid',.113)
+ for(let j=0;j<10;j++){
+  span(coping[j],coping[j+1],u=>{
+   const dark=j===4||j===5||j===6
+   box(0,floor,.004,u+.026,4.664,.166,'9d9a9b')
+   plane(0,floor+.105,.089,u-.01,4.514,dark?'3d3d48':'dedddb')
+   box(0,floor,.008,u+.014,.115,.194,'77757a')
+   slab(0,.023,0,u+.044,.267,'d7d7d4')
+   block(0,0,u+.02,.18,-.03,floor-.21,false)
+  })
+ }
+ at(edge+3.55,1.351,-.07,()=>{
+  label(0,floor+2.31,.015,1.54,.63,(c,W,H)=>{
+   text(c,'SWANS',W/2,H*.36,66,'#fffff9')
+   text(c,'HAIR SALON',W/2,H*.82,26,'#f2eeee')
+  },268,110)
+ })
+ for(let i=0;i<10;i++){
+  const [x,z]=point((i+.5)/10)
+  if(z>.68)shrub(x,z-.31,.366,.027,'687d3b')
+ }
+}
+// Wood-slat fascia in the short bay around the corner from the salon.
+// The interior and trade name are not resolved in the reference views.
+function printFront(w){
+ box(0,floor,-.144,w,4.66,.274,'323c42')
+ for(let i=0;i<6;i++){
+  const u=w/6,x=(i-2.5)*u
+  plane(x,floor+.116,.014,u-.077,3.26,'465662','glass')
+  plane(x,floor+2.69,.026,u,.076,frame)
+  box(x,floor+.03,.029,u,.09,.071,frame)
+ }
+ for(let s of [-1,1]){
+  box(s*.117,floor+.78,.106,.042,1.091,.048,'bea48d')
+  box(s*w*.46,floor,.136,w*.08,4.67,.36,'ab826a')
+  for(let i=0;i<7;i++)plane(s*w*.337,floor+2.95+i*.069,.029,w*.162,.029,'85837e')
+ }
+ box(0,-1.424,.095,w*.804,1.09,.216,'5f3928')
+ for(let i=-37;i<=37;i++)plane(i*w*.0105,-1.412,.207,.042,1.054,i%2?'9a6542':'875335')
+ label(0,-1.31,.237,w*.63,.78,(c,W,H)=>{
+  text(c,'图文 · 广告',W/2,H*.55,H*.725,'#fff5e7')
+ },552,86)
+ box(0,-.483,.241,w,.473,.802,'ac7b5c')
+ for(let i=-2;i<=2;i++){
+  pole(i*w*.185,-.503,.446,.047,.029,'faf3d9',7,.047,'lit')
+  box(i*w*.185,-.476,.644,.023,.462,.018,'775847')
+ }
 }
 
 function lowerArcade(w,c2){
@@ -390,9 +544,16 @@ function paving(){
 function treeWell(x,z,h){
  at(x,z,0,()=>{
   const y=floor+.103
-  pole(0,y,0,.764,.387,'746e62',26)
-  pole(0,y+.385,0,.784,.043,'b9b1a0',26)
-  pole(0,y+.428,0,.713,.007,'625849',26)
+  pole(0,y,0,.721,.041,'5b584f',28)
+  pole(0,y+.039,0,.769,.307,'807b70',28)
+  pole(0,y+.344,0,.779,.015,'c9c5ba',28)
+  pole(0,y+.359,0,.747,.006,'665745',28)
+  for(let j=0;j<11;j++){
+   const a=j*2.4,r=.314+.169*Math.cos(a*2)
+   const x=r*Math.cos(a),z=r*Math.sin(a)
+   for(let k=-1;k<2;k++)beam([x,y+.36,z],[x+k*.09,y+.49+.04*Math.sin(a),z+.104*Math.cos(a+k)],.015,
+    j%3?'677444':'81794a','solid',.002)
+  }
   block(0,0,1.26,1.26,y+1.1,y-.14,false)
   shade(0,0,2.9,y)
   bareTree(y,h)
@@ -417,14 +578,22 @@ function bareTree(y,h){
 }
 function timberIsland(){
  at(157.43,-67.96,.071,()=>{
-  const width=3.07,d=7.14
+  const width=3.071,d=7.14
+  const edge=x=>d*Math.sqrt(Math.max(0,1-(x/width)**2))
+  const point=(x,z)=>[x,floor+.102,z]
+  const woods=['a57d64','996f54','97775d','976f5d','a57e67','8a6553']
   for(let j=-18;j<=18;j++){
-   const x=j*.166,v=d*Math.sqrt(1-(x/width)**2)
-   box(x,floor+.016,0,.16,.086,v*2,['86634c','906a50','795a49','8b6a54'][(j+18)%4])
-  }
-  for(let i=0;i<40;i++){
-   const t=i*PI/20,u=t+PI/20
-   span([width*Math.cos(t),d*Math.sin(t)],[width*Math.cos(u),d*Math.sin(u)],w=>box(0,floor+.012,0,w+.028,.101,.084,'605146'))
+   const l=j*.166-.083,r=l+.166,a=edge(l),b=edge(r)
+   const count=Math.max(1,Math.round((a+b)/2.42))
+   for(let k=0;k<count;k++){
+    const atCut=i=>i===0?-1:i===count?1:(2*i+.51*Math.sin(j*2))/count-1
+    const s=atCut(k)+.0007,t=atCut(k+1)-.0007
+    face([point(l+.003,a*t),point(r-.003,b*t),point(r-.003,b*s),point(l+.003,a*s)],woods[(j+18+5*k)%6])
+   }
+   for(let sign of [-1,1]){
+    const A=[l,a*sign],B=[r,b*sign]
+    span(A,B,w=>box(0,floor+.014,0,w+.014,.094,.057,'785a47'))
+   }
   }
   for(const s of [-1,1])for(const z of [-1.71,1.47])at(.9*s,z,s*PI/2,()=>{
    for(let i of [-1,1])for(let j of [-1,1])beam([i*.24,floor+.1,j*.22],[i*.181,floor+.5,j*.18],.026,'413733')
@@ -439,22 +608,30 @@ function timberIsland(){
  treeWell(157.6,-64.24,5.24)
 }
 function board(){
- at(160.24,-71.12,PI/2,()=>{
+ // The twin boards stand beside the exposed end of the right stringer,
+ // between the raised planting and the lower through route.
+ at(160.71,-64.29,PI/2,()=>{
   for(let s of [-1,1]){
    box(s*.403,floor,0,.78,1.88,.207,'454748')
+   box(s*.403,floor+.025,0,.812,.048,.276,'393939')
+   box(s*.403,floor+1.878,0,.789,.021,.215,'9ca29d')
    plane(s*.403,floor+.36,.106,.745,1.44,s===-1?'455d62':'314364')
    plane(s*.403,floor+.058,.11,.72,.295,'303334')
   }
   label(-.4,floor+.44,.12,.72,1.28,(c,w,h)=>{
    c.strokeStyle='#e6e9dd';c.lineWidth=4
    c.beginPath()
-  for(let [x,z] of northVoid)c.lineTo((x-139)*4.65,(z+94)*4.65+37)
+   for(let [x,z] of northVoid)c.lineTo((x-139)*4.65,(z+94)*4.65+37)
    c.closePath();c.stroke()
    text(c,'C1 · C2 · C3',w/2,260,29,'#f5efe6')
   },240,426)
   label(.4,floor+.39,.119,.707,1.34,(c,w,h)=>{
    text(c,'B1',w/2,69,72,'#e3ebec')
-   for(let j=0;j<5;j++){c.fillStyle=['#9c5b44','#38607b','#719caa','#799297','#62877e'][j];c.fillRect(0,145+j*40,w,28)}
+   shops.forEach(({name},j)=>{
+    c.fillStyle=['#9c5b44','#38607b','#719caa','#62877e'][j]
+    c.fillRect(8,139+j*61,w-16,51)
+    text(c,name,w/2,165+j*61,19,'#f1f0eb',undefined,500,w-22)
+   })
   },228,432)
   block(0,0,1.59,.22,floor+1.85,floor,false)
  })
@@ -471,7 +648,7 @@ export function lowerNorth(){
    if(i===2||i===7)lowerArcade(w,i===7)
    else if(!shop){
     block(0,-.061,w,.241,-.07,floor-.2,false)
-    stoneWall(w)
+    printFront(w)
    }else{
     frontage(w,shop)
     box(0,floor+.006,1.84,w-.28,.013,.12,'85807a')

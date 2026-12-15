@@ -1,3 +1,4 @@
+import {onRoad} from './streetGrid.js'
 import {underCWalk} from './cwalk.js'
 import {to as worldXZ} from './geometry.js'
 import {V,canvas,at,face,slab,pole,beam,box,PI,tau,rnd,pick,tint,plane,block} from './geometry.js'
@@ -36,6 +37,7 @@ export function shade(x,z,d,y=0,w=d){slab(x,y+.022,z,w,d,'ffffff','shade')}
 const leafColors=['89a757','a0b962','78a35e','90aa56','a5b966','7c9e59','8fa959','699359']
 export function tree(x,z,h=7,y=0,type=0,detail=1){
  const [worldX,worldZ]=worldXZ(x,z)
+ if(onRoad(worldX,worldZ,.48))return
  if(underCWalk(worldX,worldZ,h+y)){
   h=Math.min(h,4.85)
   if(underCWalk(worldX,worldZ,h+y))return

@@ -1,53 +1,194 @@
 <!doctype html>
-<html lang="zh-Hans"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>北京中关村学院 · 两处下沉广场</title>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园同角度对比 · v1.5.0 与 v1.6.0 · 北京中关村学院</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#112027;color:#f3f5f3;font:15px/1.55 system-ui,"PingFang SC",sans-serif}
-main{width:min(1170px,95%,139vh);margin:2.7vh auto}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
-h1{font-size:clamp(19px,2.5vw,27px);margin:0;font-weight:550;letter-spacing:.04em}a{color:#a5e5d3;text-decoration:none}nav{margin:1em 0}button{background:#223944;color:#dae9ee;border:none;border-radius:6px;font:inherit;cursor:pointer;padding:6px 13px}button[aria-pressed=true]{background:#aee5d2;color:#14282e}button:hover{box-shadow:inset 0 0 0 1px #aee5d2}
-figure{position:relative;aspect-ratio:1840/1120;margin:0;background:#091723;overflow:hidden;border-radius:9px;--split:42%;user-select:none;touch-action:pan-y}
-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
-#divider{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 4px #0007}
-#divider:before{content:"‹   ›";font:bold 21px/34px system-ui;text-align:center;white-space:pre;position:absolute;top:50%;left:1px;width:37px;height:37px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);color:#20313a}
-input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize}figure:focus-within{outline:2px solid #aee5d2}
-b{position:absolute;top:11px;background:#0d1921cc;color:white;padding:5px 11px;border-radius:5px;font-size:13px;font-weight:500}
-#old{left:11px}#now{right:11px}p{margin:.75em 0}footer{color:#a5b8c1;font-size:13px;justify-content:space-between}
-@media(max-width:720px){main{width:94%}nav{gap:6px}button{font-size:14px;padding:5px 10px}header a{font-size:13px}b{top:7px;padding:3px 7px;font-size:11px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#aee5d2;--muted:#aec3cb}
+body{margin:0;background:#112027;color:#f3f5f3;font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1180px,94%,max(882px,calc(164.28vh - 375px)));margin:clamp(12px,2.1vh,28px) auto}
+header,.toolbar,footer{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+h1{font-size:clamp(19px,2.25vw,27px);line-height:1.4;margin:0;font-weight:600;letter-spacing:.025em}
+h1 span{display:inline-block;color:var(--mint);font-size:.77em;font-weight:500;letter-spacing:.05em}
+a{color:var(--mint);text-decoration:none;white-space:nowrap}a:hover{text-decoration:underline}
+#link{display:inline-flex;gap:6px;align-items:center;min-height:36px;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0}
+button{color:#dcebf0;background:#223944;border:0;border-radius:6px;min-height:38px;padding:5px 4px;cursor:pointer;font:inherit;white-space:nowrap;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--mint);color:#14282e;font-weight:550}
+button:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+:focus-visible,figure:has(input:focus-visible){outline:2px solid var(--mint);outline-offset:3px}
+figure{position:relative;aspect-ratio:1840/1120;margin:0;overflow:hidden;border-radius:9px;user-select:none;background:#091723;--split:50%;touch-action:pan-y pinch-zoom}
+img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.version{position:absolute;top:12px;padding:4px 10px;border-radius:5px;background:#0d1921d9;color:white;font-size:13px;font-weight:500}
+#old{left:12px}
+#now{right:12px;color:#c5f8e6}
+#divider{position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 4px #0007}
+#divider svg{position:absolute;top:50%;left:50%;width:38px;height:38px;transform:translate(-50%,-50%);background:white;border-radius:50%;box-shadow:0 1px 6px #0004}
+input{appearance:none;position:absolute;inset:0 -16px;width:calc(100% + 32px);height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+input::-webkit-slider-thumb{appearance:none;width:32px;height:32px;border:0}
+input::-moz-range-thumb{width:32px;height:32px;border:0}
+#status{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#091723db;z-index:1}
+#status[hidden],#divider[hidden]{display:none}
+.toolbar{margin:12px 0 8px;flex-wrap:nowrap}
+#note{margin:0;text-wrap:pretty}
+.modes{display:flex;gap:3px;flex-shrink:0}
+.modes button{min-width:72px;font-size:14px;padding:5px 10px;min-height:36px}
+footer{color:var(--muted);font-size:13px;gap:4px 12px}
+details{margin-top:5px;font-size:13px;color:var(--muted)}
+summary{width:max-content;cursor:pointer}
+#camera{margin:5px 0;display:flex;flex-wrap:wrap;gap:3px 18px;font-variant-numeric:tabular-nums}
+@media(max-width:930px){
+ nav{grid-template-columns:repeat(3,1fr);gap:6px}
+ .toolbar{align-items:flex-start}
+ .modes button{min-width:67px}
+}
+@media(max-width:700px){
+ main{margin:14px auto 24px}
+ header{gap:4px}
+ h1{font-size:19px}
+ #link{font-size:13px}
+ nav{margin:9px 0 12px}
+ button{font-size:14px;min-height:40px}
+ .toolbar{flex-direction:column-reverse;gap:12px}
+ .modes{width:100%;gap:6px}
+ .modes button{flex:1;min-height:40px}
+ .version{top:7px;padding:3px 7px;font-size:11px}
+ #old{left:7px}#now{right:7px}
+ #divider svg{width:32px;height:32px}
+ details{margin-top:9px}
+}
+@media(max-width:410px){
+ h1{font-size:17px}
+ h1 span{display:block;font-size:14px}
+}
+@media(max-height:540px) and (min-width:650px){
+ main{margin:7px auto}
+ h1{font-size:18px}
+ nav{grid-template-columns:repeat(9,1fr);gap:3px;margin:5px 0 8px}
+ nav button{min-height:34px;padding:3px;font-size:12px}
+ figure{max-width:max(490px,calc(164.28vh - 155px));margin:auto}
+}
 </style>
-<main><header><h1>北京中关村学院 · 下沉广场</h1><a id="link" target="_blank" rel="noopener">打开此处三维漫游 ↗</a></header>
+</head>
+<body>
+<main>
+<header>
+  <h1>北京中关村学院 <span>校园同角度对比</span></h1>
+  <a id="link" target="_blank" rel="noopener">漫游此处 <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+</header>
 <nav aria-label="选择观察位置"></nav>
-<figure><img id="after" alt="更新后的模型"><img id="before" alt="更新前的模型"><b id="old">原模型　1.4</b><b id="now">新模型　1.5</b><div id="divider"></div>
-<input type="range" min="0" max="100" value="42" aria-label="拖动查看同角度前后对比"></figure>
-<p id="note" aria-live="polite"></p>
-<footer><span>左右拖动分隔线，或用方向键切换比例</span><span>同机位三维渲染 · 尺寸与部分铺位按实拍推算</span></footer></main>
+<figure aria-label="同机位实时渲染截图" aria-describedby="note">
+  <img id="after" alt="更新后，v1.6.0">
+  <img id="before" alt="更新前，v1.5.0">
+  <span class="version" id="old">更新前　v1.5.0</span>
+  <span class="version" id="now">更新后　v1.6.0</span>
+  <div id="divider" aria-hidden="true"><svg viewBox="0 0 38 38"><path d="M15 14l-5 5 5 5m8-10 5 5-5 5" stroke="#20313a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <input type="range" min="0" max="100" step="1" value="50" aria-label="左侧更新前画面占比" aria-describedby="hint">
+  <div id="status" role="status"><span>载入对比图…</span><button hidden>重新载入</button></div>
+</figure>
+<div class="toolbar">
+  <p id="note" aria-live="polite"></p>
+  <div class="modes" role="group" aria-label="显示版本">
+    <button data-value="100" aria-label="只看更新前 v1.5.0">v1.5.0</button>
+    <button data-value="50">对半看</button>
+    <button data-value="0" aria-label="只看更新后 v1.6.0">v1.6.0</button>
+  </div>
+</div>
+<footer>
+  <span id="hint">左右拖动分隔线，或选中画面后按 ← → 调整。</span>
+  <span>两版均为实时渲染截图。尺寸与部分铺位按照片推算。</span>
+</footer>
+<details><summary>查看机位参数</summary><div id="camera"></div></details>
+</main>
 <script>
-const data=[
-  {"id":"courtplan","name":"C5 俯视","note":"从 C3 一端看向 D 区。跨庭连桥沿两侧楼间的通道斜穿广场，靠天井一侧变宽。","pics":["./before-courtplan.jpg","./after-courtplan.jpg"]},
-  {"id":"courtsteps","name":"双层阶梯","note":"下层的警务室与 AI 港湾靠着宽梯。从 B1 到地面平台，再沿台阶或右侧双扶梯上连廊。","pics":["./before-courtsteps.jpg","./after-courtsteps.jpg"]},
-  {"id":"vista","name":"连桥与天井","note":"玻璃围栏环绕独立的采光口。向下的扶梯位于天井旁，桥下通往两边的庭院。","pics":["./before-vista.jpg","./after-vista.jpg"]},
-  {"id":"northplan","name":"公寓区俯视","note":"沿楼脚扩大下沉层开口。左侧外楼梯间、花阶和下层底商一同围合庭院。","pics":["./before-northplan.jpg","./after-northplan.jpg"]},
-  {"id":"shops","name":"阶梯花池","note":"两条石阶分列花池两侧，错层种植池中穿插木座台。下方是弧形木平台。","pics":["./before-shops.jpg","./after-shops.jpg"]}],q=s=>document.querySelector(s),range=q('input')
-function show(){
- q('figure').style.setProperty('--split',range.value+'%')
- const min=10400/q('figure').clientWidth
- q('#old').hidden=+range.value<min;q('#now').hidden=+range.value>100-min
+const data = [
+  {"id":"courtsteps","name":"C5 阶梯","note":"从下沉广场望向连廊。沿着宽梯往上看，左侧是便利店的弧形橱窗，右侧是并排的两部扶梯。","eye":[7.15,5.38,-55.6],"target":[34.25,3.65,-52.85],"fov":43,"pics":["./before-courtsteps.jpg?v=6ce7b069ce","./after-courtsteps.jpg?v=aaf4b2c154"]},
+  {"id":"shops","name":"公寓广场","note":"公寓下沉广场的两段石阶之间，木座台沿花池逐级展开。对比玻璃扶手和下层店面。","eye":[143.04,1.96,-74.55],"target":[172,2.3,-77.75],"fov":66,"pics":["./before-shops.jpg?v=bffe58249e","./after-shops.jpg?v=e98c38ce22"]},
+  {"id":"c9","name":"C9-1 门厅","note":"门牌由 C5-2 更正为 C9-1。两侧玻璃上的铭牌已移除，窗框也补齐了。","eye":[-17.14,1.65,5.45],"target":[-17.3,2.22,-0.69],"fov":60,"pics":["./before-c9.jpg?v=2806068d71","./after-c9.jpg?v=002b8fdf2a"]},
+  {"id":"tea","name":"桥下茶舍","note":"抱朴诚之茶舍门前的雨棚分成三块玻璃，窗上的红色字带沿着弧形转角延伸。","eye":[102.337,1.76,20.213],"target":[87.984,5.75,12.567],"fov":58,"pics":["./before-tea.jpg?v=4b2490c0ab","./after-tea.jpg?v=cd27d0f7cb"]},
+  {"id":"field","name":"西侧球场","note":"俯看西侧公园的足球场，比较两版的球门、场地标线和围网。场边步道连着两处出入口。","eye":[-72.54,19,-131.76],"target":[-56,0,-165],"fov":52,"pics":["./before-field.jpg?v=c58eca36b9","./after-field.jpg?v=3e089b742f"]},
+  {"id":"d3","name":"D3 楼前","note":"D3 楼前的玻璃门中间留出了通道。在新版漫游中，从这里可以走到千人报告厅。","eye":[-288.37,1.72,-145.08],"target":[-282.21,7.6,-169.67],"fov":61,"pics":["./before-d3.jpg?v=ef136cf674","./after-d3.jpg?v=88d5852c55"]},
+  {"id":"d5","name":"D5 入口","note":"D5-1 入口上方悬挂六幅竖旗。透过玻璃幕墙，可以看到中庭的结构。","eye":[-359.52,1.72,-59.89],"target":[-331.19,8.2,-79.11],"fov":57,"pics":["./before-d5.jpg?v=75d9393079","./after-d5.jpg?v=9cf00b7402"]},
+  {"id":"bikes","name":"大悦城商街","note":"从大悦城商街看自行车店，比较弧形玻璃幕墙上的店招和橱窗，再看店外的扶梯与座椅。","eye":[294.02,1.7,184.36],"target":[294.74,6.45,166.03],"fov":57,"pics":["./before-bikes.jpg?v=3c90af195a","./after-bikes.jpg?v=48ec76add9"]},
+  {"id":"southeast","name":"商场入口","note":"海淀大悦城入口两侧是 KKV 和 GAP。沿橱窗向上看，红色格栅与大屏幕连成一排。","eye":[279,1.75,269],"target":[318,11.2,219],"fov":40,"pics":["./before-southeast.jpg?v=5fbde2eeb1","./after-southeast.jpg?v=cedc5caf8b"]}
+]
+const q = selector => document.querySelector(selector)
+const range = q('input'), figure = q('figure')
+const buttons = data.map((item,i) => {
+  const button = document.createElement('button')
+  button.textContent = item.name
+  button.onclick = () => scene(i)
+  button.onkeydown = event => {
+    const step = buttons[0].offsetTop === buttons[3].offsetTop ? 1 : 3
+    const delta = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-step,ArrowDown:step}[event.key]
+    if(!delta || event.altKey || event.metaKey || event.ctrlKey) return
+    event.preventDefault()
+    const index = (i + delta + data.length) % data.length
+    buttons[index].focus()
+    scene(index)
+  }
+  q('nav').append(button)
+  return button
+})
+const modes = Array.from(document.querySelectorAll('.modes button'))
+function show() {
+  const n = Number(range.value)
+  figure.style.setProperty('--split', n+'%')
+  const min = 12200 / figure.clientWidth
+  q('#old').hidden = n < min
+  q('#now').hidden = 100 - n < min
+  q('#divider').hidden = n === 0 || n === 100
+  range.setAttribute('aria-valuetext','v1.5.0 占 '+n+'%，v1.6.0 占 '+(100-n)+'%')
+  modes.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.value) === n))
 }
-function scene(i){
- const item=data[i]
- history.replaceState(null,"","#"+item.id)
- q('#after').src=item.pics[1];q('#before').src=item.pics[0]
- q('#note').textContent=item.note
- q('#link').href='https://liwenyu2002.github.io/zgca-campus-3d/#'+item.id
- Array.from(q('nav').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- range.value=42;show()
+modes.forEach(button => button.onclick = () => { range.value = button.dataset.value; show() })
+range.oninput = show
+addEventListener('resize', show)
+let request = 0
+async function scene(i) {
+  const item = data[i], token = ++request, status = q('#status')
+  if(location.hash !== '#'+item.id) history.replaceState(null,'','#'+item.id)
+  buttons.forEach((b,j) => b.setAttribute('aria-pressed',j===i))
+  q('#link').href = (location.protocol === 'file:' ? '../index.html' : '../') + '#' + item.id
+  q('#link').setAttribute('aria-label','在三维漫游中打开'+item.name)
+  q('#note').textContent = item.note
+  q('#camera').replaceChildren()
+  for(const text of ['模型坐标（米）','相机位置 ('+item.eye.join(', ')+')','目标点 ('+item.target.join(', ')+')','垂直视角 '+item.fov+'°','1840 × 1120 px']) {
+    const span = document.createElement('span')
+    span.textContent = text
+    q('#camera').append(span)
+  }
+  range.value = 50
+  show()
+  status.hidden = false
+  q('#status span').textContent = '载入对比图…'
+  q('#status button').hidden = true
+  const pair = [q('#before'),q('#after')]
+  pair.forEach((image,j) => {
+    image.alt = item.name + (j ? ' · 更新后 v1.6.0' : ' · 更新前 v1.5.0')
+    image.src = item.pics[j]
+  })
+  try {
+    await Promise.all(pair.map(image => image.decode()))
+    if(token === request) status.hidden = true
+  } catch {
+    if(token !== request) return
+    q('#status span').textContent = '对比图未能载入'
+    q('#status button').hidden = false
+    q('#status button').onclick = () => scene(i)
+  }
 }
-data.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>scene(i);q('nav').append(b)})
-function load(){
- const index=data.findIndex(s=>s.id===location.hash.slice(1))
- scene(index<0?0:index)
+function load() {
+  const id = location.hash.slice(1)
+  const aliases = {c52:'c9',northplan:'shops',vista:'courtsteps',courtplan:'courtsteps',stores:'bikes',joy:'southeast'}
+  const index = data.findIndex(item => item.id === (aliases[id] || id))
+  scene(index < 0 ? 0 : index)
 }
-range.oninput=show
-addEventListener('resize',show)
-addEventListener('hashchange',load)
+addEventListener('hashchange', load)
 load()
-</script></html>
+</script>
+</body>
+</html>

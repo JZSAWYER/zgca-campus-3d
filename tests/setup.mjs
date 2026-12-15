@@ -8,7 +8,8 @@ globalThis.document={createElement(){
  const ctx=new Proxy({
   createImageData:()=>({data:new Uint8ClampedArray()}),
   getImageData:()=>({data:new Uint8ClampedArray()}),
-  createLinearGradient:()=>({addColorStop(){}})
+  createLinearGradient:()=>({addColorStop(){}}),
+  createRadialGradient:()=>({addColorStop(){}})
  },{get:(o,k)=>o[k]??(()=>{})})
  return {getContext:()=>ctx}
 }}

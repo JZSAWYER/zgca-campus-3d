@@ -1,11 +1,13 @@
+import {joyView,joyDirectory} from './joyDirectory.js'
 import {voids,columns,lawns,rooms,runs,lifts,liftRun,bridgeAxis,diagonal,frame} from './courtPlan.js'
 import {opening,outer,lift,axis,onSite,stairFoot,stairHead,stairAngle} from './teaDeck.js'
 import {northVoid} from './lowerNorth.js'
+import {dPoint,dGarden} from './dPlan.js'
 import {footprints} from './geometry.js'
 
 // Views share the 1220 × 720 canvas and the orientation of the district map.
 // Bounds, openings and landings are in model metres, labels in screen pixels.
-const views=[null,[-9,-56,12.45],[176.5,-74.6,13.5],[82,-25.7,4.86]]
+const views=[null,[-9,-56,12.45],[176.5,-74.6,13.5],[82,-25.7,4.86],[-329,-113,6.45],joyView]
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]]
 const local=(x,z,a)=>([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)]
 const mint='#baf4cc',cream='#ffcf91',edge='#79a9b6',dark='#122c3c'
@@ -115,14 +117,18 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  for(const region of voids)room('court',region)
  room('shops',northVoid)
  line([bridgeAxis(0,-19),bridgeAxis(0,19)],'#70a49c',5.32*scale)
- for(const [id,x,z,w,d] of [['pingpong',111.6,-79.7,16.7,9.4],['bars',131.3,-86.7,16.1,9.48]]){
-  const project=local(x,z,-.38)
+ for(const [id,x,z,w,d] of [['pingpong',111.6,-79.7,16.7,9.4],['bars',83.02,-98.3,15.9,6.72]]){
+  const project=local(x,z,id==='bars'?1.438:-.38)
   room(id,rect(-w/2,-d/2,w,d).map(project))
   for(const side of [-1,1]){
    if(id==='pingpong'){
     poly(rect(3.62*side-1.15,-1.72,2.3,3.44).map(project),'#669bd4','#cadff1',1.6)
-   }else for(const row of [-1,1]){
-    line([[side*3.83-2.1,1.96*row],[side*3.83+2.1,1.96*row]].map(project),'#e1c363',4)
+   }else{
+    line([[-5.45,1.42*side],[-2.21,1.42*side]].map(project),'#e1c363',4)
+    for(const row of [-1,0,1]){
+     const u=3.83+1.87*row+.31*side
+     line([[u,-1.24],[u,1.24]].map(project),'#e1c363',3)
+    }
    }
   }
  }
@@ -160,13 +166,73 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
  tag('ride','双扶梯',[30,-27],flight(13,4.8))
  tag('threshold','C5 接驳口',[65,-8.9],[70.74,-21.06])
  tag('pingpong','乒乓球',[109,-57.1],[111.6,-79.7])
- tag('bars','单双杠',[163.4,-87.1],[131.3,-86.7])
+ tag('bars','单双杠',[113.8,-99.1],[83.02,-98.3])
  tag('shops','公寓 B1',[175,-49.9],[165.78,-73.4])
  tag('tea','桥下茶舍',[32,18.5],localEast([4,-10]))
  tag('teaplan','天井俯视',[133.1,18.2],localEast([16,-12]))
  tag('lift','电梯',[124.6,-6.8],localEast(lift))
  c.font='600 30px system-ui';c.fillStyle='#ecce9b'
  c.fillText('往大悦城  ↘',X(159.4),Z(28.9))
+}
+function d5({c,X,Z,poly,line,room,tag,pick}){
+ // Keep the district orientation. The auditorium is below the glazed hall,
+ // while the lawn beside the west wing is open to the sky, with its own steps.
+ const project=([x,z])=>dPoint(x,z)
+ const area=(x,z,w,d)=>rect(x,z,w,d).map(project)
+ const band=(x,z,w,d,fill,stroke)=>poly(area(x,z,w,d),fill,stroke,1.6)
+ function rise(x,z,w,d,dir=1){
+  band(x,z,w,d,dark,cream)
+  for(let i=1;i<10;i++){
+   const u=z+i*d/10
+   line([dPoint(x,u),dPoint(x+w,u)],'#9b8e76',1.2)
+  }
+  const a=x+w*.5,b=z+d*(dir>0?.74:.26)
+  line([[a-w*.28,b-dir*1.07],[a,b],[a+w*.28,b-dir*1.07]].map(project),cream,2.7)
+ }
+ for(const x of [-43.76,10.96])band(x,-29.8,32.8,59.6,'#2e485c','#476073')
+ room('d5court',dGarden.map(project))
+ poly([[-59,-13],[-52,-13],[-51,8],[-61,10],[-67,5]].map(project),'#598668','#97b884',2)
+ rise(-63.555,6.64,3.11,10.36)
+ room('d5aisi',area(-63.55,17.01,11.56,7.5))
+ band(-58.56,17.45,5.95,.69,'#fd796e')
+ line([dPoint(-62,19.57),dPoint(-62,17.34)],cream,3)
+ // Ground-level perimeter and entrance thresholds. South continues off the
+ // map to the reflection pool, so its label points down the pedestrian axis.
+ band(-10.7,-30.5,21.4,61,'#41596c',edge)
+ for(const s of [-1,1])line([dPoint(-2.12,s*30.5),dPoint(2.12,s*30.5)],mint,8)
+ room('d5',area(-4.61,30.5,9.22,5.1))
+ line([dPoint(0,35.6),dPoint(0,46.5)],'#b6e2d4',3,[7,8])
+ line([[-1.83,44.11],[0,46.5],[1.83,44.11]].map(project),mint,4)
+ rise(-1.66,-24.8,3.32,9.9,-1)
+ for(const x of [-8.31,6.1])rise(x,-24.8,2.21,18.18)
+ room('d5hall',area(-10.4,-6.62,20.8,3.64))
+ band(-8.35,-14.9,16.7,30.1,'#264252')
+ for(const s of [-1,1])for(let j=0;j<16;j++){
+  const z=5.13-j*.98-(j>=8?1.26:0)
+  line([dPoint(s*.98,z),dPoint(s*6.03,z)],'#86b4cb',3.3)
+ }
+ // The B1 seats continue below the bridge. Give the crossing priority
+ // for touch hits and leave both sides of the stalls selectable.
+ const bridge=area(-8.35,-6.62,16.7,3.64)
+ poly(bridge,'#e5b7768f')
+ line([...bridge,bridge[0]],cream,3,[8,6])
+ pick('d5stage',area(-8.35,-14.9,16.7,30.1))
+ band(-5.42,7.92,10.84,4.65,'#d8d3bc','#f5eee1')
+ line([dPoint(-3.78,12.04),dPoint(3.78,12.04)],'#80a3fd',5)
+ for(const s of [-1,1])line([dPoint(s*4.29,11.13),dPoint(s*6.73,9.57)],'#80a3fd',4)
+ room('d5gate',area(-8.35,15.2,16.7,14.75))
+ for(let j=0;j<10;j++)band(-5.15,15.24+j*.96,13.48,.8,j%2?'#9f846a':'#c2a17c')
+ rise(-1.58,15.2,3.16,9.6)
+ for(const x of [-8.13,-6.65])rise(x,15.2,1.47,9.6)
+ c.font='600 30px system-ui';c.fillStyle='#b7d1de'
+ c.fillText('北入口',X(-283.3),Z(-125.3))
+ tag('d5court','下沉庭院',[-395,-151],dPoint(-58,1),'B1 · 室外')
+ tag('d5aisi','西院入口',[-395,-125],dPoint(-55.6,17.7),'1F · AISI')
+ tag('d5gate','木阶看台',[-385,-95.3],dPoint(-2.9,20.2))
+ tag('d5','D5-1 南入口',[-322,-67.3],dPoint(0,32))
+ tag('d5water','往南入口水景',[-394.5,-70.7],dPoint(0,46.5))
+ tag('d5hall','中庭跨桥',[-266,-102.9],dPoint(4.31,-4.8),'1F')
+ tag('d5stage','主会场',[-266,-79.7],dPoint(1,10.08),'B1 · ICAIS')
 }
 export function floorPlan(c,level,pos,yaw,selected){
  const [ox,oz,scale]=views[level]
@@ -220,7 +286,7 @@ export function floorPlan(c,level,pos,yaw,selected){
  c.save()
  c.lineJoin='round';c.lineCap='round'
  c.textAlign='center';c.textBaseline='middle'
- const draw=level===1?college:level===2?residences:connector
+ const draw=level===1?college:level===2?residences:level===4?d5:level===5?joyDirectory:connector
  draw({c,scale,X,Z,poly,line,room,stairs,tag,pick})
  for(const {anchor,x,z} of tags){
   if(!anchor)continue
@@ -231,7 +297,7 @@ export function floorPlan(c,level,pos,yaw,selected){
   c.beginPath();c.arc(u,v,7,0,Math.PI*2);c.fillStyle=mint;c.fill()
  }
  const px=X(pos.x),pz=Z(pos.z)
- const here=(level===3?pos.y>=-.1&&pos.y<14:pos.y<-.1)&&px>10&&px<1210&&pz>10&&pz<710
+ const here=(level>=4?pos.y<14:level===3?pos.y>=-.1&&pos.y<14:pos.y<-.1)&&px>10&&px<1210&&pz>10&&pz<710
  if(here){
   c.save();c.translate(px,pz);c.rotate(-yaw)
   c.fillStyle='#b5ffa962';c.beginPath();c.moveTo(0,0);c.lineTo(-43,-83);c.lineTo(43,-83);c.closePath();c.fill()

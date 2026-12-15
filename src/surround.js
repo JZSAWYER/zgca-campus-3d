@@ -1,3 +1,8 @@
+import {cycleShop} from './joyCycle.js'
+import {joyEntry} from './joyEntry.js'
+import {joyPose,joyVoid} from './joyPlan.js'
+import {joyCourt} from './joyCourt.js'
+import {shopSquare,kkvReturn} from './joyShops.js'
 import {ShapeUtils,Vector2} from 'three'
 import {footprints,paths} from './geometry.js'
 import {pole,path,beam,face,at,to,obstacles,section,box,plane,span,slab,poly,block,label,text,rnd,pick,PI} from './geometry.js'
@@ -105,15 +110,10 @@ function streetTree(x,z,h,y,type=0){
  }
  tree(x,z,u>210&&v>50?canopyHeight(x,z,h,y):h,y,type,0)
 }
-function drive(a,b,w,y,lined=false){
+function drive(a,b,w,y){
  span(a,b,L=>{
   slab(0,y-.008,0,L+.3,w+3.35,'d4d1ca','pave',5)
   slab(0,y,0,L+.46,w,'adaaad','road',8)
-  if(lined){
-   for(let s of [-1,1])slab(0,y+.005,s*(w/2-.36),L,.12,'e5e1d7')
-   for(let x=3;x<L-2;x+=7)slab(x-L/2,y+.009,0,3,.15,'f1dfa9')
-   for(let x=9;x<L-9;x+=13)for(let s of [-1,1])streetTree(x-L/2,s*(w*.5+3.4),6+rnd()*4.7,0)
-  }
  })
 }
 function grove(x,z,w,d,a,n){
@@ -133,33 +133,36 @@ function grove(x,z,w,d,a,n){
 }
 function homes(){
  section('East · apartments')
- // Front row, narrower blocks around the residential courtyards.
+ // Yongfeng, courtyards 9 and 17. The two groups follow different
+ // bearings. Centres are inset from the roof traces to clear the road.
  for(const [x,z,w,d,n,a,b] of [
-  [-90,87,38,15,12,-.57,0],[-40,86,34,15,11,.59,1],[22,92,49,16,12,.67,1],
-  [88,87,44,16,11,-.55,0],[-58,127,43,17,12,-.59,0],[-88,172,42,16,10,-.59,1],
-  [2,155,51,15,11,.66,1],[-22,186,48,15,10,.66,0],[49,197,39,16,8,-.87,0],
-  [155,177,64,16,9,1.03,1],[123,205,66,15,9,1.03,1],[99,237,66,15,9,1.03,1]
+  [-91,76,35,14,12,.67,0],[-44,81,44,14,11,.67,1],[-74,132,44,14,12,.67,0],
+  [-92,179,36,14,11,.67,1],[14,94,57,14,12,.67,0],[64,117,29,14,12,.67,1],
+  [35,144,29,14,11,.67,0],[-7,154,58,15,10,.67,1],[-26,185,58,15,10,.67,1],
+  [165,183,60,16,15,.996,0],[140,207,62,15,10,.996,1],[114,230,55,15,10,.996,1],
+  [92,255,54,15,10,.996,1],[71,280,54,15,10,.996,1]
  ])residence(x,z,w,d,n,a,b,true)
  section('East · terraces')
  for(const [x,z,w,d,n,a,b] of [
-  [188,163,53,18,16,1.03,0],[217,225,46,17,14,1.03,0],[238,270,36,18,14,1.03,0],
-  [166,257,49,17,15,1.03,0],[132,305,44,18,14,1.03,0],[82,273,57,16,10,1.03,1],
-  [28,282,75,17,14,1,0],[65,347,51,17,13,1,0],[-22,306,69,17,14,1,0],
-  [-66,333,66,17,14,1,1],[-110,357,73,17,14,1,0],[-157,374,67,17,13,1,0],
-  [-145,259,63,16,12,1,1],[-188,281,61,16,12,1,0],[-229,301,59,16,12,1,1],
-  [198,334,59,19,12,1.04,0],[146,369,60,19,11,1.04,0],[96,401,59,19,12,1.04,0]
+  [202,236,47,16,15,.996,0],[220,287,29,16,14,.996,0],[167,271,44,15,13,.996,0],
+  [187,309,30,15,13,.996,0],[124,326,42,16,12,.996,0],[15,291,66,15,14,1,0],
+  [-65,253,41,14,14,1,0],[-93,275,56,15,14,1,1],[-40,313,70,15,12,1,0],
+  [-65,339,61,15,12,1,1]
  ])residence(x,z,w,d,n,a,b)
- drive([-132,59],[-115,207],10,.044,true)
- drive([-115,207],[-248,243],12,.045,true)
- drive([-248,243],[-364,61],12,.046,true)
- const route=[[-115,207],[-76,227],[-28,228],[13,221],[36,158],[102,112],[144,60]]
- for(let i=1;i<route.length;i++)drive(route[i-1],route[i],9,.037+i*.001,true)
- drive([-124,138],[-96,110],6,.033)
- drive([-96,110],[-71,112],6,.034)
- section('South · apartments')
- for(let row=0;row<3;row++)for(let i=0;i<4;i++){
-  residence(-572-row*42+i*3,-172+i*74+row*12,57,16,12+row,1.51,row===2)
- }
+
+ // The internal lane bends between the two estates. The spine, the
+ // junction and every external street are built by the district model.
+ const route=[[-133,196],[-87,211],[-58,216],[-24,224],[8,237],[40,260]]
+ for(let i=1;i<route.length;i++)drive(route[i-1],route[i],7.4,.031+i*.001)
+
+ // Feicui Shuyuan, north court. Three staggered bands (5 / 4 / 5)
+ // lie across the diagonal street behind D9. Heights are estimates.
+ section('Feicui · north court')
+ for(const [x,z,w] of [
+  [-515,-76,57],[-542,-61,57],[-570,-42,57],[-596,-23,57],[-624,-5,53],
+  [-479,-20,55],[-511,3,52],[-549,28,57],[-585,52,57],
+  [-435,34,56],[-463,58,57],[-490,80,57],[-517,100,57],[-540,116,42]
+ ])residence(x,z,w,14,10,.978,false)
 }
 // Joy City's two gables face the park. The shopping streets open toward
 // the campus, between two independent glazed pavilions.
@@ -307,38 +310,8 @@ function ribs(w,h,baseY,z){
   }
  }
 }
-// East entrance, seen from the street. The paired two-storey shop windows
-// and the projecting left-hand bay follow 10 Design's opening photographs.
-function eastShops(w){
- for(const s of [-1,1]){
-  const left=s<0,x=s*w*.291,L=w*.388,z=left?1.83:.89,h=left?13.51:10.28
-  at(x,0,0,()=>{
-   box(0,.06,z/2,L,h,z-.1,'313b41')
-   plane(0,.14,z,L,h-.08,'4b6571','glass')
-   for(let i=0;i<=14;i++)box((i/14-.5)*L,.14,z+.048,.091,h-.07,.126,'454c4a')
-   for(const y of [4.88,6.46,10.04,12.25])if(y<h)plane(0,y,z+.128,L,.087,'303b42')
-   for(let i=-6;i<=6;i++)plane(i*L/14,4.98,z+.182,L/14-.1,1.19,left?'ab8414':'a8b3ae')
-   if(left){
-    plane(0,.17,z+.193,L,.79,'294f53')
-    plane(0,1.14,z+.194,L,.132,'e7b228','lit')
-    for(let i=-6;i<7;i++)plane(i*L/14,2.61,z+.207,L/14-.18,.058,'ffc844','lit')
-    box(0,3.18,z+.215,4.54,1.68,.57,'242924')
-    label(0,3.3,z+.524,3.81,1.43,(c,W,H)=>text(c,'KKV',W/2,H*.53,H*.98,'white','Arial',600,W*.91),384,144)
-    tradeDoors(0,.065,z+.224,3.71)
-   }else{
-    tradeDoors(-1.43,.065,z+.233,4.06)
-    label(-1.43,3.75,z+.28,1.51,1.51,(c,W,H)=>{
-     c.fillStyle='#101b34';c.fillRect(0,0,W,H)
-     text(c,'GAP',W/2,H*.528,H*.82,'#fff','Georgia',500,W*.8)
-    },192,192)
-    label(-L*.35,.24,z+.264,4.3,2.78,(c,W,H)=>text(c,'G A P',W/2,H*.52,H*.96,'#f7f5eb','Georgia',500,W*.94),384,248)
-   }
-  })
- }
-}
-function mediaWall(w,east){
+function mediaWall(w){
  glazing(w,6.55,9.63,.11,2.54)
- if(east)eastShops(w)
  box(w*.207,10.3,.65,w*.586,19.75,1.36,ashlar)
  at(w*.214,1.37,0,()=>sandstone(w*.57,10.41,19.51,.02))
  joy(w*.355,22.52,1.67,13.17)
@@ -371,12 +344,19 @@ function mediaWall(w,east){
  for(let s of [-1,1])box(s*5.22,.04,.31,.85,9.9,1.59,brass)
 }
 function mallWall(w,i){
+ if(i===7)return joyEntry(w,joy)
+
  plane(0,-.09,0,w,28.89,'c0b9aa')
  block(0,-.25,w,.57,29.25,0,false)
  if(i===3){entrance(w);return}
- shops(w,i===7||i===13)
+ if(i===8){
+  at(-11.55,0,0,()=>shops(w-23.1))
+  at(w/2-11.55,0,0,()=>kkvReturn())
+ }else if(i===12){
+  at(-w*.5+18.65,0,0,()=>shops(37.3))
+ }else shops(w,i===13)
  if(i===2||i===4){gable(w,i===2);return}
- if(i===7||i===13){mediaWall(w,i===7);return}
+ if(i===13){mediaWall(w);return}
  if(i===8||i===12){campusWing(w,i===8);return}
  if(i>=9&&i<=11){atriumFront(w);return}
  if(i===1||i===5){
@@ -409,7 +389,6 @@ function mallWall(w,i){
 }
 // The street-facing shopfronts flank the upper walk, not the twin gables.
 const deckY=9.32
-const linkAngle=Math.atan2(114.9-56.62,244.2-167.9)
 const redCopper='a96641'
 function insetRibs(x,w,y,h){
  if(w<.01)return
@@ -460,7 +439,8 @@ function campusWing(w,right){
  box(0,Y-.13,1.07,w,.09,1.89,'ceb1a0')
  plane(0,Y-1.08,1.84,w,.065,'f4ac73','lit')
  box(0,28.81,.05,w,.24,.57,'cec6b9')
- const doorX=right?-11.87:18.58
+ if(!right)return
+ const doorX=-11.87
  at(doorX,.21,0,()=>{
   for(let k=-2;k<=2;k++){
    plane(k*1.66,deckY+.018,.308,1.628,3.66,'2b4256','glass')
@@ -526,6 +506,17 @@ function huawei(){
   const side=Math.floor(i/9)
   const straight=w>5
   block(0,-.27,w,.64,16.84,0,false)
+  if((side===2||side===3)&&straight)return cycleShop(w,normals,side===2)
+  if(side===3||side===2&&i%9>3||side===4&&i%9<4){
+   face([[-w/2,.025,0],[w/2,.025,0],[w/2,16.64,0],[-w/2,16.64,0]],'335468','glass',undefined,normals)
+   box(0,.04,.046,.068,16.56,.109,'a7afb0')
+   const [nx,,nz,mx,,mz]=normals
+   // Adjacent segments share their outer corners even on the tight return.
+   const l=[-w/2+1.6*nx,1.6*nz],r=[w/2+1.6*mx,1.6*mz]
+   face([[-w/2,6.022,0],[l[0],6.022,l[1]],[r[0],6.022,r[1]],[w/2,6.022,0]],'66aba2','rail')
+   span(l,r,L=>box(0,5.92,0,L,.16,.098,'909fa5'))
+   return
+  }
   face([[-w/2,.04,0],[w/2,.04,0],[w/2,13.18,0],[-w/2,13.18,0]],'395463','glass',undefined,normals)
   const n=Math.ceil(w/2.28)
   for(let j=0;j<n;j++)plane(w*(j/n-.5),.063,.027,.052,13.18,'878f92')
@@ -582,32 +573,9 @@ function luna(){
     plane(0,v+.021,.353,w,.038,'ffd796','lit')
    }
    if(w<4)return
-   let front=i===8
-   for(let [x,y,r] of [[-3.6,11.8,1.58],[4.21,12.7,1.34],[.8,3.4,1.18]]){
-    if((front||i===17)&&x<0)continue
-    for(let j=0;j<26;j++){
-     const p=k=>[x+r*Math.cos(k*PI/13),y+r*Math.sin(k*PI/13),.185]
-     beam(p(j),p(j+1),.063,'ecc552','lit')
-    }
-   }
-   if(front||i===17){
-    label(front?-4.41:-3.29,11.55,.21,2.35,2.07,(c,W,H)=>{
-     c.lineWidth=W*.082;c.strokeStyle='#ffcb07';c.beginPath();c.moveTo(W*.09,H*.91)
-     c.bezierCurveTo(W*.1,-H*.25,W*.47,-H*.25,W*.5,H*.81)
-     c.bezierCurveTo(W*.53,-H*.25,W*.9,-H*.25,W*.91,H*.91);c.stroke()
-    },256,256)
-    // The cycle shop occupies the ground floor of the LUNA pavilion.
-    box(0,4.07,.36,7.94,1.22,.62,'293338')
-    label(0,4.18,.702,7.62,.96,(c,W,H)=>{
-     c.transform(1,0,-.22,1,H*.11,0)
-     text(c,'SPECIALIZED',W/2,H*.53,H*.93,'white','Arial',800,W*.95)
-    },768,96)
+   if(i===8||i===17){
     tradeDoors(.04,.071,.22,4.19)
-    if(front){
-     tradeDoors(.04,deckY,.22,4.19)
-     box(.04,12.995,.72,5.45,.166,1.62,'806250')
-     plane(.04,13.05,1.551,5.41,.055,'f8c563','lit')
-    }
+    if(i===8)tradeDoors(.04,deckY,.22,4.19)
    }
   })
   plant(-2,0,15.67,7.1,4.2)
@@ -661,10 +629,12 @@ function arcadeFloor(outline,L){
  })
 }
 function promenade(){
- const p=[[0,-3.75],[1.6,-3.75],[44.8,-38.31],[44.8,-58.42],[52.8,-58.35],[52.8,-37],[47.6,-31],[13.9,-3.75],[27.5,-3.75],[43.7,-17],[53,-19],[66,-17.6],[89.84,-17.6],[89.83,-9.6],[66,-9.6],[55,-12.2],[53,-11.7],[35.4,3.42],[35.4,3.75],[0,3.75]]
+ const p=[[0,-3.75],[1.6,-3.75],[44.8,-38.31],[44.8,-51.7],[52.8,-51.7],[52.8,-37],[47.6,-31],[13.9,-3.75],[27.5,-3.75],[43.7,-17],[53,-19],[66,-17.6],[89.84,-17.6],[89.83,-9.6],[66,-9.6],[55,-12.2],[53,-11.7],[35.4,3.42],[35.4,3.75],[0,3.75]]
  const y=deckY,L=30.36
  arcadeFloor(p,L)
- for(let i of [0,2,4,5,6,7,8,9,10,11,13,14,18])guard(p[i],p[i+1],i===18||i===0||i===7)
+ for(let i of [0,2,4,5,6,7,8,9,10,11,14,18])guard(p[i],p[i+1],i===18||i===0||i===7)
+ guard(p[13],[80.1,-9.6])
+ guard([76.7,-9.6],p[14])
  guard(p[1],[13.8,-13.51])
  guard([29.45,-26.07],p[2])
  // The ochre strip terminates at the pedestrian landing in front of Huawei.
@@ -672,21 +642,25 @@ function promenade(){
  for(let i=0;i<7;i++)slab(L-3+i*.44,y+.027,.62,.037,2.05,'eee4d7')
  slab(15.16,y+.017,-2.155,30.32,.39,'977157')
  for(let x=.18;x<L;x+=.31)slab(x,y+.026,-2.155,.019,.385,'76563f')
- for(let [u,v] of [[10,0],[25,.08],[25.9,-19.26],[38,-29.6],[48.8,-46],[37,-7],[58,-15],[77,-13.6]]){
+ for(let [u,v] of [[10,0],[25,.08],[25.9,-19.26],[38,-29.6],[37,-7],[58,-15],[73.8,-13.6]]){
   pole(u,.025,v,.418,deckY-2.21,'b7ad9c',12)
+  block(u,v,.772,.772,deckY-1.7,0,false)
   for(let s of [-1,1])beam([u,deckY-3.83,v],[u,deckY-.93,v+s*2.67],.275,'b7ad9c')
  }
 }
 function forecourt(){
  section('Joy City · Skywalk')
- at(244.2,114.9,linkAngle,()=>{
+ at(...joyPose,()=>{
   promenade()
   section('Joy City · HUAWEI')
   huawei()
-  section('Joy City · LUNA')
+  section('Joy City · West pavilion')
   luna()
+  joyCourt(joy)
+  shopSquare()
   section('Joy City · South plaza')
-  for(let [x,z,w,d,h] of [[8,13.8,12,7,10.9],[24,14.3,9,11,10.6],[.4,-13.2,7,6,9.3],[24,-9.23,8,4,5.71],[39,-21.6,6,7,6.63],[68,-28,12,8,7.5],[77,3,8,9,7],[31,28,11,9,9.5]]){
+  for(let [x,z,w,d,h] of [[8,13.8,12,7,10.9],[24,14.3,9,11,10.6],[.4,-13.2,7,6,9.3],[24,-9.23,8,4,5.71],[31,28,11,9,9.5]]){
+   block(x,z,w,d,.77,0,false)
    box(x,.025,z,w,.35,d,'c7bdb2')
    slab(x,.382,z,w-.23,d-.23,'adbd84','lawn',4)
    for(let s of [-1,0,1]){
@@ -707,7 +681,7 @@ function forecourt(){
 }
 function plaza(){
  forecourt()
- for(let s of [-1,1])at(491,117+s*30,.06,()=>{
+ for(const [x,z] of [[462,78],[479,154]])at(x,z,.06,()=>{
   for(let i=0;i<4;i++){
    const x=i*3.24
    box(x,.027,0,2.95,.26,1.1,'a99981')
@@ -737,16 +711,19 @@ function plaza(){
  })
  for(let [x,z,a] of [[291,31,2.174],[459,117,-1.633]]){
   at(x,z,a,()=>{
-   for(let k=0;k<5;k++)slab(0,.036,9.3+k*4.2,42,.106,'a6a29b')
-   for(let j=0;j<11;j++)slab(j*3.24-16.2,.035,17,.13,28.7,'b0aaa0')
+   // The east sidewalk narrows towards the corner. Trim the paving
+   // pattern and pull the outer row of tree pits off the carriageway.
+   const east=x>400
+   for(let k=0;k<5;k++)slab(0,.036,9.3+k*(east?2.32:4.2),42,.106,'a6a29b')
+   for(let j=0;j<11;j++)slab(j*3.24-16.2,.035,east?11.89:17,.13,east?18.48:28.7,'b0aaa0')
    for(const r of [5.7,6.32,9.88])for(let k=0;k<56;k++){
-    const arc=(i,d)=>[Math.cos(i*PI/28)*d,.041,18+Math.sin(i*PI/28)*d]
+    const arc=(i,d)=>[Math.cos(i*PI/28)*d,.041,(east?13.52:18)+Math.sin(i*PI/28)*d]
     face([arc(k,r),arc(k+1,r),arc(k+1,r+.134),arc(k,r+.134)],'877b68')
    }
    for(let s of [-1,1]){
-    for(let i=0;i<4;i++)slab(s*(8+i*3.12),.034,17,.18,28,'aa9e8f')
+    for(let i=0;i<4;i++)slab(s*(8+i*3.12),.034,east?11.8:17,.18,east?18:28,'aa9e8f')
     for(let j=0;j<2;j++){
-     const X=s*(21.4+j*4.2),Z=13+j*14.5
+     const X=s*(21.4+j*(east?8.68:4.2)),Z=east?(s===1?12.08:12.04+j*11.84):13+j*14.5
      pole(X,.029,Z,3.54,.45,'b6a995',24)
      pole(X,.48,Z,3.21,.065,'699148',24)
      for(let k=0;k<26;k++){
@@ -840,6 +817,7 @@ function pickup(x,z,a,name){
  at(x,z,a,()=>{
   for(const s of [-1,1]){
    const bed=s*3.14
+   block(bed,0,4.2,1.54,.91,0,false)
    box(bed,.034,0,4.2,.136,1.54,'bfb7ab')
    slab(bed,.18,0,4.03,1.39,'b2bf7c','lawn',3)
    for(let j=-3;j<=3;j++){
@@ -865,26 +843,8 @@ function pickup(x,z,a,name){
   block(0,0,.87,.24,2.56,0,false)
  })
 }
-function outerStreets(){
+function pickupPoints(){
  section('Joy City · Street')
- drive([271,-54],[529,-57],16,.045,true)
- drive([529,-57],[532,237],17,.043,true)
- // The street curves around the residential blocks on the eastern edge.
- const edge=[[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]]
- for(let i=1;i<edge.length;i++)drive(edge[i-1],edge[i],i<3?15:13,i%2?.046:.043,true)
- for(let i=1;i<edge.length-1;i++){
-  const [x,z]=edge[i]
-  pole(x,.029,z,i<3?7.52:6.52,.02,'adaaad',24,i<3?7.52:6.52,'road')
- }
- for(const [x,z,a,w] of [[531.8,219,PI*.5,17],[515,241.2,-.24,15],[284,297.8,-.24,15],[260.5,285.1,1.21,13],[172,67,1.15,13],[529,-39,PI*.5,17],[511,-56.8,0,16],[287,-54.2,0,16]]){
-  at(x,z,a,()=>{
-   for(let j=0;j<Math.floor(w/.86);j++)slab(0,.082,(j+.5)*.86-w*.5,4.82,.4,'f8f5e5')
-   for(let s of [-1,1]){
-    slab(s*3.41,.076,s*w*.252,.24,w*.438,'f5eddc')
-    for(let k=0;k<5;k++)pole((k-2)*1.17,.046,s*(w*.5+.74),.089,.72,'636660',7)
-   }
-  })
- }
  // Locations recorded in the mall's opening-day ride pick-up diagram.
  pickup(507.6,223.3,-.24,'东北侧')
  pickup(272.7,20.35,2.187,'西南侧入口')
@@ -892,7 +852,14 @@ function outerStreets(){
 function mall(){
  section('North · Joy City')
  const shape=[[309,3],[374,57],[453.5,51.4],[456.6,97.6],[459.2,137.1],[462.5,186.7],[379,190],[343,238],[293,200],[340.7,135.8],[359.1,132.2],[357.5,116.1],[337.4,113],[270.2,60]]
- poly([[281,-22],[474,15],[515,43],[514,213],[353,257],[321,265],[284,277],[261,248],[235,189],[225,147],[220,35]],.021,'e6dfd1','pave',0,6)
+ // Cut the same opening through the plaza paving and landscape substrate.
+ const edge=[[281,-22],[474,15],[515,43],[514,213],[353,257],[321,265],[284,277],[261,248],[235,189],[225,147],[220,35]]
+ const loop=points=>points.map(p=>new Vector2(...p))
+ const points=edge.concat(joyVoid)
+ for(const ids of ShapeUtils.triangulateShape(loop(edge),[loop(joyVoid)])){
+  const tri=ids.reverse().map(i=>points[i])
+  face(tri.map(([x,z])=>[x,.021,z]),'e6dfd1','pave',tri.flatMap(([x,z])=>[x/5,-z/5]),[0,1,0])
+ }
  footprints.push(shape)
  poly(shape,28.8,'dfdcd7','roof',0,8)
  for(let i=0;i<shape.length;i++)span(shape[(i+1)%shape.length],shape[i],w=>mallWall(w,i))
@@ -910,13 +877,18 @@ function mall(){
   })
  }
  breezeLawn()
- outerStreets()
- for(const row of [[265,12,27,12,-.94,6],[247,68,30,12,1,6],[249,96,23,8,1,5],
- [436,22,52,18,.07,7],[487,63,72,15,1.49,11],[496,179,66,18,1.51,8],[443,242,35,5,-.23,7]])grove(...row)
+ pickupPoints()
+ for(const row of [
+  [265,12,27,12,-.94,6],[247,68,30,12,1,6],[249,96,23,8,1,5],
+  [430,21,46,16,.07,7],[462,56,39,7,1.321,7],[490,180,54,12,1.27,8],
+  [443,239,35,5,-.23,7]
+ ])grove(...row)
  section('East · gardens')
- for(const row of [[-118,86,24,13,1.55,7],[-79,141,18,9,-.64,5],[-51,152,20,8,.79,6],[-30,116,21,12,.71,6],
- [12,126,34,11,.66,8],[49,89,29,12,-1.43,8],[78,132,20,10,1.07,5],[107,148,59,16,1.03,10],
- [-167,145,72,22,1.44,10],[-284,102,68,22,1.02,9],[-230,191,53,18,-.29,7]])grove(...row)
+ for(const row of [
+  [-112,112,35,11,1.55,7],[-87,104,15,8,-.64,5],[-59,168,9,5,-.9,3],
+  [-47,111,22,8,.71,6],[5,125,27,9,.66,8],[63,145,30,10,1.07,5],
+  [91,134,22,12,.67,5],[104,159,41,16,1.03,10]
+ ])grove(...row)
 }
 export function surround(){
  homes()

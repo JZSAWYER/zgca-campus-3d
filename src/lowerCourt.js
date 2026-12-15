@@ -36,10 +36,10 @@ function terrace(railing){
     const art=j===1&&w>8.5&&(x>14||x<1&&z> -42)
     railing(0,0,w,0,art)
     if(art){
-     // The lettering is readable from both the bridge and the lower lawn.
+     // The reverse UVs keep the lettering legible from the upper walk.
      const key=decals.at(-1)
      mats[key].side=FrontSide
-     at(0,0,PI,()=>plane(0,.16,.023,w,1.01,'ffffff',key))
+     at(0,0,PI,()=>plane(0,.16,.023,w,1.01,'ffffff',key,[1,0,0,0,0,1,1,1]))
     }
    }else{
     box(0,0,0,w+.016,.16,.23,'dcd9cf')
@@ -67,11 +67,25 @@ function terrace(railing){
 }
 // A recessed glazed plinth connects the upper curtain wall to B1. Use
 // opaque spandrels and deep bronze reveals behind the reflection layer.
-function plinth(a,b){
+function plinth(a,b,deck=false){
  span(a,b,w=>{
   const bays=Math.ceil(w/1.48),d=w/bays
-  box(0,F,-.28,w,4.51,.44,'292d33')
+  box(0,F,-.28,w,4.53,.44,'292d33')
   wall(0,-.13,w,.21)
+  if(deck){
+   // The reception-side return has a strip of timber with a pale stone rim.
+   slab(0,F+.011,1.243,w,2.46,'523d35')
+   const boards=['967565','997769','896856','967162']
+   for(let k=0;k<16;k++){
+    const z=.094+k*.153
+    const seam=(k%3-1)*1.37
+    for(const [l,r] of [[-w/2,seam],[seam,w/2]]){
+     slab((l+r)/2,F+.014,z,r-l-.006,.146,boards[(k+(l===seam?1:0))%4])
+    }
+   }
+   slab(0,F+.013,2.65,w,.35,'cecac2')
+   for(const z of [2.49,2.523,2.556])slab(0,F+.016,z,w,.017,'524c49')
+  }
   for(let i=0;i<bays;i++){
    const x=-w/2+d*(i+.5)
    box(x-d*.5,F,.037,.058,4.53,.18,'594e49')
@@ -192,19 +206,25 @@ function windows(a,b){
  box(b,F,.021,.067,3.066,.127,frame)
  wall((a+b)/2,0,b-a,.09)
 }
-function frontage(w,depth,doors){
- box(0,F,-depth,w,4.74,.126,'dbd4c9')
+function frontage(w,depth,doors,{community=false,reading=false}={}){
+ box(0,F,-depth,w,4.53,.126,'dbd4c9')
  wall(0,-depth,w,.126)
+ box(0,F+.02,-depth+.076,w-.23,.122,.035,'8d8982')
  for(const s of [-1,1]){
-  box(s*(w*.5-.055),F,-depth*.5,.11,4.73,depth,'e2ded4')
+  box(s*(w*.5-.055),F,-depth*.5,.11,4.53,depth,'e2ded4')
   wall(s*(w*.5-.055),-depth*.5,.11,depth)
+  box(s*(w*.5-.124),F+.02,-depth*.5,.035,.121,depth-.11,'8d8982')
  }
  box(0,F+2.939,-.071,w,1.03,.217,'33373b')
- for(let j=0;j<14;j++)plane(0,F+2.98+j*.068,.084,w,.026,'71716c')
+ for(let j=0;j<18;j++){
+  const h=F+2.963+j*.054
+  // Horizontal blades return to a dark recess under the stone fascia.
+  face([[-w/2,h,.088],[w/2,h,.088],[w/2,h+.04,.049],[-w/2,h+.04,.049]],'65635f')
+ }
  box(0,F+3.943,.044,w,1.285,.54,ivory)
  const n=Math.ceil(w/1.62)
  for(let j=0;j<n;j++){
-  box(w*(j/n-.5),F+2.94,.08,.058,1,.113,'8c8e8b')
+  box(w*(j/n-.5),F+2.94,.08,.058,1,.113,'4e4e4b')
   plane(w*(j/n-.5),F+3.973,.331,.016,1.26,'adaba4')
   if(j%2===1){
    box(w*(j/n-.5),F+2.956,.28,.177,.125,.39,'64696c')
@@ -217,17 +237,36 @@ function frontage(w,depth,doors){
   end=x+1.14
   for(const s of [-1,1]){
    const u=x+1.12*s
-   box(u,F,0,.115,2.993,.194,'929590')
-   box(u,F+.687,.156,.051,1.434,.063,'dddacc')
+   box(u,F,0,.115,2.993,.194,community?'34383c':'777c7c')
+   if(community&&x>0&&s>0){
+    // The stair-side glass leaf is held open perpendicular to the shopfront.
+    at(u-.035,.63,PI/2,()=>{
+     plane(0,F+.096,0,.984,2.64,'477483','rail')
+     for(const side of [-1,1]){
+      box(side*.502,F+.03,0,.054,2.758,.064,'353b40')
+      box(.409,F+.696,side*.074,.026,1.337,.034,'c4c4be')
+     }
+     for(const h of [.03,2.715])box(0,F+h,0,.984,.072,.064,'353b40')
+     for(const h of [.75,1.982])box(.409,F+h,0,.023,.024,.173,steel)
+     wall(0,0,1.063,.064)
+    })
+   }else{
+    box(u,F+.687,.156,.041,1.434,.053,'c9cbc7')
+    for(const h of [.745,2.036])box(u,F+h,.116,.034,.027,.077,steel)
+   }
   }
-  box(x,F+2.81,.066,2.35,.153,.231,'737371')
-  slab(x,F+.039,.31,2.37,.984,'45484a')
+  box(x,F+2.81,.066,2.35,.153,.231,community?'393e42':'737371')
+  // A shallow solid sill spans the joint between inner and outer paving.
+  box(x,F+.001,.014,2.14,.024,.189,'696a68')
+  if(!community)box(x,F+.001,.443,2.37,.017,.679,'45484a')
  }
  windows(end,w*.5)
  for(let dx=1.25-w/2;dx<w*.5;dx+=2.08){
-  box(dx,-.749,-depth*.52,.114,.138,depth*.82,'f5e5d4','lit')
+  box(dx,-.793,-depth*.52,.132,.081,depth*.82,'646769')
+  box(dx,-.802,-depth*.52,.109,.011,depth*.81,'f5e5d4','lit')
  }
- slab(0,F+.021,-depth*.5,w-.2,depth-.23,'d6d0c0','pave',4.6)
+ // Overlap the sill, skirting and rear wall so no exterior tiles show through.
+ slab(0,F+.021,-depth*.5,w-.2,depth-.076,reading?'c5c4c5':'d6d0c0',reading?'solid':'pave',4.6)
 }
 function chair(x,z,s,c){
  box(x,F+.428,z,.457,.067,.46,c)
@@ -243,7 +282,7 @@ function table(x,z,w=1.61,c='a97954'){
  fixture(x,z,w,1.624)
 }
 function pendant(x,z){
- pole(x,F+2.79,z,.014,1.83,frame,4)
+ pole(x,F+2.79,z,.014,1.74,frame,4)
  pole(x,F+2.57,z,.241,.223,'88614a',12,.078)
  pole(x,F+2.533,z,.21,.047,'ffdda8',12,.21,'lit')
 }
@@ -325,9 +364,9 @@ function commons(){
  // The main reception and AI Harbor face the courtyard from the C3 end.
  section('Sunken courtyard · AI 港湾')
  at(...hall.pose,()=>{
-  at(-.84,0,0,()=>frontage(18.88,6.82,[-1.29,7.2]))
+  at(-.84,0,0,()=>frontage(18.88,6.82,[-1.29,7.2],{community:true}))
   returnWall()
-  box(1.77,F,-3.37,.16,4.724,6.732,'d8d3cd')
+  box(1.77,F,-3.37,.16,4.53,6.732,'d8d3cd')
   wall(1.77,-3.37,.16,6.732)
   box(-2.17,F+4.012,.412,5.39,1.092,.138,'242468')
   label(-2.17,F+4.021,.496,5.36,1.072,(c,W,H)=>{
@@ -345,59 +384,194 @@ function commons(){
    text(c,'警务室',W*.866,H*.658,H*.203,'white')
   },1024,205)
   harborSign()
+  // The blue-green frosted bay is immediately left of the reception door.
+  label(-3.968,F+.126,.045,1.327,2.77,(c,W,H)=>{
+   const tint=c.createLinearGradient(0,0,0,H)
+   tint.addColorStop(0,'#36748a');tint.addColorStop(.53,'#b6e0e7');tint.addColorStop(1,'#51869b')
+   c.fillStyle=tint;c.fillRect(0,0,W,H)
+   c.fillStyle='#21486a';c.fillRect(W*.196,H*.283,W*.608,H*.067)
+   text(c,'学院警务室',W*.5,H*.315,H*.043,'#f1f7ff')
+   for(let i=0;i<5;i++)c.fillRect(W*.22,H*(.435+i*.046),W*(i%2?.38:.55),H*.006)
+   c.fillRect(W*.195,H*.701,W*.61,H*.018)
+  },192,400)
+  mats[decals.at(-1)].side=FrontSide
   // Public-facing reception and seating only.
   serviceDesk(-3.41,-4.773,4.923,'57718e')
   screen(-4.56,-4.66)
   panel(-3.2,F+1.29,-6.725,6.38,1.29,'学 院 警 务 室','永丰派出所')
   for(let i=0;i<4;i++)chair(-8.88+i*.567,-4.968,-1,'577493')
   for(let i=0;i<2;i++){
-   const x=3.49+i*3.88
-   box(x,F+.09,-4.271,2.191,.34,.82,'96a9a9')
+   const x=3.49+i*3.79
+   box(x,F+.021,-4.271,1.99,.084,.688,'584739')
+   box(x,F+.094,-4.271,2.191,.34,.82,'96a9a9')
+   for(const s of [-1,1])box(x+s*.439,F+.435,-4.196,.863,.066,.655,'a7b8b8')
    box(x,F+.363,-4.651,2.19,.514,.145,'809798')
    for(let s of [-1,1])box(x+s*.991,F+.318,-4.27,.19,.317,.773,'7c9196')
-   pole(x,F,-3.04,.069,.432,wood,7)
+   pole(x,F+.021,-3.04,.233,.039,'836549',12)
+   pole(x,F+.058,-3.04,.069,.367,wood,9)
    pole(x,F+.421,-3.04,.469,.082,oak,18)
    pendant(x,-3.04)
-   fixture(x,-4.08,2.19,1.95)
+   fixture(x,-4.27,2.19,.87)
+   fixture(x,-3.04,.878,.878)
   }
   letters(6,F+1.78,-6.737,4.72,.79,'Ai港湾','#286a91')
  })
 }
-function bookcase(x,z,w,index){
- box(x,F+.04,z,w,2.345,.387,wood)
- const leaves=['a3483c','34727c','d5cbb8','374563','8c5746','d4b16a','697868','5778a4','d8d5c8']
- for(let shelf=0;shelf<6;shelf++){
-  const y=F+.12+shelf*.368
-  plane(x,y,z+.204,w-.09,.34,'493928')
-  for(let i=0;i<19;i++){
-   const k=index*47+shelf*7+i
-   if((k*13)%21<3)continue
-   plane(x+(i-9)*(w-.125)/19,y+.011,z+.223,(w-.125)/19-.012,.234+((k*17)%9)*.009,leaves[(k*13)%leaves.length])
+// The Academy's spring camp photographs show a pale reading wall with
+// alternating shelf widths, double-height planters and upholstered shells.
+// Its use here is illustrative. The photographs do not establish a floor.
+function shelfPlant(x,y,z){
+ pole(x,y,z,.072,.143,'efefed',9,.092)
+ pole(x,y+.143,z,.078,.005,'514538',9)
+ for(let i=0;i<9;i++){
+  const a=i*2.4,dx=Math.cos(a),dz=Math.sin(a),r=.121+.018*(i%4)
+  const h=.219+.03*((i*3)%5)
+  const o=[x,y+.141,z],p=[x+dx*r*.62,y+h,z+dz*r*.62]
+  const q=[x+dx*r,y+h-.021,z+dz*r]
+  for(const s of [-1,1]){
+   const v=[p[0]-s*dz*.035,p[1]+.018,p[2]+s*dx*.035]
+   const verts=[o,v,q,p],green=['52794c','3e6139','779058'][i%3]
+   face(verts,green);face(verts.reverse(),green)
   }
-  box(x,y,z+.22,w,.042,.1,oak)
  }
+}
+function bookcase(x,z,w,index){
+ const veneer='bf9e7e',shelf='d2b196'
+ const palette=['a44732','3c6576','e3d7c0','354968','aba8a1','c99556','5d7167','355087','d5ccb5','792d29']
+ const left=x-w/2,right=x+w/2
+ box(x,F+.024,z-.14,w,2.639,.055,veneer)
+ box(x,F+.024,z,w,.084,.345,veneer)
+ const sizes=index%2?[.515,.246,.402,.517,.51]:[.292,.433,.323,.572,.57]
+ let u=left
+ for(const [col,width] of sizes.entries()){
+  box(u+.012,F+.079,z,.024,2.585,.373,shelf)
+  const pocket=col===3&&index%3!==1,level=(index%2?2:3)
+  for(let j=0;j<=7;j++){
+   if(pocket&&j===level+1)continue
+   const y=F+.106+j*.362
+   box(u+width/2,y-.023,z,width,.023,.379,shelf)
+   if(j===7)continue
+   if(pocket&&j===level){
+    shelfPlant(u+width/2,y,z+.036)
+    continue
+   }
+   // Leave some shelves sparsely filled above the conversation area.
+   const id=47*index+13*col+7*j
+   const span=width-.084,capacity=Math.floor(span/.041),thickness=span/capacity
+   const n=index<2&&id%3!==0?Math.ceil(capacity*.48):capacity
+   for(let k=0;k<n;k++){
+    const seed=id+k*19,th=thickness-.004,h=.217+.012*(seed%9)
+    const l=u+.034+k*thickness,r=l+th
+    const lean=k>=n-2&&id%2?(n<capacity?.078:.025):0
+    const b=z+.142+.004*(seed%7)
+    face([[l,y,b],[r,y,b],[r+lean,y+h,b],[l+lean,y+h,b]],palette[seed%10])
+    if(j<5)face([[l+lean,y+h,b],[r+lean,y+h,b],[r+lean,y+h,z-.092],[l+lean,y+h,z-.092]],'d3c5ad')
+    if(k===0||lean&&k===n-2)face([[l,y,z-.092],[l,y,b],[l+lean,y+h,b],[l+lean,y+h,z-.092]],palette[seed%10])
+    if(k===n-1)face([[r,y,b],[r,y,z-.092],[r+lean,y+h,z-.092],[r+lean,y+h,b]],palette[seed%10])
+    if(!lean&&seed%3===1)plane(l+th/2,y+h*.79,b+.003,th*.8,.015,'e4decb')
+   }
+  }
+  u+=width
+ }
+ box(right-.012,F+.079,z,.024,2.585,.373,shelf)
+}
+// The two-tone upholstered modules and footstool in the interview photograph.
+// Sweep rounded corners through a small bevel at the top of each cushion.
+function lounge(){
+ function cushion(x,z,w,d,y,h,r,color){
+  const ring=(inset,height)=>Array.from({length:24},(_,i)=>{
+   const quadrant=Math.floor(i/6),a=(quadrant+i%6/5)*PI/2
+   return [x+(quadrant<2?1:-1)*(w/2-r)+(r-inset)*Math.sin(a),
+    F+y+height,z+([0,3].includes(quadrant)?1:-1)*(d/2-r)+(r-inset)*Math.cos(a)]
+  })
+  const bottom=ring(.016,0),side=ring(0,h-.053),top=ring(.034,h)
+  for(let i=0;i<top.length;i++){
+   const j=(i+1)%top.length
+   face([bottom[i],bottom[j],side[j],side[i]],color,'solid',undefined,null,[.68,.68,.95,.95])
+   face([side[i],side[j],top[j],top[i]],color)
+   face([top[i],top[j],[x,F+y+h,z]],color)
+  }
+ }
+ const linen='e0cdb6',amber='da8b2f'
+ for(const s of [-1,1])at(-6.73+s*1.045,-2.98,s*.25,()=>{
+  box(0,F+.021,0,1.71,.065,.654,'574841')
+  cushion(0,0,1.96,.891,.086,.389,.283,linen)
+  cushion(0,-.303,1.68,.271,.465,.382,.126,amber)
+  fixture(0,0,1.92,.868)
+ })
+ pole(-6.73,F+.021,-1.855,.26,.405,amber,24)
+ pole(-6.73,F+.426,-1.855,.26,.049,linen,24,.228)
+ fixture(-6.73,-1.855,.49,.49)
+}
+function readingCabinet(x){
+ // Pale cabinet with a white inset and counter at the end of the book wall.
+ const z=-6.449
+ box(x,F+.02,-6.705,2.19,2.64,.063,'f5f2ec')
+ for(const s of [-1,1]){
+  box(x+s*.549,F+.031,z,1.087,.798,.429,'d6bda3')
+  box(x+s*.549,F+1.827,z-.077,1.087,.836,.313,'d6bda3')
+  box(x-.586+s*.112,F+1.197,-6.628,.104,.298,.088,'eeeeed')
+  plane(x-.586+s*.112,F+1.29,-6.582,.012,.162,'67675e')
+ }
+ box(x,F+.829,z,2.19,.061,.482,'f5f1eb')
+ slab(x+.234,F+.892,z,.605,.324,'959ca2')
+ const tap=x+.234
+ pole(tap,F+.889,z-.19,.017,.269,'a7a8a5')
+ beam([tap,F+1.158,z-.19],[tap,F+1.158,z],.023,'a7a8a5')
+ pole(tap,F+1.093,z,.017,.069,'a7a8a5')
+ fixture(x,z,2.19,.482)
+}
+function readingSeat(x,z,a,tone){
+ at(x,z,a,()=>{
+  for(const i of [-1,1])for(const j of [-1,1]){
+   beam([i*.199,F+.021,j*.198],[i*.139,F+.444,j*.135],.028,'af825c','solid',.035)
+  }
+  pole(0,F+.431,0,.223,.071,tone,12,.243)
+  // Wrap the seat back round both sides and flare the upper rim slightly.
+  function station(i,r,y){
+   const t=i*.164
+   return [r*Math.sin(t),F+y+.068*Math.cos(t),r*Math.cos(t)]
+  }
+  for(let i=-9;i<9;i++){
+   const strip=(r,h,R,H,c)=>{
+    face([station(i,r,h),station(i+1,r,h),station(i+1,R,H),station(i,R,H)],c)
+   }
+   strip(.223,.419,.283,.787,tone)
+   strip(.251,.787,.197,.419,tone)
+   strip(.283,.787,.251,.787,tone)
+  }
+  for(let i of [-9,9]){
+   const cap=[station(i,.223,.419),station(i,.283,.787),station(i,.251,.787),station(i,.197,.419)]
+   face(i<0?cap:cap.reverse(),tone)
+  }
+ })
 }
 function readingRoom(){
  section('Sunken courtyard · 图书馆（位置估测）')
  at(...books.pose,()=>{
-  at(-.84,0,0,()=>frontage(18.88,6.82,[.28]))
+  at(-.84,0,0,()=>frontage(18.88,6.82,[.28],{reading:true}))
   // The D-facing stair also carries blue service-station lettering.
   harborSign()
   panel(-2.34,F+4.06,.367,5.51,.995,'图 书 馆','临时导览 · 位置估测','#405849')
-  for(let j=0;j<8;j++)bookcase((j-3.5)*2.24-.84,-6.43,2.19,j)
-  for(let j=0;j<6;j++){
-   const x=[-7.96,-5.53,-3.06,2.4,4.91,7.51][j]
-   table(x,-2.715,1.81,'809992')
-   pendant(x,-2.715)
+  for(let j=0;j<7;j++)bookcase((j-3.5)*2.24-.84,-6.54,2.19,j)
+  readingCabinet(7)
+  lounge()
+  for(const [i,x] of [-3.06,2.4,4.91,7.51].entries()){
+   const z=-2.715
+   pole(x,F+.021,z,.259,.036,'a98461',14)
+   pole(x,F+.057,z,.057,.702,'a58260',8)
+   pole(x,F+.759,z,.545,.039,'f2eee6',22)
+   for(let s of [-1,1])for(let t of [-1,1]){
+    readingSeat(x+s*.407,z+t*.579,Math.atan2(-s*.407,t*.579),(i+(s===t?0:1))%2?'8990a5':'d99330')
+   }
+   fixture(x,z,1.42,1.68)
    for(let s of [-1,1]){
-    const u=x+s*.461
-    box(u,F+.814,-2.666,.387,.036,.271,'f4efe0')
-    box(u,F+.852,-2.666,.011,.004,.272,'836045')
-    pole(u,F+.809,-2.44,.018,.343,'976b36',6)
-    box(u,F+1.144,-2.44,.453,.059,.11,'387475')
+    const u=x+s*.233
+    box(u,F+.8,z,.315,.022,.23,'e8e1d0')
+    box(u,F+.822,z,.006,.004,.231,'998c73')
    }
   }
-  fixture(-.84,-6.43,18.53,.41)
+  fixture(-.84,-6.54,18.53,.41)
  })
 }
 function dining(){
@@ -430,28 +604,63 @@ function dining(){
   }
  })
 }
+// One continuous cap avoids seams at the joins between overlapping strokes.
+// Draw the outline clockwise and any counter in the opposite direction.
+function raisedSign(x,y,front,back,outline,holes,color,edge){
+ const rings=[outline,...holes]
+ const vectors=rings.map(r=>r.map(([u,v])=>new Vector2(u,v)))
+ const points=rings.flat()
+ const point=([u,v],z)=>[x+u,y+v,z]
+ for(const tri of ShapeUtils.triangulateShape(vectors[0],vectors.slice(1))){
+  face(tri.map(i=>point(points[i],front)),color,'signStone')
+  face(tri.reverse().map(i=>point(points[i],back)),edge)
+ }
+ for(const ring of rings)for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length]
+  face([point(a,front),point(b,front),point(b,back),point(a,back)],edge)
+ }
+}
+function mapleSign(){
+ // The leaf hangs directly over the entrance beneath the crossing. Model the
+ // outline as a thin sign with red returns so it reads from the terrace too.
+ const right=[[0,.615],[.101,.441],[.21,.505],[.168,.212],[.324,.353],
+  [.351,.259],[.541,.309],[.493,.141],[.619,.086],[.39,-.132],
+  [.454,-.231],[.199,-.26],[.242,-.365],[.028,-.316],[.026,-.422]]
+ const leaf=right.concat(right.slice(1).reverse().map(([x,y])=>[-x,y]))
+ raisedSign(0,F+3.44,.389,.285,leaf,[],'e11b39','96142a')
+ for(const x of [-.19,.19])box(x,F+3.38,.187,.067,.129,.212,frame)
+ label(0,F+3.279,.395,.891,.411,(c,W,H)=>{
+  c.scale(W/300,H/140)
+  c.strokeStyle='#fff8ed';c.lineWidth=15;c.lineJoin='round';c.lineCap='round'
+  c.beginPath()
+  c.moveTo(12,49);c.bezierCurveTo(30,15,95,33,118,11)
+  c.moveTo(76,29);c.lineTo(43,120)
+  c.moveTo(99,61);c.bezierCurveTo(70,134,108,112,129,78)
+  c.moveTo(111,32);c.lineTo(108,38)
+  c.moveTo(138,57);c.lineTo(120,110)
+  c.bezierCurveTo(161,36,191,33,161,103)
+  c.bezierCurveTo(202,31,231,35,206,83)
+  c.bezierCurveTo(194,120,241,88,256,52)
+  c.bezierCurveTo(278,20,288,39,260,45)
+  c.bezierCurveTo(242,52,287,80,257,92)
+  c.bezierCurveTo(244,98,236,93,233,89)
+  c.stroke()
+ },480,224)
+ mats[decals.at(-1)].side=FrontSide
+ letters(0,F+2.821,.399,.92,.178,'天好咖啡','#fff5e5',false)
+}
 function cafe(){
  section('Sunken courtyard · Tims')
  at(...coffee.pose,()=>{
   frontage(8.56,5.19,[-1.11])
-  // Projecting box sign and a round window mark below the span.
-  box(-3.67,F+2.846,.626,.107,.142,1.317,frame)
-  box(-3.67,F+2.882,1.112,.883,.883,.883,'801328')
-  for(const a of [PI/2,-PI/2,0])at(-3.67,1.112,a,()=>{
-   label(0,F+2.903,.452,.851,.851,(c,W,H)=>{
-    c.fillStyle='#b21c2c';c.fillRect(0,0,W,H)
-    c.transform(1,0,-.24,1,.119*W,0)
-    text(c,'Tims',W*.5,H*.436,H*.379,'#fff5e9','Georgia',900,W*.953)
-    text(c,'天好咖啡',W*.5,H*.761,H*.123,'#ffffff')
-   },256,256)
-  })
-  label(-3.012,F+1.154,.051,.932,.932,(c,W,H)=>{
-   c.strokeStyle='#e9cda2';c.lineWidth=6
-   for(const r of [.453,.392]){c.beginPath();c.arc(W/2,H/2,H*r,0,PI*2);c.stroke()}
-   text(c,'Tims',W/2,H*.43,H*.253,'#f1e1be','Georgia',900,W*.7)
-   text(c,'COFFEE',W/2,H*.64,H*.092,'#f5dec1')
-  },256,256)
-  letters(0,F+3.146,.151,4.47,.641,'Tims 天好咖啡')
+  at(-1.11,0,0,mapleSign)
+  label(.738,F+1.196,.012,.686,.942,(c,W,H)=>{
+   c.strokeStyle='#ffe1a9';c.lineWidth=5
+   for(const r of [.469,.425]){c.beginPath();c.ellipse(W/2,H/2,W*r,H*r,0,0,PI*2);c.stroke()}
+   text(c,'Tims',W/2,H*.452,H*.218,'#ffe4ad','Georgia',900,W*.756)
+   text(c,'COFFEE',W/2,H*.656,H*.073,'#ffe4ad')
+   text(c,'✦',W/2,H*.232,H*.087,'#ffe4ad')
+  },224,308)
   serviceDesk(.13,-4.061,6.86,'985638')
   screen(-1.48,-4.03)
   for(let j=0;j<2;j++){
@@ -460,7 +669,8 @@ function cafe(){
    box(u,F+1.431,-4.077,1.19,.202,.789,'bcc1c1')
    for(let k of [-1,1]){
     pole(u+k*.266,F+1.274,-3.835,.033,.178,'946b52',6)
-    pole(u+k*.266,F+1.109,-3.835,.075,.141,'fff2d7',9,.085)
+    pole(u+k*.266,F+1.069,-3.835,.075,.141,'fff2d7',12,.085)
+    pole(u+k*.266,F+1.21,-3.835,.072,.004,'6e3924',12)
    }
   }
   for(let k=0;k<3;k++)panel(-2.18+k*2.245,F+1.869,-5.103,2.09,1.062,['Coffee','Bagels','Tea'][k],'Tims','#60272a')
@@ -577,16 +787,20 @@ function posters(){
  })
 }
 function landingSigns(){
- for(const [x,z,a] of [[...food(-5.8,0),.13],[-16.21,-65.53,-.022],[-12.93,-63.43,1.187]]){
+ const west=runs[1][0]
+ for(const [x,z,a,access] of [[...food(-5.8,0),.13,west],[-16.21,-65.53,-.022,lifts],[-12.93,-63.43,1.187,lifts]]){
+  const [u,v]=access(0,0)
+  const right=(u-x)*Math.cos(a)+(v-z)*Math.sin(a)>0
   at(x,z,a,()=>{
    box(0,.166,0,.824,1.036,.025,'20507d')
    for(const turn of [0,PI])at(0,0,turn,()=>label(0,.178,.023,.817,1.014,(c,W,H)=>{
     const g=c.createLinearGradient(0,0,0,H)
-    g.addColorStop(0,'#164176');g.addColorStop(.49,'#063c8a');g.addColorStop(1,'#80c4eb')
+    g.addColorStop(0,'#102f78');g.addColorStop(.56,'#093c93');g.addColorStop(1,'#a9dced')
     c.fillStyle=g;c.fillRect(0,0,W,H)
     text(c,'餐 厅',W*.5,H*.188,W*.203,'#fff')
     text(c,'DINING HALL',W*.5,H*.369,W*.099,'#fff')
-    text(c,'↘',W*.68,H*.696,W*.402,'#fff')
+    const pointRight=right===(turn===0)
+    text(c,pointRight?'↘':'↙',W*(pointRight?.695:.305),H*.672,W*.428,'#fff')
    },192,240))
   })
  }
@@ -613,32 +827,30 @@ function stairDisplay(){
  })
  // Four individually mounted cut-out letters along the stair cheek.
  // The reverse faces are plain white, the faces towards the lawn coloured.
- const strokes=[
-  [[-.43,.31,.43,.31,.21],[.43,-.31,-.43,-.31,.21],[-.29,-.26,.29,.26,.249]],
-  [[-.317,-.31,-.317,.31,.209],[-.41,.31,.414,.31,.213],[-.41,-.31,.413,-.31,.211],
-   [.311,-.311,.311,.053,.204],[.01,.047,.412,.047,.181]],
-  [[-.318,-.31,-.318,.31,.209],[-.41,.31,.414,.31,.213],[-.41,-.31,.414,-.31,.211]],
-  [[-.333,-.359,-.087,.374,.225],[.333,-.359,.087,.374,.225],[-.218,-.093,.218,-.093,.153],[-.19,.312,.19,.312,.19]]
+ const glyphs=[
+  [[-.41,.41],[.41,.41],[.41,.215],[-.064,-.195],[.41,-.195],[.41,-.41],[-.41,-.41],[-.41,-.214],[.063,.196],[-.41,.196]],
+  [[-.41,.41],[.41,.41],[.41,.205],[-.204,.205],[-.204,-.205],[.204,-.205],[.204,-.067],[.005,-.067],[.005,.112],[.41,.112],[.41,-.41],[-.41,-.41]],
+  [[-.41,.41],[.41,.41],[.41,.203],[-.202,.203],[-.202,-.204],[.41,-.204],[.41,-.41],[-.41,-.41]],
+  [[-.174,.41],[.174,.41],[.445,-.41],[.223,-.41],[.169,-.245],[-.169,-.245],[-.223,-.41],[-.445,-.41]]
  ]
+ const counter=[[-.112,-.06],[.112,-.06],[.027,.202],[-.027,.202]]
  at(...east(-10.29,-4.15),east.pose[2]+PI,()=>{
   for(let i=0;i<4;i++){
    const x=(i-1.5)*1.301
-   box(x,F+.019,0,1.136,.245,.62,'f1f1ef')
-   for(const [j,[a,b,c,d,w]] of strokes[i].entries()){
-    const L=Math.hypot(c-a,d-b),u=-(d-b)*w/(2*L),v=(c-a)*w/(2*L)
-    const outline=[[a-u,b-v],[c-u,d-v],[c+u,d+v],[a+u,b+v]]
-    const edge=z=>outline.map(([X,Y])=>[x+X,F+.677+Y,z])
-    const front=edge(.142+j*.004),back=edge(-.142-j*.004)
-    face(front,['8abe4f','227ac8','8547bb','f1ba38'][i],'solid',undefined,null,[1,.96,.91,.98])
-    for(let k=0;k<4;k++)face([front[k],back[k],back[(k+1)%4],front[(k+1)%4]],'eeeeea')
-    face(back.reverse(),'f6f6f3')
-   }
+   box(x,F+.009,-.079,1.136,.253,.491,'f1f1ef')
+   // White angled apron at the foot of each separate letter.
+   const l=x-.568,r=x+.568,base=F+.009,top=F+.262
+   face([[l,base,.395],[r,base,.395],[r,top,.166],[l,top,.166]],'f7f6f4')
+   face([[l,base,.166],[l,base,.395],[l,top,.166]],'edebe8')
+   face([[r,base,.395],[r,base,.166],[r,top,.166]],'edebe8')
+   raisedSign(x,F+.672,.142,-.142,glyphs[i],i===3?[counter]:[],
+    ['8ace43','398ade','a351bc','ffba24'][i],'f8f7f4')
   }
-  fixture(0,0,5.12,.64)
+  fixture(0,.036,5.12,.715)
  })
 }
 function bands(){
- const shades=['ede8df','fffbf0','eee8da','cec6b8','fcf7ec','f7f4ec','9c9a95','dededb','bcb9b4','f2efe7','d4d0c9','ebdfcc']
+ const shades=['edece7','fffefa','eeedea','d3d3d2','fcfaf3','f7f6f3','a6a7a9','dededb','c4c5c7','f2f1ed','d7d6d4','eae6e0']
  const nx=300,nz=68
  // Map one offset paving sample onto each aligned, long granite strip.
  // Vary the tone in a deterministic sequence independent of garden RNG.
@@ -647,19 +859,48 @@ function bands(){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
   const a=-54+i*.3,b=-84+j*.8,X=a+.3,Z=Math.min(b+.8,-30)
   const v=(seed>>>14)%16,u=((seed>>>6)%8-(v%2)*.5)/8
-  const t=v/16
+  // Canvas rows count downwards. Sample the matching row so the grout
+  // lands on the strip edge, never halfway across a single stone.
+  const t=(15-v)/16
   face([[a,F,Z],[X,F,Z],[X,F,b],[a,F,b]],shades[(seed>>>20)%shades.length],'pave',[u,t,u,t+.0625,u+.125,t+.0625,u+.125,t])
  }
- for(const z of [-66.29,-47.35,-44.57])slab(-9.04,F+.007,z,63.36,.051,'797773')
- for(const x of [-29.88,-13.02,-5.05,11.71,15.41])slab(x,F+.008,-57,.056,23.16,'817f79')
+ // Carry joints all the way to the walls, below the interior finishes.
+ for(const z of [-66.29,-47.35,-44.57])slab(-9,F+.007,z,89.95,.036,'828282')
+ for(const x of [-29.88,-13.02,-5.05,11.71,15.41])slab(x,F+.008,-57,.036,53.95,'828282')
+}
+function parasol(){
+ const rib=i=>[1.342*Math.sin(i*PI/4),F+2.157,1.342*Math.cos(i*PI/4)]
+ const hub=[0,F+2.588,0]
+ pole(0,F+.776,0,.023,1.866,'343435',10)
+ pole(0,F+2.638,0,.051,.063,'611d2c',10,.016)
+ for(let i=0;i<8;i++){
+  const a=rib(i),b=rib(i+1),p=[a[0],a[1]-.096,a[2]],q=[b[0],b[1]-.096,b[2]]
+  const tone=i%2?'ac1f3c':'b72440'
+  face([a,b,hub],tone)
+  face([b,a,hub],'812036')
+  face([p,q,b,a],tone)
+  face([q,p,a,b],'782234')
+  beam([0,hub[1]-.019,0],[a[0],a[1]-.021,a[2]],.014,'392e30')
+  beam([0,F+2.053,0],[a[0]*.44,F+2.377,a[2]*.44],.011,'493737')
+ }
 }
 function patio(){
  for(const z of [-3.61,-1.11,3.85]){
   const x=1.49
   pole(x,F,z,.226,.069,frame,12)
-  pole(x,F,z,.044,.73,frame,8)
-  pole(x,F+.735,z,.404,.05,'a97750',20)
-  for(const s of [-1,1])chair(x,z+.62*s,s,'786352')
+  pole(x,F,z,.044,.737,frame,8)
+  pole(x,F+.735,z,.404,.05,'3f3936',20)
+  if(Math.abs(z)>3)at(x,z,0,parasol)
+  for(const s of [-1,1]){
+   const Z=z+.648*s
+   for(const t of [-1,1])for(const k of [-1,1]){
+    const leg=[x+t*.192,F,Z+k*.197]
+    beam(leg,[x+t*.177,F+.432,Z+k*.173],.019,'34383a')
+    if(k===s)beam([x+t*.177,F+.43,Z+s*.173],[x+t*.177,F+.825,Z+s*.232],.017,'34383a')
+   }
+   for(let k=0;k<4;k++)box(x,F+.424,Z+(k-1.5)*.102,.416,.036,.093,'464343')
+   for(let k=0;k<3;k++)box(x,F+.62+k*.073,Z+s*(.203+k*.011),.393,.057,.026,'3e4041')
+  }
   fixture(x,z,.79,1.78)
  }
 }
@@ -674,7 +915,7 @@ export function lowerCourt(railing){
  at(...lifts.pose,()=>at(-liftRun,0,0,()=>escalators(liftRun,-F,'b1',F,0)))
  plinth([-41.36,-70.41],[-24.22,-69.12])
  plinth([-10.56,-75.44],[11.62,-78.76])
- plinth([11.62,-78.76],hall(-10.28,0))
+ plinth([11.62,-78.76],hall(-10.28,0),true)
  plinth(east(-14.51,4.65),[-3.57,-34.7])
  plinth([-3.57,-34.7],food(-14.54,-.87))
  for(const bed of lawns)island(...bed)

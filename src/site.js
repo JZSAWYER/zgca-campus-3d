@@ -34,7 +34,7 @@ function gate(){
     let g=c.createLinearGradient(24,0,w,h);g.addColorStop(0,'#182561');g.addColorStop(.72,'#3c61c3');g.addColorStop(1,'#af8bb8')
     c.fillStyle=g;c.fillRect(0,0,w,h)
     c.drawImage(marks.a,57,55,142,142)
-    text(c,s===1?'C5-1':'C5-2',w/2,388,68,'#ffffff')
+    text(c,s===1?'C5-1':'C9-1',w/2,388,68,'#ffffff')
     c.drawImage(marks.academy,18,464,w-36,(w-36)*marks.academy.height/marks.academy.width)
     text(c,s===1?'→':'←',w/2,647,81,'#ffffff')
    },256,900)
@@ -75,19 +75,52 @@ function railing(x,z,w,y=0,art=false,red=false){
  }
  if(art){
   label(x,y+.16,z+.023,w,1.01,(c,W,H)=>{
-   const palette=['#163781','#177aca','#fcbb15','#1d9f55','#d7335d','#6b2981','#fa7826']
-   for(let i=0;i<13;i++){
-    let x=(i+.4)*W/13,r=52+Math.sin(i*17)*35
-    for(let j=0;j<2;j++){
-     c.lineWidth=22;c.strokeStyle=palette[(i*3+j)%7];c.beginPath();c.arc(x,H+2,r+j*22,PI,2*PI);c.stroke()
+   // The film faces the walkway. The courtyard sees the back of it.
+   // Draw in centimetres to keep the motifs in scale on unequal spans.
+   const L=w*100,blue='#134188',teal='#007780',violet='#61216f'
+   c.translate(W,0);c.scale(-W/L,H/101)
+   function arc(x,y,r,a,b,color,d){
+    c.beginPath();c.lineWidth=d;c.strokeStyle=color
+    c.arc(x,y,r,PI*a,PI*b);c.stroke()
+   }
+   const motifs=Math.max(1,Math.round((L-140)/510))
+   const repeat=(L-140)/motifs
+   for(let i=0;i<motifs;i++){
+    c.save();c.translate(70+i*repeat,0);c.scale(repeat/510,1)
+    arc(47,102,20,1,2,'#136aa3',11)
+    arc(0,102,21,1.5,2,blue,40)
+    arc(98,-1,25,0,1,blue,13)
+    arc(66,-1,17,.5,1,teal,12)
+    arc(211,102,34,1,2,violet,14)
+    c.beginPath();c.lineWidth=14;c.strokeStyle='#b2244c'
+    c.moveTo(237,80);c.bezierCurveTo(272,111,278,51,311,79);c.stroke()
+    arc(338,101,22,1.5,2,'#dd762b',14)
+    c.fillStyle='#dd762b';c.fillRect(309,72,30,14)
+    arc(384,-2,16,0,1,blue,26)
+    arc(354,-2,18,.5,1,teal,13)
+    arc(437,101,18,1,1.5,'#efb422',13)
+    arc(459,83,24,1,2,'#efb422',13)
+    arc(483,101,18,1.5,2,'#efb422',13)
+    c.restore()
+   }
+   // Use only the legible fragments on the photographed balustrade.
+   const words=['敢为人先','立己达人','协同攻关','胸怀祖国','服务人民','朝气蓬勃','体魄强健']
+   const count=Math.max(1,Math.round((L-140)/172)),step=repeat*motifs/count
+   for(let i=0;i<count;i++){
+    const x=70+i*step
+    for(let j=0;j<8;j++){
+     const t=(j+.5)/8
+     c.save();c.translate(x+t*step,40-16*Math.cos(t*2*PI))
+     c.rotate(Math.atan(32*PI*Math.sin(t*2*PI)/step))
+     text(c,words[(i*2+Math.floor(j/4))%words.length][j%4],0,0,12,'#ffffff')
+     c.restore()
+    }
+    if(i){
+     c.fillStyle='#ffffff';c.fillRect(x-7,23,14,1.8)
+     for(const s of [-7,6])c.fillRect(x+s,21,1.1,6)
     }
    }
-   let str='求真求实　敢为人先　立己达人　胸怀祖国　服务人民　脚踏实地　体魄强健　长成主义　予人为功　自强不息　厚德载物　'
-   for(let i=0;i<str.length;i++){
-    let x=(i+.45)*W/str.length
-    text(c,str[i],x,101+Math.sin(x*.0053)*41,39,'white')
-   }
-  },4096,234)
+  },Math.min(4096,Math.ceil(w*245)),248)
  }
 }
 export function bridge(a,b,w=4.26,y=0,red=false,track=false){

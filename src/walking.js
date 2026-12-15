@@ -1,3 +1,5 @@
+import {joyFloor} from './joyPlan.js'
+import {dFloor} from './dPlan.js'
 import {teaLevel} from './teaDeck.js'
 import {northVoid,inLowerShop} from './lowerNorth.js'
 import {floorY,inBasement,openToSky} from './courtPlan.js'
@@ -35,6 +37,8 @@ export function ground(x,z,feet=100){
  if(inBasement(x,z)){
   if(feet<-.6||openToSky(x,z))floor=floorY
  }else if(inNorthCourt(x,z))floor=-4.65
+ else if(x < -220)floor=dFloor(x,z,feet)
+ else if(x>240)floor=joyFloor(x,z)
  if(feet>=8.72&&teaLevel(x,z))floor=9.305
  for(const p of paths){
   let [a,b]=local(p,x,z)

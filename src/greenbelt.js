@@ -1,3 +1,4 @@
+import {onRoad} from './streetGrid.js'
 import {at,section,span,slab,face,box,poly,pole,beam,tau,tint,obstacles,to} from './geometry.js'
 import {tree,bench,shade} from './garden.js'
 
@@ -41,55 +42,10 @@ function onPath(x,z){
   return (x-a-dx*t)**2+(z-b-dz*t)**2 < (w+1.72)**2
  })
 }
-function avenue(points,w,y){
- const a=w/2
- ribbon(points,-a-1.73,a+1.73,y-.018,'b9b4a7','pave')
- ribbon(points,-a,a,y,'aeaeb0','road')
- ribbon(points,-.11,.11,y+.009,'e7c56e')
- if(w>19)ribbon(points,-.67,.67,y+.014,'96a764','lawn')
- for(const s of [-1,1]){
-  const side=s*(a-.43)
-  ribbon(points,side-.065,side+.065,y+.012,'f1ebd6')
- }
- points.slice(1).forEach((q,i)=>span(points[i],q,L=>{
-  for(let x=3-L/2;x<L/2-1.6;x+=6){
-   for(let s of [-1,1])slab(x,y+.014,s*w*.256,2.47,.122,'f6f1df')
-  }
- }))
-}
-function crossing(x,z,angle,w){
- at(x,z,angle,()=>{
-  slab(0,.092,0,4.8,w,'b3b0b0','road',8)
-  const count=Math.floor(w/.93)
-  for(let i=0;i<count;i++)slab(0,.106,(i-(count-1)/2)*.93,3.7,.42,'e4e3de')
-  for(const side of [-1,1])slab(-side*2.81,.101,side*w/4,.21,w/2-.39,'f9f4e0')
- })
-}
-function traffic(){
- section('West · streets')
- avenue([[-512,-245],[-696,-245],[-823,-225],[-1180,-160]],24,.053)
- avenue([[312,-245],[524,-245],[740,-242],[1170,-177]],24,.054)
- avenue([[280,-119],[284,-147],[292,-191],[294,-244]],21,.062)
- avenue([[-501,53],[-501,254],[-475,518],[-468,844]],20,.051)
- avenue([[-501,52],[-536,52]],12,.056)
- avenue([[-535,121],[-536,52],[-539,-89],[-542,-245]],12,.055)
- avenue([[-697,-245],[-690,106],[-682,121],[-535,121],[-501,121]],10,.058)
- avenue([[529,-57],[529,-245]],16,.052)
- for(let [x,z,w,d] of [[-501,-245,21,23],[-135,-245,17,22],[294,-245,22,23],[-500,52,20,20],[529,-245,17,23]]){
-  slab(x,.08,z,w,d,'adaeb0','road',8)
- }
- for(let x of [-501,-135,294,529]){
-  crossing(x,-226,Math.PI/2,x===-135?16:19)
-  crossing(x+17,-245,0,23.7)
- }
- crossing(-501,34,Math.PI/2,19.7)
- crossing(-462,51.3,Math.PI/2,20.8)
- crossing(-175,51.5,Math.PI/2,20.8)
-}
-
 // Distant shelterbelts use crossed, inclined leaf clusters with a shared atlas.
 // Only the trees nearest to the grounds use full botanical assets in Blender.
 function copse(x,z,h,y=0){
+ if(onRoad(...to(x,z),.75))return
  const c=choose(leaves),a=rand()*tau
  for(let j=0;j<5;j++){
   const ang=a+j*1.97,dx=Math.cos(ang),dz=Math.sin(ang),r=(.33+.13*rand())*h
@@ -242,7 +198,7 @@ function basketball(x,z,a){
 function westGarden(){
  section('West · recreation')
  basketball(-170.42,-174.21,1.33)
- basketball(-191.1,-176.2,1.33+Math.PI)
+ basketball(-197.4,-175.2,1.33+Math.PI)
  trail([[-143,-176],[-157,-166],[-162,-159],[-188,-160],[-218,-172],[-246,-205],[-276,-225]],3.38,.052)
  trail([[-184,-161],[-183,-142],[-171,-123],[-163,-107]],3.74,.053)
  trail([[-185,-189],[-195,-199],[-248,-218],[-278,-225],[-305,-233]],2.9,.052)
@@ -254,50 +210,17 @@ function westGarden(){
   [-80,-211,58,19,.18,11],[-12,-199,46,15,-.31,8],[55,-206,66,21,-.26,11],
   [127,-193,76,18,.17,11],[198,-176,61,21,.21,10],[250,-197,29,49,.47,8]
  ])planting(...args,args[0]>-235&&args[0]<-146)
- trail([[-118,-217],[-80,-192],[-42,-181],[11,-182],[68,-194],[141,-172],[224,-160],[278,-164]],3.32,.058)
- trail([[-82,-191],[-47,-220],[72,-220],[162,-205],[249,-221],[280,-202]],2.26,.06)
- for(let i=0;i<25;i++){
-  const x=-92+14.3*i
-  plant(x,-225+rand()*3,7.4+rand()*5,.02,i%7===0)
- }
+
 }
 function dGarden(){
  section('D · approach')
- // Continue the striped walk to the foot crossing and line the plaza with trees.
- const gate=[[-416,-6],[-453,27],[-462,42]]
- trail(gate,17.6,.079,'ddd9cd')
- for(let t=-4;t<=4;t++)ribbon(gate,t*1.65-.41,t*1.65+.41,.091,t%2?'c0bcae':'9d9b96','pave',5.5)
- for(let i=0;i<6;i++){
-  const x=-424-i*6,z=.5+i*5.36
-  for(let s of [-1,1])plant(x+s*7.35,z+s*8.05,6.5+rand()*2.8)
- }
- const promenade=[[-370,28],[-323,32],[-261,21],[-221,18],[-176,19],[-175,42]]
- trail(promenade,5.2,.068)
- trail([[-364,28],[-397,21],[-422,20],[-442,18]],3.4,.057)
- trail([[-470,-110],[-482,-73],[-475,-31],[-452,27]],3.64,.06)
- trail([[-212,18],[-211,-4]],4.19,.065)
- trail([[-176,19],[-161,19],[-161,42]],4.2,.067)
- trail([[-321,32],[-321,42]],4.19,.065)
- for(const p of [
-  [-183,3,45,26,-.03,8],[-234,3,43,20,-.17,7],[-272,12,27,9,-.16,4],
-  [-205,31,42,10,.02,6],[-259,32,53,8,-.07,7],[-405,8,19,12,-.04,4],
-  [-400,31,38,10,.04,5],[-470,1,28,11,.77,5],[-461,-43,45,22,.82,8],
-  [-480,-85,11,49,-.11,6]
- ])planting(...p,true)
- for(let i=0;i<6;i++)bench(-197-18*i,21.61+Math.max(0,i-3)*1.83,.045)
- // Tree belts in the open strip across the road. Leave the residential drives clear.
- trail([[-462,61],[-453,92],[-412,117],[-401,154],[-373,209],[-358,263],[-365,323]],4.35,.074)
- trail([[-493,162],[-438,168],[-401,154],[-371,148],[-331,128]],3.64,.071)
- trail([[-494,230],[-419,228],[-373,209],[-297,203],[-247,237]],3.4,.071)
- trail([[-284,61],[-245,124],[-214,162],[-177,160],[-124,186]],4.2,.061)
- trail([[-245,124],[-218,99],[-204,63]],3.4,.064)
- for(const p of [
-  [-424,84,61,20,.24,11],[-473,125,17,67,.12,10],[-430,143,28,21,.74,7],
-  [-366,109,31,73,-.45,15],[-342,175,58,29,.19,10],[-413,196,56,27,-.45,11],
-  [-453,210,58,21,.16,10],[-300,228,31,12,.32,8],[-279,160,34,73,-.58,17],
-  [-211,134,38,21,.34,9],[-193,85,12,30,.48,6],[-309,80,48,20,.25,10],
-  [-165,189,49,15,.06,6],[-477,70,20,8,-.1,4]
- ])planting(...p,false)
+ // The entrance forecourt sits beside the reflecting pool. The eastern
+ // path stays inside the curve, connecting to the three pavilions.
+ trail([[-352,38],[-319,32],[-267,23],[-211,9],[-177,10]],4.15,.062)
+ trail([[-212,9],[-211,-4]],3.5,.064)
+ trail([[-176,10],[-161,9],[-161,17]],3.4,.065)
+ for(let args of [[-263,10,37,10,-.25,8],[-342,22,35,11,-.25,5],[-176,-5,28,9,.13,6]])planting(...args,true)
+
 }
 function outerOrchards(){
  section('West · groves')
@@ -313,20 +236,7 @@ function outerOrchards(){
   [-307,346,47,82,1,13],[-295,454,126,83,1,18],[-427,432,54,84,.1,12],
   [-170,460,87,104,.6,21],[-40,521,122,38,.12,14],[141,530,225,65,.12,23]
  ])planting(...spec)
- // A narrow verge beyond the perimeter road. Access to the residential rows remains open.
- for(let i=0;i<40;i++){
-  const z=i*7.5-224
-  if(Math.abs(z-52)>11)copse(-521+1.6*rand(),z,6+rand()*4)
- }
- for(let x=-758;x<760;x+=10+rand()*7.3){
-  if(x>-513&&x<301||Math.abs(x-529)<16||Math.abs(x+697)<16||Math.abs(x+542)<10)continue
-  const bend=x<-696?(-x-696)*.151:x>524?(x-524)*.016:0
-  for(const s of [-1,1])copse(x,-245+bend+s*16.2,8.5+rand()*4.1)
- }
- for(let j=0;j<22;j++){
-  const z=-213+j*6.7
-  for(const s of [-1,1])copse(529+s*12.5,z,7+rand()*5)
- }
+
 }
 export function greenbelt(){
  seed=2603
@@ -334,7 +244,7 @@ export function greenbelt(){
  horizon()
  farms()
  canal()
- traffic()
+
  westGarden()
  dGarden()
  outerOrchards()

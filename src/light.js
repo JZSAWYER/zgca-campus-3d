@@ -290,7 +290,7 @@ export function materials(leaves){
  vec3 i=normalize(wp-cameraPosition),r=reflect(i,wn);
  float f=1.-max(0.,dot(-i,wn));
  float a=hash(floor(wp.xz*.33)+floor(wp.y/4.3)*11.);
- float bow=.0054*sin(2.8*(wp.x+wp.z)+a*2.)+.0024*cos(wp.y*1.65);
+ float bow=.00195*sin(2.8*(wp.x+wp.z)+a*2.)+.00087*cos(wp.y*1.65);
  vec3 rd=normalize(r+vec3(bow,-.028+bow,0.));
  vec3 refl;
  if(wp.x>256.&&wp.z>0.)refl=textureCube(plaza,rd).rgb;

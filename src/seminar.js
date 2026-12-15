@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {at,section,box,plane,pole,face,beam,slab,block,path,label,text,canvas,mats,PI,tau} from './geometry.js'
 import {shade} from './garden.js'
+import {academy,ceilingUnit} from './academy.js'
 
 // Interior studies after the Academy's two films. The floor plan is illustrative.
 // The aisle meets the angled C7 vestibule in courtWings.js at (8, -84).
@@ -38,7 +39,8 @@ function materials(){
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
    const k=(j*W+i)*4,alt=((i>>6)+(j>>6))%2
    const weave=alt?i:j
-   const v=204+Math.sin(weave*2.7)*5+Math.sin(weave*.8)*4+noise()*43+alt*6
+   const v=207+Math.sin(weave*2.7)*6+Math.sin(weave*.8)*4+noise()*39+alt*7
+    +Math.sin((alt?j:i)*.42+Math.sin(weave*.37))*5
    im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255
   }
   c.putImageData(im,0,0)
@@ -67,12 +69,18 @@ function seat(x,z,angle=0,office=false){
  at(x,z,angle,()=>{
   const c=office?'343b43':'252b33'
   B(0,.448,0,.482,.086,.456,c)
-  B(0,.128,0,.066,.321,.068,black)
   shade(0,.043,.89,.021,.862)
-  for(const t of [0,PI/2])at(0,0,t,()=>{
-   B(0,.078,0,.527,.052,.044,'454b52')
-   for(const s of [-1,1])beam([s*.229,.033,0],[s*.229,.085,0],.044,'21262d',room)
-  })
+  if(office){
+   B(0,.128,0,.066,.321,.068,black)
+   for(const t of [0,PI/2])at(0,0,t,()=>{
+    B(0,.078,0,.527,.052,.044,'454b52')
+    for(const s of [-1,1])beam([s*.229,.033,0],[s*.229,.085,0],.044,'21262d',room)
+   })
+   B(0,.913,.271,.051,.165,.046,black)
+   B(0,1.038,.261,.337,.145,.078,'222832')
+  }else for(const s of [-1,1])for(const t of [-1,1]){
+   beam([s*.215,.04,t*.189],[s*.215,.476,-t*.139],.021,'202331',room)
+  }
   // Curved, reclined mesh back with clipped shoulders and a tubular surround.
   const side=[[.207,.46,.184],[.244,.87,.25],[.199,.942,.25]]
   for(let i=0;i<2;i++){
@@ -96,15 +104,20 @@ function frontStage(){
  for(let i=-11;i<=11;i++)slab(.9*i,.345,-6.2,.008,1.87,'d7b887',room)
  for(let i=-10;i<=10;i++)B(i*.967,.35,-7.135,.96,3.722,.109,i%2?'c6b9a6':'cabeab')
  for(const i of [-1,0,1]){
-  const w=i?3.52:6.12,h=w*9/16,y=i?1.14:.47,x=i*8
+  const w=i?3.903:6.12,h=w*9/16,y=3.912-h,x=i*8
   B(x,y-.078,-7.002,w+.29,h+.155,.105,black)
   plane(x,y,-6.943,w,h,white,slide)
  }
  for(const x of [-5.2,5.2]){
   B(x,3.205,-6.855,.616,.405,.39,black)
   plane(x,3.24,-6.656,.54,.331,'161b20',room)
-  B(x,.045,-4.916,.663,.35,.49,'202329')
-  plane(x,.075,-4.665,.588,.24,'15181c',room)
+  B(x,.045,-4.916,.663,.135,.49,'202329')
+  B(x,.176,-5.093,.659,.197,.129,'22262d')
+  const a=[x-.331,.374,-5.034],b=[x+.331,.374,-5.034]
+  const c=[x+.331,.178,-4.67],d=[x-.331,.178,-4.67]
+  face([d,c,b,a],'15181c',room)
+  face([a,[a[0],.179,b[2]],d],'22262d',room)
+  face([c,[b[0],.179,b[2]],b],'22262d',room)
   stop(x,-4.916,.663,.49)
  }
  // A blue lectern with two gooseneck microphones.
@@ -128,17 +141,21 @@ function frontStage(){
 function lecture(){
  // The chamfered outer wall shortens the stage and rear return. The
  // original aisle and seating positions remain fixed.
- slab(-.8,.035,.9,20.62,16.36,'949ba7',carpet,2.42)
+ slab(-.8,.035,.9,20.62,16.36,'a5a49e',carpet,2.12)
  at(-.8,0,0,frontStage)
  for(let j=0;j<6;j++)for(const s of [-1,1]){
   const x=s*4.885,z=-3.576+1.728*j
   stop(x,z+.31,7.64,1.239,1.16)
   shade(x,z+.32,1.98,.023,8.91)
-  B(x,.21,z-.186,7.533,.552,.049,'c4c7c6')
-  for(let k=-1;k<=1;k++)B(x+k*2.537,.737,z,2.522,.061,.631,'f1eadb')
-  for(let k=0;k<4;k++){
-   B(x+(k-1.5)*2.473,.034,z,.062,.707,.345,steel)
-   B(x+(k-1.5)*2.473,.04,z,.096,.063,.583,'57626c')
+  for(let k=-1;k<=1;k++){
+   const u=x+k*2.537
+   B(u,.223,z-.186,2.438,.514,.042,'d1d6d8')
+   B(u,.743,z,2.522,.055,.631,'f7f5ee')
+   for(const side of [-1,1])for(const s of [-1,1]){
+    const v=u+side*1.168
+    beam([v,.114,z+s*.259],[v,.741,z-s*.119],.041,'e8edf0',room)
+    B(v,.038,z+s*.259,.075,.083,.076,'525c66')
+   }
   }
   for(let i=-3;i<=3;i++){
    const u=x+i*1.06
@@ -160,22 +177,23 @@ function lecture(){
   B(-.8,4.01,z,20.52,.16,j%2?1.144:1.061,'f4f5f4')
   if(j%2)led(-.8,3.977,z,20.26,.039,.115)
   else{
-   B(-.8,4.027,z+.569,20.4,.08,.122,'262c32')
-   for(let i=-4;i<=4;i++)B(i*2.27,3.987,z+.57,.138,.051,.087,'9c9b95')
+   B(-.8,3.996,z+.569,20.4,.08,.148,'262c32')
+   for(let i=-4;i<=4;i++)ceilingUnit(i*2.27,3.991,z+.57,.119)
+   if(j%4===2)for(const x of [-7.85,-3.64,3.64,7.85])ceilingUnit(x,4.003,z-.04,.72,.278,2)
   }
  }
- for(let x of [-6.37,6.37])B(x,3.876,.9,.249,.165,16.2,'e9e8e6')
+ for(let x of [-6.37,6.37])B(x,3.963,1.141,.249,.165,15.718,'e9e8e6')
  for(let j=0;j<14;j++)W(9.483,.04,(j-6.5)*1.16+.9,.064,3.958,1.149,j%3?'cea87f':'cb9f75')
 }
-function foliage(x,z){
- B(x,.04,z,.718,.541,.718,'f2f2ef')
- slab(x,.583,z,.624,.624,'524b3c',room)
- shade(x,z,1.21,.026)
- stop(x,z,.73,.73,1.51)
+function foliage(x,z,y=0){
+ B(x,y+.04,z,.718,.541,.718,'f2f2ef')
+ slab(x,y+.583,z,.624,.624,'524b3c',room)
+ shade(x,z,1.21,y+.026)
+ stop(x,z,.73,.73,y+1.51)
  for(let i=0;i<19;i++){
-  const a=i*2.39996,k=Math.cos(a),l=Math.sin(a),h=1.49-i*.034,r=.219+i*.016
+  const a=i*2.39996,k=Math.cos(a),l=Math.sin(a),h=y+1.49-i*.034,r=.219+i*.016
   const mid=[k*r*.61,h,l*r*.61],edge=[k*r,h-.138,l*r],low=[0,h-.237,0]
-  beam([x,.57,z],[x+mid[0],h,z+mid[2]],.014,'50764b',room,.009)
+  beam([x,y+.57,z],[x+mid[0],h,z+mid[2]],.014,'50764b',room,.009)
   for(let j of [-1,1]){
    const p=[mid[0]+l*.091*j,h-.077,mid[2]-k*.091*j]
    const vertices=[low,mid,edge,p].map(([u,y,v])=>[x+u,y,z+v])
@@ -262,7 +280,7 @@ function studio(){
   for(let s of [-1,1])B(x+s*3.379,3.321,z,.012,.886,.012,'697583')
  }
  // Recessed blue-backed shelving between the column bays.
- for(let z of [-6.448,-15.84])at(8.91,z,PI/2,()=>{
+ for(let z of [-5.958,-15.84])at(8.91,z,PI/2,()=>{
   stop(0,.18,5.763,.457,2.66)
   B(0,.041,0,5.762,2.671,.17,'356493')
   for(let i=0;i<=6;i++){
@@ -316,7 +334,7 @@ function passage(){
  for(let x of [-1.35,1.35])B(x,3.37,-2.197,.027,.823,.027,steel)
  label(0,2.865,-2.124,3.373,.483,(c,W,H)=>{
   text(c,'←  报告厅',W*.231,H*.504,59,'#ffffff')
-  text(c,'共享研讨区  →',W*.729,H*.504,59,'#ffffff')
+  text(c,'共享学习区  →',W*.729,H*.504,59,'#ffffff')
   c.fillStyle='#95b3d3';c.fillRect(W*.485,H*.185,2,H*.63)
  },1024,146)
 }
@@ -328,12 +346,13 @@ export function seminar(){
   B(.9,.027,-20.8,39.56,4.23,.177,'e5e5e1')
   B(.9,.038,-20.693,39.46,.117,.086,'75726e')
   stop(.9,-20.8,39.56,.177,4.23)
-  for(const s of [-1,1]){
-   B(.9+s*19.7,.027,-10.395,.213,4.212,20.79,s<0?'b8ac9a':'d9e0e6')
-   stop(.9+s*19.7,-10.395,.213,20.79,4.21)
+  for(const [x,l,r] of [[-18.8,-20.79,0],[20.6,-20.79,-11],[20.6,-8.95,0]]){
+   B(x,.027,(l+r)/2,.213,4.212,r-l,x<0?'b8ac9a':'d9e0e6')
+   stop(x,(l+r)/2,.213,r-l,4.21)
   }
   passage()
   at(-11.38,-11.2,-PI/2,lecture)
   at(11.38,0,0,studio)
  })
+ academy(foliage)
 }

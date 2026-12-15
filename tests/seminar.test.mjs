@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {Ray,Vector3} from 'three'
 import './setup.mjs'
 import {ground,hit} from '../src/walking.js'
 import {batches} from '../src/geometry.js'
@@ -80,5 +81,39 @@ test('C7 and C8 entrance views are on unobstructed outdoor paving',()=>{
   assert.ok(!contains(plan,x,z),id+' view is inside the building')
   assert.ok(!hit(x,z,y),id+' view is obstructed')
   assert.equal(ground(x,z,.01),0,id+' view is above a cutout')
+ }
+})
+
+// Shoot from the fixed glass line to the middle of each tilted sash.
+// A projecting aluminium fin or a stone panel in this swept space makes
+// the opening impossible, even though no pedestrian collision is involved.
+test('Top-hung windows clear the cladding and the copper fins',()=>{
+ const ray=new Ray(),a=new Vector3(),b=new Vector3(),c=new Vector3(),point=new Vector3()
+ for(const id of ['C5-1','C9','C7 · court','C8 · court']){
+  const glass=batches.get(id+'|glass'),solid=batches.get(id+'|solid')
+  let tested=0
+  for(let i=0;i<glass.i.length;i+=6){
+   const offset=glass.i[i]*3
+   if(Math.abs(glass.n[offset+1])<.1||Math.abs(glass.n[offset+1])>.4)continue
+   const corner=j=>new Vector3().fromArray(glass.p,3*glass.i[i+j])
+   const centre=corner(0).lerp(corner(2),.5)
+   const across=corner(1).sub(corner(0))
+   const normal=new Vector3().fromArray(glass.n,offset)
+   normal.y=0
+   normal.normalize()
+   for(const t of [-.45,0,.45]){
+    ray.set(centre.clone().addScaledVector(across,t).addScaledVector(normal,-.207),normal)
+    for(let j=0;j<solid.i.length;j+=3){
+     a.fromArray(solid.p,3*solid.i[j])
+     b.fromArray(solid.p,3*solid.i[j+1])
+     c.fromArray(solid.p,3*solid.i[j+2])
+     if(Math.max(a.y,b.y,c.y)<centre.y||Math.min(a.y,b.y,c.y)>centre.y)continue
+     if(ray.intersectTriangle(a,b,c,false,point)&&point.distanceTo(ray.origin)<.216)
+      assert.fail(id+' obstructed sash at '+centre.toArray().join(', '))
+    }
+   }
+   tested++
+  }
+  assert.ok(tested>0,id+' is missing its opening sashes')
  }
 })

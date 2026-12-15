@@ -1,3 +1,7 @@
+import {prepareViewer} from './viewerGeometry.js'
+import {avenues} from './streetGrid.js'
+import {joyVoid} from './joyPlan.js'
+import {dVoids} from './dPlan.js'
 import {floorPlan} from './directory.js'
 import {escalator} from './grandStair.js'
 import {bakeCourts} from './indirect.js'
@@ -44,8 +48,8 @@ const spots=[
  ['彩绘连桥','pin','bridge',[-3.47,1.7,-39.88],[-11.8,1.48,-61.7],64],
  ['C5 下沉广场','garden','court',[7.75,-3.54,-45.51],[-7.5,-1.34,-54.22],62,'C5 · B1','庭院 底商'],
  ['C 区连廊','bridge','skywalk',[85.9,11.03,-29.6],[116,11,13],44],
- ['楼前长街','gate','avenue',[76,8.76,14.68],[37,7.8,-3.9],62],
- ['西侧球场','pin','field',[-64,5,-143],[-40,.45,-157],61],
+ ['楼前长街','gate','avenue',[75,12.4,16],[37,7.8,-3.9],62],
+ ['西侧足球场','air','field',[-72.54,19,-131.76],[-56,0,-165],52,'西侧公园','运动 球场 足球'],
  ['两院名牌','pin','sign',[-2.9,1.4,11.24],[0,1.41,4.5],48],
  ['C2 北庭','garden','c2',[79,12.3,-65],[120,8,-92],58],
  ['C3 内街','door','c3',[174,4,-55],[145,10,-62],59],
@@ -55,7 +59,7 @@ const spots=[
  ['D 区连廊','bridge','dwalk',[-228.28,11.02,-149.08],[-273.24,11.7,-170.4],52],
  ["D 区鸟瞰", "air", "dair", [-494, 142, 16], [-312, 0, -100], 58],
  ['两区全景','air','park',[-93,300,345],[-107,1,-78],44],
- ['双檐主入口','door','joy',[510,2.2,113],[459,14,117],57],
+ ['双檐主入口','door','joy',[484.3,1.76,107.8],[459,12.85,117],70],
  ['大悦城鸟瞰','air','joyair',[181,126,245],[360,2,110],56],
  ['迎风三旗','pin','flags',[5.1,8.1,13.27],[1.3,13.6,2.2],26],
  ['学院广场','gate','square',[9.0,1.88,24.75],[0,7.99,-3],61],
@@ -69,11 +73,11 @@ const spots=[
 ]
 const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id)).filter(i=>i>=0)
 const groups=[
- ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
- ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
- ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
- ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
- ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan terrace pool gym salon binghun')
+ ids('park dwalk skywalk mallwalk stores entry d5hall hall5301 c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
+ ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand quanhui ride landing courtplan courtsteps vista northplan northside pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle hall5301 c7 assembly lecture studio c8 lounge posters meetup avenue field pitch sign c1 c2 c3'),
+ ids('d5 d5hall d5stage d5gate d5water d5aisi d5court dwalk dair d1 d2 dglass d3 d3hall d3stage d4 d6 d7 d8 d9'),
+ ids('stores mallwalk fork joy joycourt joystair joyupper sushiro bikes kkv southeast lawn ne sw red annex joyair'),
+ ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan northside terrace pool gym fitness salon printshop binghun d5stage d5court joycourt')
 ]
 let group=1
 function tabs(g,move=false){
@@ -154,7 +158,7 @@ function place(v,l,f){
 }
 // Keep both the door and the lift in the portrait frame. User zoom is
 // relative to this framing, including across a change of orientation.
-const minimumWidth={tea:.762,grand:.62,courtplan:.54,courtsteps:.83,northplan:.65,police:.7,vista:.68,teacorner:.64,teastairs:.62,shops:.62}
+const minimumWidth={d3hall:.355,tea:.762,grand:.62,courtplan:.54,courtsteps:.83,northplan:.65,police:.7,vista:.68,teacorner:.64,teastairs:.62,shops:.62}
 function framedFov(id,base){
  const width=minimumWidth[id]
  if(!width||cam.aspect>=1)return aspectFov(base)
@@ -191,9 +195,9 @@ function jump(i,animate=true){
  endTour();closePanels();keys.clear()
  function go(){
   const [name,kind,hash,p,t,f]=spots[i]
-  free();active(i);place(p,t,f);walking=[0,2,3,4,5,11,12,13,14,17,20,23,24,26].includes(i)||i>=spots.length-places.length&&kind!=='air'
+  free();active(i);place(p,t,f);walking=[0,2,3,4,5,8,11,12,13,14,17,20,23,24,26].includes(i)||i>=spots.length-places.length&&kind!=='air'
   if(i===0&&cam.aspect<.9)place(p,[.37,7,2],63)
-  orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t)),min:hash==='teaplan'?15:['courtsteps','vista'].includes(hash)?12:['courtplan','northplan'].includes(hash)?25:70}:null
+  orbit=kind==='air'?{pt:new V(...t),r:pos.distanceTo(new V(...t)),min:hash==='field'?17:hash==='teaplan'?15:['courtsteps','vista'].includes(hash)?12:['courtplan','northplan'].includes(hash)?25:70}:null
   if(i===8&&cam.aspect<.9)place(p,t,66)
   if(i===19&&cam.aspect<.9)place(p,[1.09,13.45,2.32],clamp(2*Math.atan(.425/cam.aspect)*180/PI,48,100)-clamp(1-cam.aspect,0,.6)*47)
   if(cam.aspect<1&&hash==='tea')place(p,[88.21,6.5,11.93],f)
@@ -250,7 +254,18 @@ function move(dt){
  let has=k=>keys.has(k)?1:0
  let f=has('w')+has('arrowup')-has('s')-has('arrowdown')-stick[1],r=has('d')+has('arrowright')-has('a')-has('arrowleft')+stick[0]
  let vert=has(' ')-has('shift')+ascend,turn=has('q')-has('e')
- if(!f&&!r&&!turn&&!vert)return
+ if(!f&&!r&&!turn&&!vert){
+  // Let the eye finish following a step even if the key was released
+  // on the stair edge. Preserve the framing of fixed viewing positions.
+  if(selected<0&&walking&&performance.now()-moveStamp<500){
+   const y=ground(pos.x,pos.z,pos.y-1.69)+1.7
+   if(Math.abs(y-pos.y)>.001&&Math.abs(y-pos.y)<1.1){
+    pos.y=T.MathUtils.lerp(pos.y,y,1-Math.exp(-dt*21))
+    dirty=true
+   }
+  }
+  return
+ }
  moveStamp=performance.now();dirty=true
  if(orbit&&turn&&!f&&!r&&!vert){yaw+=turn*dt;orbitCam();return}
  if(turn&&!f&&!r&&!vert&&pano.showing()){yaw+=turn*dt;return}
@@ -282,7 +297,11 @@ function closePanels(){
 const connectorStops=new Set(['threshold','tea','lift','teaplan','liftfront','backstair','tearoom','teacorner','teastairs','ride','grand','landing','pingpong','bars'])
 function currentLayer(){
  const id=spots[selected]?.[2]
- if(['shops','terrace','northplan'].includes(id))return 2
+ if(pos.x>240){
+  return pos.x<340&&pos.z>82&&pos.z<195&&pos.y<14?5:0
+ }
+ if(id?.startsWith('d5')||pos.x< -220&&pos.y<-.1)return 4
+ if(['shops','terrace','northside','northplan'].includes(id))return 2
  if(['courtsteps','courtplan','vista','bridge'].includes(id))return 1
  if(connectorStops.has(id))return 3
  return pos.y<-.1?(pos.x>100?2:1):0
@@ -374,11 +393,20 @@ function inside(poly,x,z){
  return result
 }
 const listed=spots.flatMap((s,i)=>window.pictures[s[2]]?[i]:[])
+let floor=0,pickRoom
+const localResults=[
+ [],
+ ids('court courtsteps ride harbor police tims dining library bridge courtplan'),
+ ids('shops terrace northside gym pool salon printshop binghun fitness northplan'),
+ ids('tea lift teaplan teacorner tearoom teastairs landing grand ride threshold bars pingpong'),
+ ids('d5hall d5stage d5water d5gate d5court d5aisi d5'),
+ ids('joycourt joystair joyupper sushiro bikes kkv stores')
+]
 const query=$('query'),results=$('results')
 const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9一-龥]/g,'')
 function search(){
  const value=normalize(query.value)
- const order=[...new Set([...groups[4],...groups[1],...groups[2],...groups[3],...groups[0]])]
+ const order=[...new Set([...(value?[]:localResults[floor]),...groups[4],...groups[1],...groups[2],...groups[3],...groups[0]])]
  const rank=([name,,id,,,,note='',aliases=''])=>{
   if(!value||normalize(name).includes(value)||id===value)return 0
   if(normalize(aliases).includes(value))return 1
@@ -407,14 +435,15 @@ query.onkeydown=e=>{
  if(e.key==='Escape'){e.preventDefault();closePanels();$('locate').focus()}
 }
 search()
-let floor=0,pickRoom
 function layer(n){
+ const changed=floor!==n
  floor=n
+ if(changed&&!query.value)search()
  for(const [i,b] of [...$('layers').children].entries()){
   b.classList.toggle('active',i===n)
   b.setAttribute('aria-pressed',String(i===n))
  }
- $('mapHelp').textContent=['点绿圈看全景，点空地移动','点名称进入 · 图书馆楼层估测','点名称进入 · 铺位估测','点名称查看 · 虚线为桥下'][n]
+ $('mapHelp').textContent=['点绿圈看全景，点空地移动','点名称进入 · 图书馆楼层估测','点名称进入 · 铺位估测','点名称查看 · 虚线为桥下','点名称查看 · 虚线为上层跨桥','虚线为上层连廊 · 位置估测'][n]
  map()
 }
 ;[...$('layers').children].forEach((b,i)=>b.onclick=()=>{
@@ -428,12 +457,12 @@ function map(){
  for(let i=0;i<1220;i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i,720);c.moveTo(0,i);c.lineTo(1220,i);c.stroke()}
  c.lineCap='round';c.lineJoin='round'
  if(floor){pickRoom=floorPlan(c,floor,pos,yaw,spots[selected]?.[2]);return}
- for(let line of [[[-522,51],[166,52],[267,-49],[280,-119]],[[-135,-250],[-135,72]],[[-504,59],[-501,-245],[322,-245]],[[270,-54],[529,-57],[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]],...roads]){
+ for(let line of [...avenues.map(run=>run.route), ...roads]){
   c.beginPath();for(let [x,z] of line)c.lineTo(mx(x),mz(z))
   c.lineWidth=11;c.strokeStyle='#3d5567';c.stroke()
  }
  c.fillStyle='#152937'
- for(const region of [...voids,northVoid]){
+ for(const region of [...voids,northVoid,...dVoids,joyVoid]){
   c.beginPath();for(let [x,z] of region)c.lineTo(mx(x),mz(z));c.closePath();c.fill()
  }
  for(let pts of footprints){
@@ -483,7 +512,7 @@ $('plan').onclick=e=>{
 function updateUI(){
  $('where').textContent=running?(alongBridge?'沿桥漫游':'自动导览'):spots[selected]?.[0]||(walking?'步行':'飞行')
  const label=spots[selected]?.[6]||''
- $('level').textContent=(!running&&/估测|示意/.test(label))?label:pos.y.toFixed(1)+' m'
+ $('level').textContent=(!running&&/估测|示意|推算/.test(label))?label:pos.y.toFixed(1)+' m'
  if(!$('chart').hidden)map()
 }
 const takes=[
@@ -586,12 +615,11 @@ $('pace').onclick=()=>{
 $('play').onclick=()=>startTour()
 $('walkTour').onclick=()=>startTour(true)
 $('exit').onclick=endTour;$('pause').onclick=pause
-const flagCentre=new V(0,12,2),c5Stair=new V(40.25,4.66,-44.89),teaStair=new V(64,4.66,24.8)
-let last=0,windAt=0,tally=0,ticks=0,slow=0,nextIdleFrame=0
+const flagCentre=new V(0,12,2)
+let animations,last=0,windAt=0,tally=0,ticks=0,slow=0,fast=0,nextIdleFrame=0
 function frame(stamp){
  requestAnimationFrame(frame)
- escalator(stamp*.001)
- let actual=(stamp-last)*.001,dt=Math.min(actual,.05)||.016;last=stamp
+ let actual=last?(stamp-last)*.001:0,dt=Math.min(actual,.05)||.016;last=stamp
  if(running){
   if(!paused&&!scrubbing){
    if(alongBridge&&!duo.size&&stamp-moveStamp>1150){
@@ -605,25 +633,32 @@ function frame(stamp){
  if(Math.abs(targetFov-cam.fov)>.035){cam.fov+=(targetFov-cam.fov)*(1-Math.exp(-dt*16));cam.updateProjectionMatrix();dirty=true}
  const idle=!dirty&&!moving
  if(idle&&stamp<nextIdleFrame)return
+ orientation()
+ const {cloth,treads}=animations(cam,pano.showing(),pano.liveCloth(),idle)
  const flagsDistance=pos.distanceToSquared(flagCentre)
- const live=pano.showing()?pano.liveCloth():(flagsDistance<4900||pos.distanceToSquared(c5Stair)<3025||pos.distanceToSquared(teaStair)<3025)
- // Preserve fractional frame time so a 60 Hz screen can average 42 fps
- // while stopped near the flags and escalators. Active input draws immediately.
- const interval=1000/(live?42:5)
- nextIdleFrame=(idle?Math.max(stamp-interval,nextIdleFrame):stamp)+interval
- if(stamp-windAt>15&&(flagsDistance<22500||running)){wind(stamp*.001);windAt=stamp}
- orientation();display(mode===2||(mode===0&&(!small||!moving)&&adaptive>.64))
+ const live=cloth&&(pano.showing()||flagsDistance<4900)||treads
+ // Finish one full-quality frame after movement, then sleep on a still view.
+ // Keep fractional time for visible animations. Input always bypasses the cap.
+ const interval=1000/42
+ nextIdleFrame=idle?(live?Math.max(stamp-interval,nextIdleFrame)+interval:Infinity):stamp+interval
+ if(cloth&&stamp-windAt>15&&(flagsDistance<22500||running)){wind(stamp*.001);windAt=stamp}
+ if(treads)escalator(stamp*.001)
+ display(mode===2||(mode===0&&(!small||!moving)&&adaptive>.64))
  if(stamp-lastH>95||dirty&&!moving){updateUI();lastH=stamp}
  dirty=false
 
- if(moving){
+ if(moving&&actual>0&&actual<.25&&!scrubbing&&!pano.showing()){
   tally+=actual;ticks++
   if(tally>.85){
    let fps=Math.round(ticks/tally)
    $('meter').textContent=fps+' FPS　'+view.width+' × '+view.height
-   if(!mode&&fps<42&&adaptive>.6&&++slow>=2){
+   slow=fps<42?slow+1:0
+   fast=fps>=55?fast+1:0
+   if(!mode&&adaptive>.6&&slow>=2){
     adaptive=Math.max(.59,adaptive*.81);dimensions();slow=0
-   }else if(fps>=46)slow=0
+   }else if(!mode&&adaptive<1&&fast>=5){
+    adaptive=Math.min(1,adaptive+.065);dimensions();fast=0
+   }
    ticks=0;tally=0
   }
  }
@@ -632,9 +667,10 @@ async function start(){
  await Promise.all([loadMarks(),surfacesReady])
  $('wordmark').src=marks.academy.src
  dimensions();materials(leafMap());campus();district();finish();bakeCourts(model)
+ animations=prepareViewer(model,renderer.getContext())
  tabs(1)
  function navigate(animate){
-  const hash=location.hash.slice(1)
+  const hash=location.hash==='#c9'?'c52':location.hash.slice(1)
   if(hash==='skyroute'||hash==='c5route')startTour(true,hash==='c5route'?.726:0)
   else jump(Math.max(0,spots.findIndex(p=>p[2]===hash)),animate)
  }

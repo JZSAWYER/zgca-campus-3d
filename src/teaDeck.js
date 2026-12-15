@@ -95,15 +95,44 @@ export function teaDeck(){
   })
  }
  column(6.51,-20.72);column(9.36,3.58);column(28.89,-5.48)
- // Expansion joints on the underside stop at the lip of the light well.
- for(let i=0;i<6;i++)box(.2+1.62*i,bottom-.009,-14.4,.012,.013,22.8,'8c837e')
- for(let i=0;i<15;i++)box(4.2,bottom-.009,-4.7-1.44*i,8.4,.011,.012,'928a80')
+ soffit()
  at(...lift,axis,tower)
+}
+// Clip every panel joint to the soffit, removing the light well on each
+// row. The old strip of joints stopped abruptly on the shop side.
+function soffit(){
+ for(const d of [0,1]){
+  const j=1-d
+  for(let t=d?-36.28:-1.17;t<(d?5.9:33);t+=1.62){
+   const cuts=[]
+   for(const ring of [outer,opening])ring.forEach((p,i)=>{
+    const q=ring[(i+1)%ring.length]
+    if((p[d]>t)!==(q[d]>t))cuts.push(p[j]+(t-p[d])*(q[j]-p[j])/(q[d]-p[d]))
+   })
+   cuts.sort((a,b)=>a-b)
+   for(let i=1;i<cuts.length;i+=2){
+    const lo=cuts[i-1]+.028,hi=cuts[i]-.028
+    if(hi<=lo)continue
+    const l=t-.008,r=t+.008,h=bottom-.006-d*.003
+    face(d?[[lo,h,l],[hi,h,l],[hi,h,r],[lo,h,r]]:
+     [[l,h,lo],[r,h,lo],[r,h,hi],[l,h,hi]],'948b82','solid',undefined,[0,-1,0])
+   }
+  }
+ }
+ for(const [x,z] of [[11.04,-3.07],[15.9,-3.07],[20.76,-3.07],[25.62,-3.07],[6.12,-22.5],[6.12,-27.36]]){
+  box(x,bottom-.032,z,.161,.041,.161,'4d4542')
+  face([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+.046*u,bottom-.037,z+.046*v]),
+   'f6e4c4','lit',undefined,[0,-1,0])
+ }
 }
 function tower(){
  const dark='263038',metal='737b7e'
  block(0,0,4.22,4.22,14.54,0,false)
- box(0,.048,0,4.27,.29,4.27,'52565a')
+ // The dark plinth returns to the jambs. A full-width base would leave
+ // a shin-high barrier across the entrance and cover the first door panel.
+ box(0,.048,-.168,4.27,.29,3.934,'52565a')
+ for(const s of [-1,1])box(s*1.632,.048,1.967,1.005,.29,.336,'52565a')
+ box(0,.048,1.969,2.236,.042,.364,metal)
  box(0,14.26,0,4.34,.184,4.34,dark)
  box(0,14.44,0,4.41,.045,4.41,metal)
  for(const k of [-1,1]){
@@ -112,7 +141,11 @@ function tower(){
   box(k*1.56,.3,.02,.11,13.97,.111,metal)
  }
  // Through car with doors on the plaza and bridge sides.
- box(0,.35,0,3.19,.22,3.02,dark)
+ box(0,.035,0,3.19,.058,3.02,dark)
+ for(const s of [-1,1]){
+  box(1.567*s,.093,0,.05,3.218,3,'5f6e70')
+  box(1.542*s,1.05,0,.062,.072,2.8,'b8c0be')
+ }
  box(0,3.31,0,3.19,.269,3.02,dark)
  box(0,3.258,0,2.85,.06,2.85,'e8e3d5','lit')
  for(let j=0;j<4;j++)at(0,0,j*PI/2,()=>{
@@ -124,11 +157,16 @@ function tower(){
    const x=i*1.05-2.1
    for(let k=0;k<6;k++){
     const h=.32+k*2.23,door=d!==null&&h<d+2.62&&h+2.23>d
-    if(!door||i===0||i===4)box(x,h,2.08,.053,2.232,.087,dark)
+    const upright=(lo,hi)=>{
+     if(hi>lo+.01)box(x,lo,2.08,.053,hi-lo,.087,dark)
+    }
+    if(!door||i===0||i===4)upright(h,h+2.23)
+    else{upright(h,d);upright(d+2.65,h+2.23)}
     if(i===4)continue
     const pane=(lo,hi)=>{
      if(hi-lo<.05)return
-     plane(x+.525,lo,2.086,1.049,hi-lo,'536c79',j===2||j===3?'glass':'rail')
+     const reflect=j===2||j===3||j===1&&k>=3
+     plane(x+.525,lo,2.086,1.049,hi-lo,(i+k)%3?'526974':'4e626e',reflect?'glass':'rail')
      box(x+.525,lo,2.09,1.047,.035,.065,dark)
     }
     if(!door)pane(h,h+2.23)
@@ -140,6 +178,8 @@ function tower(){
   }
   if(d===null)return
   box(0,d+2.38,2.093,2.244,.28,.214,dark)
+  box(0,d+.017,2.137,2.214,.031,.176,'7e8283')
+  box(0,d+.047,2.197,2.194,.008,.016,'3d4244')
   for(let s of [-1,1]){
    box(1.064*s,d,2.105,.114,2.47,.235,dark)
    box(.496*s,d,2.069,.98,2.389,.062,metal)

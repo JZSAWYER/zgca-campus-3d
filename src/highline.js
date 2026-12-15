@@ -1,9 +1,11 @@
-import {teaCut,clearCourt} from './teaDeck.js'
+import {teaCut,clearCourt,onSite,lift} from './teaDeck.js'
 import {isTeaStair,teaStair} from './teaStair.js'
 import {floorY,inBasement} from './courtPlan.js'
 import {isGardenStair,atRearDoor,grandStair} from './grandStair.js'
+import {onRoad} from './streetGrid.js'
+import {roads} from './approach.js'
 import * as T from 'three'
-import {at,box,beam,pole,slab,face,block,path,section,canvas,mats,obstacles} from './geometry.js'
+import {at,box,beam,plane,face,block,path,section,canvas,mats,obstacles,span} from './geometry.js'
 // Survey control points from the site modules. Assemble the entire trunk
 // before sweeping the deck, so crossing a district boundary has no seam.
 const edges=[]
@@ -36,6 +38,7 @@ function chains(list){
 // each section are offset along the same normal, including through a bend.
 function sample(line){
  const {pts,track}=line,out=[]
+ const stair=flights.find(f=>dist(f.b,pts.at(-1))<.025)
  let length=0
  function point(p,t){
   if(out.length){
@@ -56,6 +59,24 @@ function sample(line){
  }
  for(let j=1;j<pts.length-1;j++){
   const a=pts[j-1],p=pts[j],b=pts[j+1],u=unit(a,p),v=unit(p,b)
+  // At the south landing the two old corner fillets left a wedge beside
+  // the top tread. End the turn normal to the entire stair cross-section.
+  if(stair&&j===pts.length-3){
+   const end=stair.b,t=unit(end,stair.a),det=u[0]*t[1]-u[1]*t[0]
+   if(Math.abs(det)>.1&&dist(t,unit(b,end))>.01){
+    const d=((end[0]-p[0])*t[1]-(end[1]-p[1])*t[0])/det
+    const corner=[p[0]+d*u[0],p[1]+d*u[1]]
+    const l=lerp(p,corner,.55),r=lerp(end,corner,.55)
+    straight(p)
+    for(let i=1;i<=48;i++){
+     const f=i/48,mid=lerp(l,r,f)
+     const A=lerp(lerp(p,l,f),mid,f),B=lerp(mid,lerp(r,end,f),f)
+     point(lerp(A,B,f),unit(A,B))
+    }
+    last=end
+    break
+   }
+  }
   const angle=Math.acos(clamp(u[0]*v[0]+u[1]*v[1],-1,1))
   if(angle<.001){straight(p);continue}
   const r=track?31:12
@@ -167,6 +188,27 @@ function insideLine(x,z,l,pad=0){
  }
  return false
 }
+// The broad landing on the outside of the tea-house bend extends beyond
+// the main deck on one side. Wrap the rail around the exposed end.
+function spurEnd(line){
+ const row=line.rows[0],main=promenade[0],h=line.w/2-.105
+ const point=d=>row.p.map((v,i)=>v+d*row.n[i])
+ for(const s of [-1,1]){
+  if(insideLine(...point(s*h),main,-.105))continue
+  const extra=.8
+  row.p=row.p.map((v,i)=>v-extra*row.t[i])
+  for(const r of line.rows.slice(1))r.s+=extra
+  line.len+=extra
+  let lo=0,hi=h
+  for(let k=0;k<16;k++){
+   const d=(lo+hi)/2
+   if(insideLine(...point(s*d),main,-.105))lo=d
+   else hi=d
+  }
+  line.returnRail=[point(s*lo),point(s*h)]
+  break
+ }
+}
 function nearJunction(line,row,s){
  const [x,,z]=pos(row,0,s*(line.w/2-.11))
  if(teaCut(x,z))return true
@@ -181,16 +223,20 @@ function nearJunction(line,row,s){
 // The lines are part of the rubber texture, not extra geometry over it.
 function deck(line){
  const {rows,w,track}=line,y=line.y-(track?0:.026),half=w/2
+ // On the tea-house landing the lift sill projects onto the timber deck.
+ // Recess the outer strip locally so its fascia clears the glass shaft.
+ const shaft=onSite(...lift)
+ const edge=row=>track&&dist(row.p,shaft)<8?half-.34:half
  for(let k=1;k<rows.length;k++){
-  let A=rows[k-1],B=rows[k],d=B.s-A.s
+  const A=rows[k-1],B=rows[k],aEdge=edge(A),bEdge=edge(B)
   const band=(l,r,h,c,m='solid',scale=5)=>{
-   face([pos(A,y+h,r),pos(B,y+h,r),pos(B,y+h,l),pos(A,y+h,l)],c,m,
+   face([pos(A,y+h,Math.min(r,aEdge)),pos(B,y+h,Math.min(r,bEdge)),pos(B,y+h,l),pos(A,y+h,l)],c,m,
     [A.s/scale,0,B.s/scale,0,B.s/scale,(r-l)/scale,A.s/scale,(r-l)/scale],[0,1,0])
   }
-  const side=(a,b,lo,hi,c,m='solid',tex)=>{
-   const p=[pos(A,y+lo,a),pos(B,y+lo,a),pos(B,y+hi,b),pos(A,y+hi,b)]
+  const side=(a,b,lo,hi,c)=>{
+   const p=[pos(A,y+lo,a),pos(B,y+lo,b),pos(B,y+hi,b),pos(A,y+hi,a)]
    if(a<0)p.reverse()
-   face(p,c,m,tex)
+   face(p,c)
   }
   const timber=!track||promenade.slice(1).some(l=>dist(l.pts[0],A.p)<5||dist(l.pts.at(-1),A.p)<5)
   if(track){
@@ -199,16 +245,29 @@ function deck(line){
    band(1.8,half,0,'f3f4f6',timber?'planks':'pave')
   }else band(-half,half,0,'f0f1f1','planks')
   const chord=dist(A.p,B.p),u=unit(A.p,B.p),mid=lerp(A.p,B.p,.5)
-  at(...mid,Math.atan2(u[1],u[0]),()=>path(0,0,chord+.032,w,y))
-  face([pos(A,y-.95,-half),pos(B,y-.95,-half),pos(B,y-.95,half),pos(A,y-.95,half)],track?'746353':'a69d8f')
+  const inset=half-(aEdge+bEdge)/2
+  at(...mid,Math.atan2(u[1],u[0]),()=>path(0,-inset/2,chord+.032,w-inset,y))
+  face([pos(A,y-.95,-half),pos(B,y-.95,-half),pos(B,y-.95,bEdge),pos(A,y-.95,aEdge)],track?'746353':'a69d8f')
   for(let s of [-1,1]){
-   const e=half*s
-   side(e,e,-.95,-.9,'cdbda7')
-   side(e,e,-.90,-.065,track?'c16a3c':'ac9e8e')
-   side(e,e,-.065,0,'e0d6c8')
+   const l=s<0?-half:aEdge,r=s<0?-half:bEdge
+   side(l,r,-.95,-.9,'cdbda7')
+   side(l,r,-.90,-.065,track?'c16a3c':'ac9e8e')
+   side(l,r,-.065,0,'e0d6c8')
   }
  }
  for(const s of [-1,1])parapet(line,s,y)
+ if(line.returnRail)span(...line.returnRail,L=>{
+  box(0,y-.948,0,L+.2,.946,.055,'ac9e8e')
+  box(0,y,0,L,.158,.192,'e6ddd4')
+  box(0,y+1.259,0,L,.068,.104,'a96641')
+  const n=Math.ceil(L/2.12)
+  for(let i=0;i<=n;i++){
+   const x=L*(i/n-.5)
+   box(x,y+.158,0,.074,1.104,.076,'965435')
+   if(i<n)plane(x+L/(2*n),y+.207,0,L/n,1.052,'ffffff','pickets')
+  }
+  block(0,0,L,.08,y+1.31,y-.09,false)
+ })
  piers(line,y)
 }
 function parapet(line,s,y){
@@ -259,19 +318,34 @@ function parapet(line,s,y){
     strip(-.052,.052,1.259,1.327,'a96641')
     const u=(a.s-A.s)/step,v=(b.s-A.s)/step
     face([pos(a,y+.207,e),pos(b,y+.207,e),pos(b,y+1.259,e),pos(a,y+1.259,e)],'ffffff','pickets',[u,0,v,0,v,1,u,1])
+    // The inside and outside edges of a tight bend have unequal lengths.
+    const [x,,z]=pos(a,y,e),[X,,Z]=pos(b,y,e)
+    span([x,z],[X,Z],L=>block(0,0,L,.08,y+1.31,y-.09,false))
    }
    const [x,,z]=pos(mid,y,e)
    at(x,z,Math.atan2(mid.t[1],mid.t[0]),()=>{
-    block(0,0,step,.08,y+1.31,y-.09,false)
     if(j%2===1)box(.52,y+.16,-s*.042,.123,.049,.091,'ddd5c5','lit')
    })
   }
  }
 }
 function pierAllowed(p){
- if(clearCourt(...p))return false
- let [x,z]=p
- if(Math.abs(x+135)<13||Math.abs(z-52)<13&&x<166||Math.abs(x+501)<12||x>146&&x<280&&Math.abs(x+z-218)<21||Math.abs(z+124)<6&&x>-90&&x<74)return false
+ const [x,z]=p
+ // Allow for the 2.8 m sidewalk and the half-diagonal of the pier footing.
+ // Keep the public passage beneath the C5 upper landing clear.
+ const u=((x-51)*2-(z+59.5))/Math.sqrt(5),v=(x-51+(z+59.5)*2)/Math.sqrt(5)
+ if(Math.abs(v)<1.65&&u>0&&u<13)return false
+ if(clearCourt(x,z)||onRoad(x,z,3.7))return false
+ // Check the campus approaches, roundabout and service lane separately.
+ if(Math.abs(z+124)<6&&x>-96&&x<74)return false
+ if(dist(p,roads[0].at(-1))<9.85)return false
+ for(const [i,route] of roads.entries()){
+  for(let j=1;j<route.length;j++){
+   const a=route[j-1],b=route[j],dx=b[0]-a[0],dz=b[1]-a[1]
+   const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1)
+   if(dist(p,lerp(a,b,t))<(i===3?5.6:4.75))return false
+  }
+ }
  for(let b of obstacles)if(b.base<1&&b.top>2){
   const X=x-b.x,Z=z-b.z
   if(Math.abs(X*b.c+Z*b.s)<b.w+.83&&Math.abs(Z*b.c-X*b.s)<b.d+.83)return false
@@ -283,21 +357,26 @@ function piers(line,y){
  const n=Math.ceil(line.len/22.4)
  for(let j=0;j<n;j++){
   const s=(j+.5)*line.len/n
-  let R
-  for(let shift of [0,2,-2,4,-4,6,-6,8,-8,10,-10]){
-   const p=query(line,s+shift)
-   if(pierAllowed(p.p)){R=p;break}
+  // Where a spur follows a street, bring the stem down beside it while
+  // keeping both bearings under their original edge girders.
+  let R,offset
+  search:for(const d of [0,1,-1,2,-2,3,-3]){
+   for(const shift of [0,2,-2,4,-4,6,-6,8,-8,10,-10]){
+    const row=query(line,s+shift),[x,,z]=pos(row,0,d)
+    if(pierAllowed([x,z])){R=row;offset=d;break search}
+   }
   }
   if(!R)continue
   at(...R.p,Math.atan2(R.t[1],R.t[0]),()=>{
-   const y0=inBasement(...R.p)?floorY:0
-   box(0,y0,0,1.13,.31,1.16,'ac9f8f')
-   box(0,y0+.31,0,.812,y-3.65-y0,.86,'96785a')
+   const [x,,z]=pos(R,0,offset)
+   const y0=inBasement(x,z)?floorY:0
+   box(0,y0,offset,1.13,.31,1.16,'ac9f8f')
+   box(0,y0+.31,offset,.812,y-3.65-y0,.86,'96785a')
    for(let t of [-1,1]){
-    beam([0,y-3.73,0],[0,y-1.085,t*line.w*.31],.58,'ac8c68','solid',.41)
+    beam([0,y-3.73,offset],[0,y-1.085,t*line.w*.31],.58,'ac8c68','solid',.41)
     box(0,y-1.17,t*line.w*.31,1.1,.22,.96,'726250')
    }
-   block(0,0,.84,.84,y-3.5,y0,false)
+   block(0,offset,.84,.84,y-3.5,y0,false)
   })
  }
 }
@@ -306,13 +385,9 @@ function piers(line,y){
 function flight({a,b,w,y,h}){
  const L=dist(a,b),u=unit(a,b),rise=h-y,nFlights=3,steps=20
  const pad=1.55,top=2.28,run=(L-2*pad-top)/nFlights,step=run/steps
- const large=w>4.3,split=large?w*.052:0
+ const split=w>4.3?w*.052:0
  const theta=Math.atan2(u[1],u[0])
  at(a[0],a[1],theta,()=>{
-  const tread=(x,width,z,d,Y)=>{
-   box(x,Y-.159,z,width,.159,d,'aba9a5')
-   box(x-width*.5+.028,Y-.043,z,.056,.047,d-.012,'d1d0ca')
-  }
   for(let j=0;j<nFlights;j++){
    const start=j*(run+pad),base=y+j*rise/nFlights,delta=rise/nFlights
    const x=start+run/2,m=.985
@@ -329,12 +404,8 @@ function flight({a,b,w,y,h}){
    face([[start,base-m,-w/2],[start+run,base+delta-m,-w/2],[start+run,base+delta-m,w/2],[start,base-m,w/2]],'b5aea4')
    for(let k=0;k<steps;k++){
     const t=base+(k+1)*delta/steps
-    tread(start+(k+.5)*step,step,(-w/2+split)/2,w/2+split,t)
-    const group=large?4:1
-    if(k%group===0){
-     const H=base+(k+group)*delta/steps
-     box(start+(k+group*.5)*step,H-delta*group/steps-.041,(w/2+split)/2,step*group,delta*group/steps+.041,w/2-split,'b9b8b5')
-    }
+    box(start+(k+.5)*step,t-.159,0,step,.159,w,'aba9a5')
+    box(start+k*step+.028,t-.043,0,.056,.047,w-.012,'d1d0ca')
    }
    const stop=start+run,flat=j===nFlights-1?top:pad,X=stop+flat/2,level=base+delta
    box(X,level-m,0,flat,m,w,'c6c2bb')
@@ -344,17 +415,16 @@ function flight({a,b,w,y,h}){
     const z=s?s*(w/2-.084):split
     const color=s?'955a3e':'b9bdbe',H=s?1.27:1.12
     beam([start,base+H,z],[stop,level+H,z],s?.058:.036,color)
-    beam([stop,level+H,z],[stop+flat,level+H,z],s?.058:.036,color)
+    const rail=(s||j<nFlights-1)?flat:.62
+    beam([stop,level+H,z],[stop+rail,level+H,z],s?.058:.036,color)
     for(let k=0;k<=steps;k+=s?1:5){
      const low=base+delta*k/steps
      box(start+k*step,low-.015,z,.052,H+.015,.053,color)
      if(s&&k<steps)box(start+(k+.5)*step,low+.07,z,.021,H,.024,'b1744d')
     }
     if(s)for(let i=.14;i<flat-.08;i+=.14)box(stop+i,level,z,.025,H,.03,'a66543')
-    if(s){
-     block(x,z,run,.06,level+H,base,false)
-     block(X,z,flat,.06,level+H,level,false)
-    }
+    block(x,z,run,.06,level+H,base,false)
+    block(stop+rail/2,z,rail,.06,level+H,level,false)
    }
   }
   const near=promenade.find(l=>l.pts.some(p=>dist(b,p)<.03))
@@ -368,6 +438,7 @@ function flight({a,b,w,y,h}){
      if(d<.06)continue
      const z=s*(from+to)*.5
      box(L,h-1.004,z,.122,1.14,d+.14,'c4baaa')
+     block(L,z,.122,d+.14,h+1.33,h-.12,false)
      box(L,h+1.24,z,.095,.089,d+.14,'a76540')
      for(let i=0;i<Math.ceil(d/.126);i++)
       box(L,h+.136,s*(from+i*d/Math.ceil(d/.126)),.036,1.104,.031,'945937')
@@ -395,6 +466,7 @@ export function buildSkyway(){
  promenade.length=0
  promenade.push(...chains(edges.filter(e=>e.track)),...chains(edges.filter(e=>!e.track)))
  for(const line of promenade)sample(line)
+ for(const line of promenade.slice(1))spurEnd(line)
  for(const [i,line] of promenade.entries()){
   section(i?'Skywalk · spur '+i:'Skywalk · main')
   deck(line)

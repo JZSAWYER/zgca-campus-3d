@@ -1,4 +1,6 @@
-import {at,span,section,plane,box,face,poly,slab,beam,pole,block,footprints,PI} from './geometry.js'
+import {ShapeUtils,Vector2} from 'three'
+import {at,to,span,section,plane,box,face,poly,slab,beam,pole,block,footprints,PI} from './geometry.js'
+import {lite,roofJoints} from './courtDetail.js'
 import {letters,outsideOpening} from './buildings.js'
 
 // Survey from the rotated roof image. Coordinates refer to the glazing
@@ -58,7 +60,10 @@ function entry(x,id,open){
    plane(u,1.04,.138,1.05,.037,'c5c6c0')
    box(u+(i%2?-.402:.402),.72,.204,.041,1.741,.041,'d6cbb6')
   }
-  box(0,3.498,.105,4.32,.766,.25,dark)
+  // The opaque head bridges the entire gap up to the floor band.
+  box(0,3.498,.062,4.903,1.156,.154,dark)
+  for(let i=-1;i<=1;i++)plane(i*1.61,3.924,.142,1.582,.631,'415364','glass')
+  box(0,4.56,.149,4.93,.075,.049,alu)
   box(0,3.61,.754,5.104,.283,1.664,'976142')
   box(0,3.872,1.587,5.127,.039,.055,'e3b57f')
   box(0,3.571,1.173,3.468,.041,.135,'fff3db','lit')
@@ -73,22 +78,30 @@ function entry(x,id,open){
 // farther and rises at the crease. The glass itself stays on the survey line.
 function folded(w,white){
  const edge=white?tile:copper,soffit=white?'baac9c':'80513f'
- const ridge=white?-.23*w:.18*w
- const knots=[[-w/2,19.32,.59],[ridge,20.33,2.39],[w/2,19.32,.59]]
+ const ridge=white?-.216*w:.18*w
+ const rise=white?1.61:1.25
+ const knots=[[-w/2,19.32,.59],[ridge,19.32+rise,white?2.64:2.39],[w/2,19.32,.59]]
  for(let j=0;j<2;j++){
   const [l,h,z]=knots[j],[r,H,Z]=knots[j+1]
   const a=[l,h,z],b=[r,H,Z],c=[r,H-.807,Z],d=[l,h-.807,z]
   face([d,c,b,a],edge)
   face([a,b,[r,H,.01],[l,h,.01]],cap)
   face([c,d,[l,h-.807,-.02],[r,H-.807,-.02]],soffit)
-  face([[l,18.47,-.01],[r,18.47,-.01],[r,H-.807,-.01],[l,h-.807,-.01]],dark)
-  face([[r,18.5,-.03],[l,18.5,-.03],[l,h,-.03],[r,H,-.03]],'beb5a9')
+  // Daylight shows through the head of the screen above the parapet.
+  for(const side of [-1,1]){
+   const border=[[l,h-.807,0],[r,H-.807,0],[r,H,0],[l,h,0]]
+   face(side===1?border:border.reverse(),side===1?soffit:'beb5a9')
+  }
+  if(j===0)face([a,[l,h,0],[l,h-.807,0],d],edge)
+  else face([c,[r,H-.807,0],[r,H,0],b],edge)
   beam(a,b,.038,cap)
   beam([l,h-.784,z-.143],[r,H-.784,Z-.143],.042,'fae9c4','lit')
   const n=Math.ceil((r-l)/1.51)
   for(let i=1;i<n;i++){
    const t=i/n,x=l+(r-l)*t,y=h+(H-h)*t,v=z+(Z-z)*t
    beam([x,y-.044,v+.002],[x,y-.788,v+.002],.009,soffit)
+   beam([x,y-.812,0],[x,y-.812,v-.026],.012,soffit)
+   beam([x,y+.006,.024],[x,y+.006,v-.031],.011,'b3a895')
   }
  }
  for(const s of [-1,1]){
@@ -101,10 +114,10 @@ function folded(w,white){
   box(s*(w/2-.791),4.635,.296,.043,13.875,.598,soffit)
   for(let j=0;j<8;j++)plane(s*(w/2-.38),5.38+1.619*j,.592,.772,.016,soffit)
  }
- const n=Math.round((w-1.6)/1.52)
+ const n=Math.round((w-1.6)/1.39)
  for(let i=1;i<n;i++){
   const x=(i/n-.5)*(w-1.6)
-  const h=18.48+Math.min((x+w/2)/(ridge+w/2),(w/2-x)/(w/2-ridge))*1.01
+  const h=18.48+Math.min((x+w/2)/(ridge+w/2),(w/2-x)/(w/2-ridge))*rise
   box(x,4.44,.148,.072,h-4.44,.319,'494643')
   if(i%2===1)box(x,4.67,.314,.03,h-4.71,.037,'99836d')
  }
@@ -120,12 +133,15 @@ function folded(w,white){
 }
 
 function elevation(w,id,index,portal){
- const wing=(id==='C7'?index===3:index===4)
+ // Seen from the stair the limestone gable is broadside on the inner
+ // return of C8. Its long outer flank recedes towards the sports field.
+ const wing=index===3
  const warm=id==='C7'&&index===5
+ const terrace=id==='C8'&&(index===4||index===5)
  const facing=id==='C7'?index>=2:index>0&&index<6
  const upper=warm?'ba805f':tile
  const gap=portal===null?null:[portal-2.45,portal+2.45]
- const n=Math.max(2,Math.round((w-(wing?1.6:0))/(wing?1.52:1.596)))
+ const n=Math.max(2,Math.round((w-(wing?1.6:0))/(wing?1.39:1.596)))
  const pitch=(w-(wing?1.6:0))/n
  const start=-w/2+(wing ? .8 : 0)
  const slices=(a,b,f)=>outsideOpening(a,b,f?null:gap)
@@ -134,41 +150,53 @@ function elevation(w,id,index,portal){
   box((l+r)/2,.002,.071,r-l,.226,.252,'898985')
  }
  if(gap){
-  if(id==='C7')block(portal,0,4.95,.185,19.3,3.46,false)
-  else block(portal,0,4.95,.185,19.3,0,false)
-  entry(portal,id,id==='C7')
+  block(portal,0,4.95,.185,19.3,3.46,false)
+  entry(portal,id,true)
  }
+ // The warm corner wraps down to the sill. Upper-level opaque panels
+ // alternate sides of a bay, leaving the centre lite free for a vent.
+ const panels=[]
+ if(!wing)for(let j=0;j<n;j++){
+  if(j%5===1&&j+3<n)panels.push([j,j+1])
+ }
+ const isPanel=(i,f)=>f>=2&&panels.some(p=>p[f-2]===i)
+ const offset=wing ? .8 : 0
  for(let f=0;f<4;f++){
   const y=levels[f],h=levels[f+1]-y
   for(let i=0;i<n;i++){
    const a=start+i*pitch
    for(const [l,r] of slices(a,a+pitch,f)){
     const x=(l+r)*.5,d=r-l,k=(i*37+index*9+f*13)%47
-    plane(x,y,.013,d,h,glazing[k%5],'glass',undefined,[.7,.7,1,1])
-    if(facing){
-     plane(x,y+h-.819,.026,d,.794,k%4?'56636d':'65717b','solid',undefined,[.6,.6,.9,.9])
-     if(k===14&&f&&d>1){
-      const L=l+.066,R=r-.066,T=y+3.256,B=T-1.08
-      face([[L,B,.358],[R,B,.358],[R,T,.069],[L,T,.069]],'58778b','glass')
-      for(const u of [L,R])beam([u,B,.358],[u,T,.069],.033,frame)
-      box(x,B,.355,d-.111,.053,.035,frame)
-     }
+    if(isPanel(i,f)){
+     box(x,y+.006,.084,d-.034,h-.012,.221,warm?'ab816a':'968f88')
+     plane(x,y+.425,.197,d-.037,.014,'716961')
+     continue
     }
-    if(!wing||!f)box(l+.027,y,.056,.054,h,.12,frame)
+    const reveal=i===0||i===n-1||!wing&&(i%5===0||i%5===4)||
+     f===1&&(terrace||portal!==null&&(i%4===1||i%4===2))
+    const vent=facing&&f>0&&!reveal&&(k%13===2||wing&&f===2&&i===3)
+    const blind=facing&&f>0&&!vent&&k%9<3 ? .74+(k%5)*.289:0
+    lite(l,r,y,h,.013,glazing[k%5],vent,blind)
+    if(facing)plane(x,y+h-.819,.026,d,.794,k%4?'56636d':'65717b','solid',undefined,[.6,.6,.9,.9])
    }
   }
-  for(const [l,r] of slices(-w/2,w/2,f)){
+  for(const [l,r] of slices(-w/2+offset,w/2-offset,f)){
    const x=(l+r)*.5,d=r-l
    box(x,y+h-.812,.061,d,.062,.089,frame)
-   if(facing)box(x,y+h-1.379,.057,d,.048,.097,frame)
+   if(facing)box(x,y+h*.64,.057,d,.048,.097,frame)
    box(x,y+h-.031,.076,d,.081,.121,frame)
   }
  }
+ // Continuous caps avoid double horizontal edges at the floor joints.
+ for(let i=0;i<n;i++){
+  const x=start+i*pitch+.027,base=gap&&x>gap[0]&&x<gap[1]?4.65:0
+  box(x,base,.056,.054,(wing?4.65:18.52)-base,.12,frame)
+ }
  if(wing){folded(w,id==='C8');return}
  // Upper room bays with insulated infill, full-height reveals and joint lines.
- const color=id==='C7'&&index===2?'b6a395':copper
+ const color=terrace||id==='C7'&&index===2?'b6a395':copper
  box(0,8.226,.171,w+.064,1.142,.392,color)
- box(0,9.326,.195,w+.075,.081,.413,'c79876')
+ box(0,9.326,.195,w+.075,.081,.413,terrace?'d7cec0':'c79876')
  box(0,17.654,.141,w+.132,1.685,.409,upper)
  box(0,19.299,.167,w+.16,.111,.447,cap)
  box(0,17.613,.312,w,.047,.089,'fff4da','lit')
@@ -179,13 +207,30 @@ function elevation(w,id,index,portal){
    plane(x,17.671,.35,.017,1.624,'a8a099')
    plane(x,8.234,.369,.014,1.08,'936042')
   }
-  if(i%4===0&&n-i>1){
-   const x1=x-pitch*.5
-   box(x1,9.359,.087,pitch-.102,8.306,.202,warm?'a7836b':'9c9893')
-   box(x1,13.866,.194,pitch-.103,.016,.016,'675e55')
-  }else if(i%4===2&&n-i>1&&!warm){
-   box(x,9.37,.14,.665,8.288,.358,upper)
-   box(x,13.89,.319,.667,.023,.014,'aeaaa2')
+  if(i%5===0&&n-i>1){
+   const width=warm?1.246:.94
+   box(x,9.37,.14,width,8.288,.358,upper)
+   for(let j=0;j<4;j++)plane(x,10.146+j*2.048,.321,width,.016,warm?'8e654d':'b6b0a8')
+   plane(x+.04,9.4,.321,.014,8.22,warm?'99725c':'bdb7ad')
+  }
+ }
+ if(terrace){
+  // The copper frame turns the corner opposite the terrace. Its two
+  // storey glazing meets the ground; the pale sill stops at the jamb.
+  const side=index===4?-1:1
+  const end=w/2,run=Math.min(w-.9,6*pitch),x=side*(end-run/2)
+  box(x,7.447,.246,run+.04,1.906,.302,'c1845e')
+  box(side*(end-run+.935),0,.251,1.889,7.451,.292,'bb7e57')
+  for(let v of [run-1.24,run-1.88,pitch*2.47,pitch*4.59])
+   plane(side*(end-v),7.481,.399,.018,1.854,'895e47')
+  for(let y of [2.23,4.44,6.66,8.22])
+   plane(side*(end-run+.935),y,.399,1.873,.018,'8f684d')
+  plane(x,8.206,.401,run,.016,'94664b')
+  if(w-run>1.18){
+   const d=w-run
+   box(-side*run/2,3.911,.173,d,1.019,.158,tile)
+   for(let i=1;i<d/(5*pitch);i++)
+    box(-side*(end-i*5*pitch),0,.166,.962,8.245,.195,tile)
   }
  }
  for(let s of [-1,1]){
@@ -200,6 +245,20 @@ function elevation(w,id,index,portal){
    if(Math.abs(x-portal)<2.98)continue
    box(x,0,.094,.646,8.232,.281,tile)
   }
+}
+// Low parallel strips visible on the two outer roof edges. The roof
+// imagery fixes their extents; only the upper surfaces and returns read.
+function roofStrip(p,q,d){
+ span(p,q,w=>{
+  box(0,18.782,0,w,.676,d,'cac8bf')
+  slab(0,19.469,0,w-.06,d-.08,'dbd9d3','roof',5.26)
+  const n=Math.ceil(w/5.8)
+  for(let i=1;i<n;i++)slab((i/n-.5)*w,19.481,0,.041,d-.14,'a7a7a3')
+  for(const s of [-1,1]){
+   box(0,19.419,s*(d/2-.055),w+.049,.146,.154,'e1dfd6')
+   box(s*(w/2-.05),19.437,0,.148,.143,d-.065,'e4dfd4')
+  }
+ })
 }
 function roof(x,z,a,w,d){
  at(x,z,a,()=>{
@@ -226,7 +285,7 @@ function roof(x,z,a,w,d){
    for(let j=0;j<n;j++)box(((j+.5)/n-.5)*w,18.949,s*d*.5,2.31,1.456,.078,'898984')
    for(let j=0;j<8;j++)box(0,19.01+j*.184,s*(d*.5+.044),w-.438,.037,.066,'b1b0a8')
   }
-  for(let i=0;i<3;i++){
+  for(let i=0;i<(w>30?3:2);i++){
    const u=-w*.5+1.85+i*2.29
    box(u,21.023,0,1.871,.675,3.45,'a4a8a7')
    for(let v of [-.79,.79]){
@@ -238,12 +297,28 @@ function roof(x,z,a,w,d){
  })
 }
 
+// Cut the two real slabs crossed by the return flight from the study room.
+function stairOpening(plan,y){
+ let well
+ at(8,-84,-.09,()=>{well=[to(21.9,-8.1),to(28.52,-8.1),to(28.52,4.7),to(21.9,4.7)]})
+ const contour=pts=>pts.map(([x,z])=>new Vector2(x,z)),all=[...plan,...well]
+ for(const tri of ShapeUtils.triangulateShape(contour(plan),[contour(well)]))
+  face(tri.reverse().map(i=>[all[i][0],y,all[i][1]]),'aaa79f')
+ for(const loop of [plan,well])for(let i=0;i<loop.length;i++)
+  span(loop[i],loop[(i+1)%loop.length],w=>box(0,y-.245,0,w,.245,.028,'aaa79f'))
+}
 export function courtWings(){
  for(const [id,plan] of [['C7',c7Plan],['C8',c8Plan]]){
   section(id+' · court')
   footprints.push(plan)
   const door=id==='C7'?entrance():null
   poly(plan,18.79,'e7e5de','roof',.39,6)
+  // Solid floor edges also close the two facades at the re-entrant
+  // corners when glass is exported as a transmissive material.
+  for(const h of [4.62,9.29,13.89]){
+   if(door&&h<10)stairOpening(plan,h)
+   else poly(plan,h,'aaa79f','solid',.245)
+  }
   for(let i=0;i<plan.length;i++){
    const p=plan[(i+1)%plan.length],q=plan[i]
    // Reverse the perimeter for a +z outward normal in each span.
@@ -260,10 +335,16 @@ export function courtWings(){
     }
    })
   }
-  if(door)roof(8.4,-94.56,-.112,29.7,8.1)
+  roofJoints(plan,18.79,door?-.056:-.122)
+  if(door){
+   roof(8.4,-94.56,-.112,29.7,8.1)
+   roofStrip([-12.43,-102.19],[24.61,-104.34],3.03)
+   roofStrip([-8.99,-79.63],[13.58,-83.74],3.06)
+  }
   else{
    roof(-58.89,-84.01,-.122,32.25,9.51)
-   roof(-67.17,-70.99,-.116,17.71,5.41)
+   roofStrip([-86.34,-92.36],[-46.79,-97.23],3.42)
+   roofStrip([-83.19,-67.68],[-48.59,-72.64],3.51)
   }
  }
 }

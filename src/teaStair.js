@@ -22,7 +22,7 @@ function sign(width){
   }
  },768,132)
 }
-function sideWindows(w){
+function sideWindows(w,service){
  const n=4,p=w/n
  box(0,.035,0,w,6.085,.116,frame)
  for(let i=0;i<n;i++){
@@ -38,7 +38,7 @@ function sideWindows(w){
  label(0,3.127,.105,w,.263,(c,W,H)=>{
   for(let i=0;i<n;i++)text(c,i%2?'名茶':'名酒',W*(i+.5)/n,H*.52,H*.912,'#ece0d7',script,500)
  },768,44)
- sign(w)
+ if(service)sign(w)
 }
 function serviceDoor(){
  // Non-public double leaf, pressed steel reveals, two pulls and vent.
@@ -92,7 +92,7 @@ function envelopes(L,H){
    for(let y=1.024;y<Math.min(h,v)-.03;y+=2.127)
     box((a+b)/2,y,z,b-a,.012,.008,metal)
   }
-  at(L-2.334,z,s<0?PI:0,()=>sideWindows(4.571))
+  at(L-2.334,z,s<0?PI:0,()=>sideWindows(4.571,s<0))
  }
  at(L-9.73,-side,PI,serviceDoor)
  // Aluminium cheek follows the uninterrupted outer escalator. On the
