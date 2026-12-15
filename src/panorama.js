@@ -67,7 +67,7 @@ export async function enter(id){
  // The right wing hides part of the distant flags from the courtyard.
  mask.visible=id==='bridge'
  if(mask.visible&&!mask.children.length)for(let m of model.children){
-  if(['C5-1','C5-2','C5 · pergola'].includes(m.userData.group)&&['solid','glass'].includes(m.userData.kind)){
+  if(['C5-1','C5-2','C9-1','C5 · pergola','C5-C9 · arched pergola'].includes(m.userData.group)&&['solid','glass'].includes(m.userData.kind)){
    const cutout=new T.Mesh(m.geometry,depthOnly)
    cutout.renderOrder=-20;mask.add(cutout)
   }

@@ -8,7 +8,7 @@ const main=promenade[0]
 
 test('The track forms one spine from D9 past C5 to the upper plaza',()=>{
  assert.equal(promenade.filter(l=>l.track).length,1)
- assert.equal(promenade.length,7)
+ assert.equal(promenade.length,4)
  assert.ok(main.pts[0][0] < -440)
  assert.ok(main.pts.some(([x,z])=>Math.hypot(x-88.5,z+23.4)<.1))
  assert.deepEqual(main.pts.at(-1),[244.2,114.9])
@@ -31,8 +31,8 @@ test('The centre and three lateral offsets clear every bridge and spur',()=>{
  }
 })
 
-test('Walk all six staircases in both directions with no jump or obstruction',()=>{
- assert.equal(flights.length,6)
+test('Walk all four skyway staircases in both directions with no jump or obstruction',()=>{
+ assert.equal(flights.length,4)
  for(const {a,b,y,h} of flights){
   const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.ceil(L/.1)
   for(const up of [true,false]){

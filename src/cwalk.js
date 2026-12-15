@@ -23,15 +23,10 @@ const spine=[
  [36.6,-117.3],[42,-116.1],[46.42,-111.5],
  c2,court,c5,fork,[147.5,44.9],[157.7,48.7],[167.9,56.62],mall
 ]
-const southLanding=[-98.4,-64.37]
-const northLanding=[82,-78.1]
 const gardenLanding=[51.4,-49.7]
 const eastLanding=[76.9,23.614]
 const approaches=[
- {points:[southGate,[-89.2,-77],[-89.2,-69.5],[-91.8,-65.3],[-95.1,-63.65],southLanding],w:5.2,foot:[-120.4,-69.17]},
- {points:[c2,[74.2,-81.8],northLanding],w:5.64,foot:[102.28,-68.48]},
  {points:[court,gardenLanding],w:13.2,foot:[29.1,-49.7]},
- {points:[c5,[70.74,-21.06]],w:6.45},
  {points:[fork,eastLanding],w:12,foot:stairFoot,head:stairHead}
 ]
 const corridors=[]
@@ -60,28 +55,6 @@ export function underCWalk(x,z,h){
 function link(pts,w=5.2,track=false){
  for(let i=1;i<pts.length;i++)bridge(pts[i-1],pts[i],w,deck,true,track)
 }
-function threshold(){
- // Trim the bridge into the third-storey curtain wall, normal to its grid.
- at(69.81,-20.94,-PI/2-.128,()=>{
-  box(0,deck-.17,.32,6.47,.17,1.47,'b5aea8')
-  box(0,deck,.34,5.16,4.08,.61,'493e39')
-  for(let i=0;i<4;i++){
-   let x=(i-1.5)*1.134
-   plane(x,deck+.04,.666,1.085,3.16,'315067','glass')
-   plane(x,deck+.91,.684,1.093,.04,'cbc9bc')
-   plane(x,deck+.07,.687,1.093,.11,'9f8f7e')
-   box(x+(i%2===0?.411:-.411),deck+.64,.78,.04,1.64,.054,'d5c0a8')
-  }
-  for(const s of [-1,1]){
-   box(s*2.47,deck,.73,.24,4.1,1.52,'ad6f47')
-   box(s*2.47,deck,1.505,.081,4.14,.04,'e1b07f')
-   box(s*1.51,deck+3.969,1.56,1.99,.046,.094,'f7dba7','lit')
-  }
-  box(0,deck+4.02,1.04,5.38,.161,2.28,'b47c56')
-  label(0,deck+3.31,.705,1.46,.59,(c,w,h)=>text(c,'C5',w/2,h/2,h*.92,'#f3ecdb'),256,96)
-  slab(0,deck+.016,1.42,4.61,1.43,'504b45')
- })
-}
 export function cwalk(){
  section('C · High line')
  link(spine,width,true)
@@ -90,6 +63,5 @@ export function cwalk(){
   link(points,w)
   if(foot)stairs(foot,head||points.at(-1),stair||w,0,deck,true)
  }
- threshold()
  for(let i=-3;i<4;i++)lamp(73.62+i*.7,-22+i*5.5,0,3.14)
 }

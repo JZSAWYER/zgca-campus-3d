@@ -1,4 +1,6 @@
+import {ShapeUtils,Vector2} from 'three'
 import {northVoid,lowerNorth} from './lowerNorth.js'
+import {outsideOpening} from './buildings.js'
 import {at,section,box,plane,pole,span,face,beam,slab,poly,block,label,text,tint,PI,footprints} from './geometry.js'
 import {bed,hedge,shrub,tree,shade,lamp,bench} from './garden.js'
 
@@ -26,20 +28,117 @@ function sign(x,id){
   for(const i of [-1.8,.4])beam([i,y+.05,-1.65],[i,y+1.93,.31],.053,'4c4744')
  })
 }
-function canopy(){
- box(0,3.39,1.55,7.6,.23,3.65,'6a5346')
- box(0,3.57,1.57,7.7,.09,3.72,'c6bcac')
- for(const s of [-1,1]){
-  box(s*3.5,.03,3.05,.14,3.37,.14,brass)
-  box(s*1.78,.02,.04,.55,3.38,.48,brass)
-  plane(s*.76,.12,.06,1.38,2.84,'405565','glass')
-  box(s*.12,.89,.21,.045,1.32,.052,'dbc9af')
-  box(s*1.56,3.365,1.64,2.69,.036,.108,'fff1d7','lit')
+// Authentic recessed corner apartment lobby portal (matching real photos step_1592_shot_1 & step_1915_shot_1):
+// warm vertically-ribbed terracotta corner piers, cantilevered charcoal-metal L-marquee with lit timber soffit,
+// recessed clear-glass vestibule & illuminated terrazzo/oak lobby interior, access-control pedestal, and twin-post lamp.
+function cornerLobby(id,w,cornerSide){
+ const terracotta='b97249',rib='985a37',charcoal='303840',plinth='474749',soffit='cfa074'
+ const xCorner=cornerSide*w/2
+ const entryX=cornerSide*(w/2-4.70)
+ // 1. Flanking full-1F-height terracotta ribbed architectural piers (at the inner corner & outer jamb).
+ for(const [cx,pw] of [[cornerSide*(w/2-.925),1.85],[cornerSide*(w/2-8.45),1.80]]){
+  box(cx,.01,.04,pw,lobby-.04,.52,terracotta)
+  box(cx,.005,.07,pw+.04,.24,.56,plinth)
+  const ribs=Math.floor(pw/.26)
+  for(let k=0;k<ribs;k++){
+   const rx=cx+(k-(ribs-1)/2)*.26
+   box(rx,.25,.31,.045,lobby-.34,.045,rib)
+  }
  }
- box(0,2.96,.09,3.12,.075,.07,frame)
- box(0,.11,.09,.074,2.85,.07,frame)
- slab(0,.052,1.43,3.54,2.23,'545354')
- shade(0,1.6,6,.035,10)
+ // Municipal blue-and-white/red address plaque ("大牛房二环路 17号院 1/2/3") on the outer terracotta pier.
+ const plaqueX=cornerSide*(w/2-8.45)
+ box(plaqueX,2.18,.31,.98,.48,.04,'25345c')
+ label(plaqueX,2.21,.34,.94,.44,(c,W,H)=>{
+  c.fillStyle='#172c6e';c.fillRect(0,0,W,H);c.fillStyle='#ffffff';c.fillRect(W*.68,0,W*.32,H)
+  text(c,'大牛房二环路',W*.34,H*.26,H*.18,'#ffffff');text(c,'17 号 院',W*.34,H*.7,H*.36,'#ffffff')
+  text(c,id.slice(1),W*.84,H*.54,H*.68,'#c3392e')
+ },256,120)
+
+ // 2. Recessed 2.15 m illuminated apartment lobby interior behind clear floor-to-ceiling storefront glass.
+ at(entryX,0,0,()=>{
+  slab(0,.038,-1.04,5.72,2.22,'e6e0d5','pave',2.4)
+  slab(0,3.88,-1.04,5.72,2.22,soffit)
+  box(0,.02,-2.12,5.76,3.92,.14,'c8885e')
+  for(const s of [-1,1])box(s*2.86,.02,-1.05,.12,3.92,2.2,'d8d2c7')
+  // Vertical warm-oak feature slats & illuminated building badge on lobby back wall.
+  for(let k=-9;k<=9;k++)box(k*.27,.04,-2.03,.055,3.82,.05,'a5663f')
+  box(-cornerSide*.85,1.45,-1.99,2.35,1.12,.06,'2f373f')
+  label(-cornerSide*.85,1.52,-1.95,2.2,.98,(c,W,H)=>{
+   text(c,id,W*.26,H*.52,H*.66,'#f6d4a8',undefined,700)
+   text(c,'人才公寓',W*.68,H*.40,H*.26,'#ffffff',undefined,600)
+   text(c,'TALENT APARTMENT',W*.68,H*.70,H*.12,'#cbd5dc',undefined,600)
+  },512,224)
+  // Stone concierge desk & smart parcel locker bank.
+  box(-cornerSide*1.18,.04,-1.35,1.95,.98,.58,'ded8ce')
+  box(-cornerSide*1.18,1.02,-1.35,2.03,.06,.64,'6b5344')
+  box(cornerSide*2.52,.04,-1.08,.48,2.18,1.48,'434c54')
+  for(let r=0;r<4;r++)for(let col=0;col<3;col++){
+   plane(cornerSide*2.27,.32+r*.46,-.62-col*.44,.38,.40,r===1&&col===1?'9fd8f5':'59646e',r===1&&col===1?'lit':'solid')
+  }
+  for(const lx of [-1.65,0,1.65])box(lx,3.85,-1.05,1.08,.03,.14,'fff3da','lit')
+
+  // 3. Recessed black-anodized double glass doors + clear sidelights + clerestory transom at z = -0.18.
+  box(0,3.90,-.06,5.74,.68,.38,'494b4d')
+  box(0,2.86,-.16,5.72,.08,.11,charcoal)
+  box(0,3.84,-.16,5.72,.08,.12,charcoal)
+  // Clear transom glazing.
+  for(const tx of [-1.96,0,1.96])plane(tx,2.92,-.17,1.82,.90,'4b6678','glass')
+  // Left & right floor-to-ceiling sidelight bays.
+  for(const s of [-1,1]){
+   box(s*2.83,.03,-.16,.09,3.84,.12,charcoal)
+   box(s*1.18,.03,-.16,.085,3.84,.12,charcoal)
+   plane(s*2.01,.09,-.17,1.58,2.75,'445f71','glass')
+   box(s*2.01,.03,-.16,1.62,.08,.10,'585b5e')
+   // Double glass door leaves + brushed champagne vertical pull bars.
+   plane(s*.57,.08,-.15,1.08,2.76,'395364','glass')
+   box(s*.57,.03,-.14,1.10,.10,.07,charcoal)
+   box(s*.57,2.78,-.14,1.10,.07,.07,charcoal)
+   box(s*1.10,.03,-.14,.055,2.82,.07,charcoal)
+   box(s*.03,.03,-.14,.045,2.82,.07,charcoal)
+   box(s*.16,.86,-.06,.04,1.26,.06,'dfd0b8')
+  }
+  // Recessed lobby door collider at z = -0.26 so walkers can step onto the covered threshold without snagging.
+  block(0,-.26,5.8,.28,lobby,0,false)
+
+  // 4. Granite entrance threshold terrace, dark welcome mat, facial-recognition pedestal & twin-post black lamp.
+  slab(0,.036,.95,9.2,2.15,'72706d','pave',3.2)
+  slab(0,.042,.46,2.56,1.06,'37393c')
+  // Facial-recognition / card-reader bollard beside right door jamb.
+  box(1.48,.04,.82,.14,1.12,.14,'262d34')
+  box(1.48,1.08,.88,.18,.24,.10,'1c2329')
+  plane(1.48,1.11,.935,.13,.17,'bfeaff','lit')
+  // Signature twin-post black courtyard lamp (seen in step_1592_shot_1_bd_c3_photo2_modal.png).
+  for(const p of [-.14,.14])pole(-cornerSide*3.35,.04,1.65,p===.14?.038:.038,3.25,'23282d',8)
+  for(const p of [-.14,.14])box(-cornerSide*3.35+p,.04,1.65,.065,3.22,.065,'23282d')
+  box(-cornerSide*3.35,3.24,1.65,.46,.08,.18,'23282d')
+  box(-cornerSide*3.35,3.19,1.65,.36,.035,.12,'fff1d0','lit')
+ })
+
+ // 5. Cantilevered dark-charcoal architectural metal corner canopy (no spindly street posts!).
+ const canW=9.05,canX=xCorner-cornerSide*(.38+canW/2)
+ box(canX,3.58,.96,canW,.24,1.92,charcoal)
+ box(canX,3.82,.98,canW+.08,.055,1.96,'b9b4ab')
+ slab(canX,3.575,.94,canW-.16,1.80,soffit)
+ for(const s of [-1,1])box(canX+s*2.05,3.555,1.02,3.2,.03,.11,'fff3d8','lit')
+ label(entryX,3.61,1.93,3.2,.20,(c,W,H)=>{
+  text(c,id+'  公寓大堂',W/2,H*.54,H*.68,'#f7f4ee',undefined,700,W*.94)
+ },512,64)
+ shade(entryX,1.1,6.4,.033,3.2)
+}
+
+// Matching terracotta pier & cantilevered L-canopy return wrapping onto the adjacent corner wing wall.
+function cornerReturn(w,returnSide){
+ const terracotta='b97249',rib='985a37',charcoal='303840',plinth='474749',soffit='cfa074'
+ const xCorner=returnSide*w/2
+ const pierX=xCorner-returnSide*1.05
+ box(pierX,.01,.04,2.10,lobby-.04,.52,terracotta)
+ box(pierX,.005,.07,2.14,.24,.56,plinth)
+ for(let k=-3;k<=3;k++)box(pierX+k*.27,.25,.31,.045,lobby-.34,.045,rib)
+ const canW=4.15,canX=xCorner-returnSide*(1.38+canW/2)
+ box(canX,3.58,.78,canW,.24,1.56,charcoal)
+ box(canX,3.82,.80,canW+.06,.055,1.60,'b9b4ab')
+ slab(canX,3.575,.76,canW-.14,1.46,soffit)
+ box(canX,3.555,.82,2.6,.03,.10,'fff3d8','lit')
 }
 function roofPlant(w){
  const y=top-.29
@@ -103,22 +202,32 @@ const courtBays={
  C2:{2:[10,9,10,9,11]},
  C1:{9:[0,4,0,3,0],15:[13,9,13,7,12]}
 }
-function elevation(w,id,entry,badge,plant,returnWall,side){
+function elevation(w,id,entryCorner,lReturnSide,badge,plant,returnWall,side){
  const n=Math.max(3,Math.round((w-.6)/2.73)),pitch=(w-.6)/n
  const feature=courtBays[id]?.[side]
- block(0,-.25,w,.57,top,0,false)
- plane(0,-.08,-.22,w,lobby+.09,'18242c')
- plane(0,.11,-.143,w,3.64,'344a56','glass')
- box(0,.005,-.05,w,.18,.45,'615c55')
- box(0,3.52,-.06,w,1.09,.37,'504f4d')
+ const openGap=entryCorner?[Math.min(entryCorner*w/2,entryCorner*(w/2-9.35)),Math.max(entryCorner*w/2,entryCorner*(w/2-9.35))]:null
+ for(const [l,r] of outsideOpening(-w/2,w/2,openGap)){
+  const segW=r-l,segX=(l+r)/2
+  block(segX,-.25,segW,.57,top,0,false)
+  plane(segX,-.08,-.22,segW,lobby+.09,'18242c')
+  plane(segX,.11,-.143,segW,3.64,'344a56','glass')
+  box(segX,.005,-.05,segW,.18,.45,'615c55')
+  box(segX,3.52,-.06,segW,1.09,.37,'504f4d')
+  plane(segX,2.84,-.087,segW,.094,frame)
+ }
+ if(openGap)block(0,-.25,w,.57,top,lobby,false)
  for(let i=0;i<=n;i++){
   const x=(i-n/2)*pitch
-  if(i%3===0||i===n)box(x,.08,-.025,.46,4.56,.58,i%2?brass:'716962')
-  else plane(x,.13,-.09,.09,3.46,frame)
-  if(i>0)plane(x-pitch*.25,.14,-.114,.06,3.42,frame)
+  const inGap=openGap&&x>openGap[0]-.25&&x<openGap[1]+.25
+  if(!inGap){
+   if(i%3===0||i===n)box(x,.08,-.025,.46,4.56,.58,i%2?brass:'716962')
+   else plane(x,.13,-.09,.09,3.46,frame)
+  }
+  const xm=x-pitch*.25
+  if(i>0&&!(openGap&&xm>openGap[0]-.15&&xm<openGap[1]+.15))plane(xm,.14,-.114,.06,3.42,frame)
  }
- plane(0,2.84,-.087,w,.094,frame)
- if(entry)canopy()
+ if(entryCorner)cornerLobby(id,w,entryCorner)
+ if(lReturnSide)cornerReturn(w,lReturnSide)
  plane(0,lobby,-.26,w,top-lobby,'283238')
  // Bands, jambs and sills make continuous wall returns around the inset glass.
  plane(0,lobby,0,w,.84,wall)
@@ -197,14 +306,16 @@ function escapeStair(){
   },231,266)
  })
 }
-function complex(pts,id,doors,badge,plants){
+function complex(pts,id,doorSpec,badge,plants){
  section(id+' · Apartments')
  footprints.push(pts)
  poly(pts,top-.31,'fbf7f0','roof',0,7.2)
  pts.forEach((p,i)=>{
   const next=(i+1)%pts.length
+  const entryCorner=doorSpec.edge===i?doorSpec.corner:0
+  const lReturnSide=doorSpec.returnEdge===i?doorSpec.returnSide:0
   span(pts[next],p,w=>{
-   elevation(w,id,doors.includes(i),badge===i,plants.includes(i),badge===next,i)
+   elevation(w,id,entryCorner,lReturnSide,badge===i,plants.includes(i),badge===next,i)
    if(id==='C2'&&i===2)escapeStair()
   })
  })
@@ -284,144 +395,115 @@ function autumnTree(x,z,h){
 }
 function exercise(){
  const cobalt='1a48a0',yellow='eba939'
- at(111.6,-79.7,-.38,()=>{
-  slab(0,.045,0,16.7,9.4,'ccc7bc','pave',3.51)
+ // Relocated into the C1–C2 residential courtyard garden so C2's West recessed corner
+ // entrance plaza (edges 13–14) and C2–C3 commercial court remain 100% unobstructed.
+ at(190.5,-99.0,1.42,()=>{
+  slab(0,.045,0,13.6,8.8,'ccc7bc','pave',3.51)
   for(let s of [-1,1]){
-   at(s*3.62,0,0,tableTennis)
-   at(s*8.08,0,PI/2,()=>hedge(0,0,8.92,.58,.04,.39,'664636'))
-   bench(s*4.01,-3.56,.051)
-   for(let j=0;j<4;j++)shrub(s*(1.42+j*1.88),-4.87,1.38,.04,'667443')
-   autumnTree(s*1.92,-4.71,7.4+s*.44)
-   autumnTree(s*6.75,-4.79,8.2-s*.26)
+   at(s*3.4,0,0,tableTennis)
+   bench(s*3.6,-3.4,.051)
   }
  })
- at(131.3,-86.7,-.38,()=>{
-  slab(0,.044,0,16.1,9.48,'dbd6cb','pave',3.62)
+ at(154.0,-112.0,.15,()=>{
+  slab(0,.044,0,15.2,9.2,'dbd6cb','pave',3.62)
   for(const s of [-1,1]){
-   const x=s*3.83
-   slab(x,.051,0,6.4,8,'414a43')
-   for(let j=-3;j<=3;j++)for(let i=-4;i<=4;i++)slab(x+j*.91,.055,i*.886,.9,.873,i%2?'536554':'4a5d51')
+   const x=s*3.65
+   slab(x,.051,0,6.1,7.6,'414a43')
    for(let k=0;k<2;k++){
-    const z=(k-.5)*3.93
+    const z=(k-.5)*3.7
     if(s<0){
      for(let i=-1;i<=1;i++){
-      const u=x+i*1.62,h=i===1?1.74:2.34
+      const u=x+i*1.55,h=i===1?1.74:2.34
       pole(u,.054,z,.072,h,cobalt)
       pole(u,h+.054,z,.075,.044,'c64444',8,.044)
       if(i)beam([u,h,z],[x,h,z],.021,yellow)
      }
-     block(x,z,3.34,.19,2.41,.034,false)
+     block(x,z,3.2,.19,2.41,.034,false)
     }else{
      for(const t of [-1,1]){
       const v=z+t*.36
       for(const j of [-1,0,1]){
-       pole(x+j*1.55,.054,v,.063,1.23,cobalt)
-       pole(x+j*1.55,1.284,v,.027,.183,yellow)
+       pole(x+j*1.5,.054,v,.063,1.23,cobalt)
+       pole(x+j*1.5,1.284,v,.027,.183,yellow)
       }
-      beam([x-1.64,1.465,v],[x+1.64,1.465,v],.033,yellow)
-      block(x,v,3.28,.11,1.46,.041,false)
+      beam([x-1.58,1.465,v],[x+1.58,1.465,v],.033,yellow)
+      block(x,v,3.16,.11,1.46,.041,false)
      }
     }
    }
   }
-  for(const s of [-1,1]){
-   pole(s*.58,.046,4.13,.061,1.72,cobalt)
-   pole(s*.58,1.758,4.13,.065,.037,'c54242')
-  }
-  box(0,.66,4.13,1.15,.994,.058,'d8d6cd')
-  label(0,.693,4.171,1.092,.926,(c,w,h)=>{
-   text(c,'健身器材安全使用须知',w/2,43,41,'#963c32')
-   const lines=['请在使用前检查器材是否完好','运动前请充分热身','请保持安全距离，依次使用','请勿在器材上悬挂物品','爱护公共设施，保持场地整洁']
-   lines.forEach((s,i)=>text(c,s,w/2,115+i*52,24,'#544f47'))
-   c.fillStyle='#a84a42';c.fillRect(15,h-61,w-30,51)
-   text(c,'文明锻炼　安全健身',w/2,h-35,26,'#fff1da')
-  },512,434)
-  block(0,4.13,1.23,.17,1.74,.043,false)
-  hedge(0,-4.56,15.3,.56,.07,.48,'744f46')
-  for(const s of [-1,1]){
-   at(7.59,s*2,PI/2,()=>hedge(0,0,4.19,.9,.04,.59,'6e4c3a'))
-   tree(7.46,s*2,5.27,.05,1)
-   pole(7.46,.054,s*2,.119,.72,'e5e0cd',7,.105)
-  }
  })
 }
 function walks(){
- // The diagonal pedestrian street connects the three residences and forks
- // towards the mall. The southwestern end meets the stair from the high line.
- const junction=[143.2,-78.4]
- for(const line of [[[82.5,-67],[103,-68],junction,[151.7,-83.4]],[[186.8,-74],[196,-82],[205,-137]],
-                    [[147.3,-70.4],[151,-60.9],[153.5,-55],[162,-51],[165,-34],[179,-23],[202,-5]],
-                    [[94,-66],[104,-26],[98,-2]],[[121,-155],[112,-178]]]){
+ // Wide, flat 1F pedestrian street & plaza between C2 and C3 (x ∈ [96, 116]), perimeter walks,
+ // and dedicated arrival walks straight into C1 NE corner, C2 West corner, and C3 South corner lobbies.
+ for(const line of [[[83.8,-56.4],[101,-68],[114.5,-75.4]],
+                    [[108,-82],[117.5,-67.2]],
+                    [[114.5,-75.4],[119.5,-66.5],[146.0,-73.8]],
+                    [[114.5,-75.4],[113.5,-84.2],[145.5,-92.4],[168.4,-88.2]],
+                    [[188.8,-72.2],[196,-82],[205,-137]],
+                    [[155.0,-53],[162,-51],[165,-34],[179,-23],[202,-5]],
+                    [[87.2,-55.8],[104,-43.2],[104,-26],[98,-2]],
+                    [[133.0,-35.4],[122.5,-31.1],[104.0,-24.5]],
+                    [[226.2,-95.0],[238.0,-92.9],[255.0,-89.8],[262.0,-135.0]],
+                    [[120.6,-110.9],[115.5,-123.6],[108.0,-145.6],[112,-178]]]){
   for(let i=1;i<line.length;i++)span(line[i-1],line[i],w=>{
    const y=.031+.0002*i
-   slab(0,y,0,w+.11,5.46,'cbc8bf','pave',3.84)
-   for(const s of [-1,1])slab(0,y+.001,s*2.47,w-.82,.18,'93918a')
-   if(i>1)pole(-w*.5,.022,0,2.73,.01,'c4bfb8',20)
+   slab(0,y,0,w+.11,4.6,'cbc8bf','pave',3.84)
+   for(const s of [-1,1])slab(0,y+.001,s*2.1,w-.82,.18,'93918a')
+   if(i>1)pole(-w*.5,.022,0,2.3,.01,'c4bfb8',20)
   })
  }
- // Resin-bound drop-off apron and stainless bollards by C2.
- at(83.7,-94,-.128,()=>{
-  slab(0,.038,0,7.4,16.1,'c8c3bb','pave',3.7)
-  for(const s of [-1,1]){
-   slab(s*2.99,.039,0,.12,15.7,'888781')
-   for(let j=-1;j<2;j++){
-    const x=s*2.38,z=5.68+j*1.34
-    pole(x,.038,z,.082,.83,'49545b',8)
-    pole(x,.736,z,.087,.058,'e9e6d2',8)
-   }
-  }
- })
 }
 function serviceLane(){
- const links=[[74.8,-102],[72,-124],[125,-158],[265,-139],[280,-139]]
- for(let i=1;i<links.length;i++)span(links[i-1],links[i],w=>{
-  const y=.038+.002*i
-  slab(0,y,0,w+.17,7.68,'babac0','road',6)
-  if(i>1)pole(-w/2,.02,0,3.84,y-.021,'55545c',18)
-  for(let x=2-w/2;x<w/2-1;x+=5)slab(x,y+.012,0,2.16,.122,'ecb24c')
-  for(let s of [-1,1]){
-   box(0,y,s*3.96,w-.39,.138,.23,'c5c3b7')
-   if(i<2||i===2&&s===1||i===4)continue
-   for(let x=7-w/2;x<w/2-5;x+=11){
-    tree(x,s*6.5,6.2+random()*3.1,.04,0,0)
-   }
+ // Roadside tree colonnade along the North perimeter segment of roads[2] (roadbed & curbs are unified in approach.js).
+ span([135,-156.5],[265,-139],w=>{
+  for(const s of [-1,1]){
+   for(let x=7-w/2;x<w/2-5;x+=11)tree(x,s*6.5,6.2+random()*3.1,.04,0,0)
   }
  })
- at(86,-73,-.128,()=>{
-  bed(0,0,3.66,6.25,.02)
-  hedge(0,2.48,3.1,.81,.18,.6,'6c8449')
-  for(let j=0;j<5;j++)shrub(-1,-2+j,.89,.16,'839248')
- })
- at(82,-46,-.128,()=>{
-  for(let k=0;k<9;k++)slab(0,.037,-24+k*.71,7.25,.34,'eeeae0')
-  for(let s of [-1,1]){
-   if(s===-1)box(-3.97,.023,-33,.22,.125,42,'c9c6be')
-   else box(3.97,.023,-15.5,.22,.125,7,'c9c6be')
-   for(let j=0;j<3;j++)lamp(s*4.4,-12-17*j,.03,5.3)
-  }
- })
+ // Streetlights along the North side of the C2–C7–C6 E–W internal street.
+ for(const [lx,lz] of [[71.6,-110.0],[73.0,-92.0],[77.8,-75.0],[85.6,-48.0]])lamp(lx,lz,.03,5.2)
 }
 export function north(){
  seed=551
  section('North · Courts')
- const [a,b,c,d,e,f,g,h]=northVoid
- poly([[88,-36],[77,-124],[126,-151],[265,-133],b,a,h,g,f],.028,'e3dfd7','pave',0,5.76)
- poly([[265,-133],[261,-87],[215,-23],[164,40],[106,-6],[88,-36],f,e,d,c,b],.028,'e3dfd7','pave',0,5.76)
- complex(east,'C1',[0,7],8,[0,7,15])
- complex(west,'C2',[7,8],8,[0,2,8])
- complex(south,'C3',[0,8],0,[0,8,15])
+ // Trim northOuter strictly North/East of the C2–C7 T-junction & E–W internal street so zero paving triangles
+ // cross the dark-asphalt street or the NE green buffer around C2's SW wing (step_2092_shot_1).
+ const northOuter=[[89,-36],[82,-64],[96,-81],[81,-123],[107,-134],[132,-151],[262,-133],[254,-88],[225,-56],[196,-4],[164,34],[116,-8]]
+ const northVerts=northOuter.concat(northVoid)
+ const loop=pts=>pts.map(([x,z])=>new Vector2(x,z))
+ for(const ids of ShapeUtils.triangulateShape(loop(northOuter),[loop(northVoid)])){
+  let [a,b,d]=ids.map(i=>northVerts[i])
+  if((b[0]-a[0])*(d[1]-a[1])>(d[0]-a[0])*(b[1]-a[1]))[b,d]=[d,b]
+  const tri=[a,b,d]
+  face(tri.map(([x,z])=>[x,.028,z]),'e3dfd7','pave',tri.flatMap(([x,z])=>[x/5.76,-z/5.76]),[0,1,0])
+ }
+ // True recessed corner apartment entrances (Baidu 21z & real photos step_1592_shot_1 / step_1915_shot_1):
+ // - C1: North-East recessed corner pocket (edge 5 wrapping onto edge 6 at vertex 6 [224.3,-90.6])
+ // - C2: West recessed corner pocket (edge 13 wrapping onto edge 14 at vertex 14 [125.4,-111.6])
+ // - C3: South recessed corner pocket (edge 10 wrapping onto edge 9 at vertex 10 [135.8,-31.5])
+ complex(east,'C1',{edge:5,corner:-1,returnEdge:6,returnSide:1},1,[0,7,15])
+ complex(west,'C2',{edge:13,corner:-1,returnEdge:14,returnSide:1},9,[0,2,8])
+ complex(south,'C3',{edge:10,corner:1,returnEdge:9,returnSide:-1},14,[0,8,15])
  section('North · Courts')
- court(154,-112,.15,16,11)
- court(116.5,-120,.15,14,13)
  court(209.2,-63,.68,16,16)
- court(234.5,-94,.15,15,17)
  court(159,-8,.68,15,14)
- grove(125,-39,-.36,7.2,4.1)
- grove(144.5,-90,.12,8,3.2)
+ // Paved granite arrival forecourts & flanking low boxwood planters in C1 NE, C2 West, and C3 South corner pockets.
+ for(const [fx,fz,fa,fw,fd] of [[235.5,-94.0,.18,18.0,11.6],[116.2,-119.5,-1.19,16.8,11.6],[123.5,-31.8,-1.18,16.4,11.2]]){
+  at(fx,fz,fa,()=>{
+   slab(0,.032,0,fw,fd,'d6d1c8','pave',4.4)
+   for(const s of [-1,1])slab(0,.034,s*(fd/2-.22),fw-.4,.22,'8d8982')
+  })
+ }
+ grove(236.5,-104.4,.18,8.4,2.8)
+ grove(105.2,-116.8,.38,6.2,2.8)
+ grove(121.5,-42.6,.39,5.8,2.8)
  grove(172,-48,.86,16,5)
- grove(193,-100,-1.42,11,4)
+ grove(190.5,-86.5,.15,7.5,3.4)
  grove(198,-121,-1.42,21,4)
- grove(90,-135,-.36,25,4)
+ grove(84.5,-129.0,-.36,7.8,2.8)
+ grove(101.5,-136.8,-.38,8.8,2.8)
  grove(142,-146,.15,21,3.7)
  grove(225,-131,.15,33,4)
  grove(254,-80,-1.1,12,4)

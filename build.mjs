@@ -5,11 +5,12 @@ const result = await build({entryPoints:['src/main.js'],minify:true,write:false,
 let html=fs.readFileSync('src/page.html','utf8').replace('/*CSS*/',()=>fs.readFileSync('src/style.css','utf8')).replace('/*APP*/',()=>result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
 const offline=process.argv.includes('--offline')
 const pictures={}
+// Rebuilt Zone C core, θ sunken plaza, C6 pavilion, C1–C3 apartment plaza & Zone D sunken atrium stations
+// open directly in live 3D WebGL so outdated pre-rebuild static JPEGs do not mask the updated 3D geometry.
 const panoramas=[
- 'entry','square','flags','c52','c2','skywalk','bridge','court','police',
- 'dining','library','pool','studio','lecture','tims','harbor','shops',
- 'tea','lift','teacorner','teastairs','tearoom','grand','ride','landing',
- 'terrace','pingpong','bars','d5','d3','dwalk','mallwalk','stores','joy'
+ 'skywalk',
+ 'tea','lift','teacorner','teastairs','tearoom',
+ 'mallwalk','stores','joy'
 ]
 // Only the 2:1 images are viewable panoramas. A missing station fails the
 // build instead of leaving an unexplained gap in the navigation.

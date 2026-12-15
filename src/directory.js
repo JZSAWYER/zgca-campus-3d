@@ -1,95 +1,124 @@
 import {opening,outer,lift,axis,onSite,stairFoot,stairHead,stairAngle} from './teaDeck.js'
+import {courtVoid,thetaLoops} from './lowerCourt.js'
 import {northVoid} from './lowerNorth.js'
 import {footprints} from './geometry.js'
 
 // Views share the 1220 × 720 canvas and the orientation of the district map.
 // Bounds, openings and landings are in model metres, labels in screen pixels.
-const views=[null,[-9,-55,17.6],[175,-76.5,14.35],[82,-25.7,4.86]]
+const views=[null,[-11.8,-55,13.0],[155,-78.5,9.4],[82,-25.7,4.86]]
 const rect=(x,z,w,d)=>[[x,z],[x+w,z],[x+w,z+d],[x,z+d]]
 const local=(x,z,a)=>([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)]
 const mint='#baf4cc',cream='#ffcf91',edge='#79a9b6',dark='#122c3c'
 
 function college({c,scale,X,Z,poly,line,room,stairs,tag}){
- poly(rect(-39,-71,60,32),'#304a5b','#82a4b3')
- // Dashed outline of the deck above the café, including the widening
- // towards the staircase and the three freestanding metal columns.
- line([[-14.15,-44.72],[-12.7,-45.21],[-12.17,-46.7],[-12.17,-52.12],
-       [-12.73,-53.74],[-18.18,-58.22],[-19.29,-60.43],[-19.29,-67.32]],'#b7ced6',3,[13,10])
- line([[-4.16,-42.73],[-5.75,-43.23],[-6.19,-44.76],[-6.19,-66.81],
-       [-5.71,-68.45],[-4.05,-68.95]],'#b7ced6',3,[13,10])
- for(const [x,z] of [[-7.83,-49.16],[-15.57,-59.73],[-7.83,-63.72]]){
-  c.beginPath();c.arc(X(x),Z(z),scale*.4,0,2*Math.PI)
-  c.fillStyle='#d6d7cd';c.fill()
+ poly(courtVoid,'#263c4b','#688a9a')
+ for(const loop of thetaLoops())poly(loop,'#304a5b','#8bb2c2')
+ // Dashed outline of the middle crossbar bridge of θ and its two bronze columns.
+ line([[-14.4,-68.8],[-14.4,-41.2]],'#e0a27c',3,[13,10])
+ line([[-7.6,-68.8],[-7.6,-41.2]],'#e0a27c',3,[13,10])
+ for(const [x,z] of [[-11.0,-61.8],[-11.0,-47.2]]){
+  c.beginPath();c.arc(X(x),Z(z),scale*.42,0,2*Math.PI)
+  c.fillStyle='#cfa37e';c.fill()
  }
- for(const [x,z,w,d] of [[-23.26,-53.08,9.16,7.71],[3.14,-59.22,11.39,10.57]]){
-  poly(rect(x-w/2,z-d/2,w,d),'#466e5e','#668f71')
+ // Courtyard green planters.
+ poly(rect(-47.5,-68.2,2.8,19.2),'#466e5e','#668f71')
+ poly(rect(7.4,-57.2,7.2,3.4),'#466e5e','#84ab78')
+ poly(rect(-39.7,-60.1,6.4,3.2),'#466e5e','#84ab78')
+ // Two East stone staircases (top-right descending South, bottom-right ascending North).
+ stairs(12.5,-48.3,13.0,6.2,1)
+ stairs(-47.5,-48.3,13.0,6.2,-1)
+ // Diagonal escalator slanting SE (↘) from the Left side of the middle crossbar.
+ line([[-13.6,-65.4],[-30.4,-52.2]],'#88694e',scale*3.1+4)
+ line([[-13.6,-65.4],[-30.4,-52.2]],'#e0b477',scale*2.7)
+ line([[-13.6,-65.4],[-30.4,-52.2]],'#1d3546',3,[8,7])
+ // West: 食堂 / 学院餐厅; East: 图书馆; North: 警务室; Under Crossbar Bridge: Tims 天好咖啡.
+ room('dining',rect(-39.0,-73.8,22.0,5.0))
+ room('dining',rect(-4.5,-73.8,18.0,5.0))
+ room('library',rect(-27.0,-41.2,32.0,5.2))
+ room('police',rect(25.5,-63.7,4.6,13.0))
+ room('tims',rect(-14.0,-60.2,6.0,11.4))
+ for(const x of [-33.0,-23.0,4.5])line([[x-1.14,-68.8],[x+1.14,-68.8]],mint,7)
+ for(const x of [-19.0,-3.0])line([[x-1.14,-41.2],[x+1.14,-41.2]],mint,7)
+ line([[25.5,-58.34],[25.5,-56.06]],mint,7)
+ for(const x of [-14.0,-8.0])line([[x,-55.64],[x,-53.36]],mint,7)
+ tag('dining','学院餐厅',[-26.0,-71.3])
+ tag('library','学院图书馆',[-11.0,-38.6])
+ tag('police','警务室',[27.8,-57.2])
+ tag('tims','Tims 天好咖啡',[-11.0,-54.5])
+ tag('court','θ 下沉广场',[18.0,-51.0])
+ // Subtle surrounding building-number watermarks for orientation.
+ c.font='700 32px system-ui';c.fillStyle='#9ec3d690'
+ for(const [b,bx,bz] of [['C5  (5号楼)',18,-31.5],['C9  (9号楼)',-33,-31.5],['C7  (7号楼)',14,-79.5],['C8  (8号楼)',-36,-79.5]]){
+  c.fillText(b,X(bx),Z(bz))
  }
- stairs(-32.1,-67.12,12.05,6.84,-1)
- stairs(-.51,-49.78,14.51,6.84,1)
- stairs(-17.84,-67.19,7.51,4.82,0)
- room('police',rect(-38.92,-51.44,6.82,12.05))
- room('harbor',rect(-38.92,-58.27,6.82,6.83))
- room('library',rect(14,-70.61,6.82,18.88))
- room('dining',rect(-30.68,-44.35,20.46,5.19))
- room('tims',rect(-11.55,-61.56,5.19,8.56))
- for(const [x,z] of [[-32.1,-47.54],[-32.1,-56.03],[-6.36,-56.17],[14,-60.89]]){
-  line([[x,z-1.14],[x,z+1.14]],mint,7)
- }
- for(const x of [-25.14,-15.51])line([[x-1.14,-44.35],[x+1.14,-44.35]],mint,7)
- tag('police','警务室',[-35.51,-46.02])
- tag('harbor','AI 港湾',[-35.51,-54.86])
- tag('library','图书馆',[17.41,-60.95],null,'楼层估测')
- tag('dining','学院餐厅',[-20.45,-41.75])
- tag('tims','Tims',[-8.97,-57.28])
- tag('court','广场',[-3.51,-50.51])
 }
 function residences({c,scale,X,Z,poly,line,room,stairs,tag,pick}){
  poly(northVoid,'#304a5b','#82a4b3')
- stairs(160.6,-82.8,11.7,4.2,1)
- stairs(160.6,-69.4,11.7,4.2,1)
- for(let i=0;i<10;i++){
-  const x=160.6+1.17*i
-  poly(rect(x,-78.6,1.17,9.2),'#9c8368','#685f55',1)
-  const d=i===4||i===8?9.2:3.31+i%3*.91
-  poly(rect(x+.07,i%3===1?-78.6:-69.4-d,1.03,d),i%2?'#49725c':'#60805d')
+ // East broad stairs & 9-tier stepped flower terrace (lo = -74.2, hi = -58.4).
+ stairs(165.1,-74.2,11.7,4.2,1)
+ stairs(165.1,-62.6,11.7,4.2,1)
+ for(let i=0;i<9;i++){
+  const x=165.1+1.3*i
+  poly(rect(x,-70.0,1.3,7.4),'#9c8368','#685f55',1)
+  const d=i===4||i===7?7.4:2.6+i%3*.65
+  poly(rect(x+.07,i%3===1?-70.0:-62.6-d,1.16,d),i%2?'#49725c':'#60805d')
  }
- c.fillStyle='#926f57'
- c.beginPath();c.ellipse(X(157.43),Z(-67.96),2.63*scale,6.33*scale,.071,0,2*Math.PI);c.fill()
- for(const [x,z] of [[157.1,-71.7],[157.48,-67.96],[157.6,-64.24]]){
+ // South entrance stepped terrace & stairs between C2 and C3 (edge 6 -> 7: [120.5,-68.2] -> [115.7,-82.2]).
+ const sw=local(118.1,-75.2,Math.atan2(-4.8,14.0))
+ poly(rect(0,-3.35,9.6,6.7).map(sw),'#51785e','#809e78',1.5)
+ for(const s of [-1,1]){
+  poly(rect(0,s*5.4-1.95,9.6,3.9).map(sw),'#1b3344','#79a9b6',1.5)
+  line([[1.2,s*5.4],[8.4,s*5.4]].map(sw),cream,2.5)
+ }
+ // Terracotta-red courtyard island & 4 deciduous tree wells.
+ const isl=local(156.5,-69.5,.06)
+ poly(rect(-3.3,-5.4,6.6,10.8).map(isl),'#a86d5b','#c88c78',1.5)
+ for(const [x,z] of [[154.9,-72.8],[158.1,-72.5],[154.7,-66.5],[157.9,-66.2]]){
   c.beginPath();c.arc(X(x),Z(z),.76*scale,0,2*Math.PI);c.fillStyle='#9fc997';c.fill()
  }
+ // Dashed outlines of the 1F semi-open-air (半镂空) crisscrossing bridges over the North billiards pocket.
+ line([[168.4,-86.7],[179.0,-74.6]],'#e0a27c',3,[12,9])
+ line([[173.7,-80.65],[181.2,-80.5]],'#e0a27c',3,[12,9])
+ line([[176.17,-84.30],[184.27,-70.30]],'#e0a27c',3,[12,9])
  for(const [id,label,side,depth,point] of [
-  ['pool','卓悦泳馆',0,32,[195.8,-85.5]],
-  ['binghun','BINGHUN',1,4.8,[188.9,-61.35]],
-  ['salon','SWANS 理发店',4,4.8,[146.7,-61.9]],
-  ['gym','悦力健身',5,6,[145.9,-85.03]]
+  ['billiards','云尚台球',0,4.8,[196.5,-84.0]],
+  ['binghun','回灯酒馆',2,4.8,[170.0,-47.5]],
+  ['print','天龙文印',3,4.6,[140.0,-52.0]],
+  ['salon','SWANS 理发店',4,4.8,[125.0,-61.5]],
+  ['pool','悦力泳池',8,23.5,[120.0,-100.0]],
+  ['gym','悦力健身',9,5.6,[157.0,-99.5]]
  ]){
-  const [x,z]=northVoid[side],[u,v]=northVoid[side+1]
+  const [x,z]=northVoid[side],[u,v]=northVoid[(side+1)%northVoid.length]
   const w=Math.hypot(u-x,v-z)
   const project=local((x+u)/2,(z+v)/2,Math.atan2(v-z,u-x))
   room(id,rect(-w/2,-depth,w,depth).map(project))
   if(id==='pool'){
-   // Six 25 m lanes behind the reception desk and viewing rail.
-   const width=w-2.6
-   poly(rect(-width/2,-30.85,width,25.1).map(project),'#326886','#77b9d6')
-   for(let k=-2;k<=2;k++){
-    const x=width*k/6
-    line([[x,-30.85],[x,-5.75]].map(project),'#90bfd1',2,[8,5])
+   const width=Math.min(13.2,w-3.2)
+   poly(rect(-width/2,-22.4,width,17.2).map(project),'#326886','#77b9d6')
+   for(let k=-1;k<=1;k+=2){
+    const lx=width*k/6
+    line([[lx,-22.4],[lx,-5.2]].map(project),'#90bfd1',2,[8,5])
    }
   }
   line([[-1.44,0],[1.44,0]].map(project),mint,7)
   tag(id,label,point,project([0,0]))
  }
- tag('shops','广场',[155.95,-74.78])
- tag('terrace','花阶',[166.45,-74])
- pick('terrace',rect(160.6,-78.6,11.7,9.2))
+ tag('shops','广场',[146.5,-79.5])
+ tag('terrace','花阶',[171.0,-66.3])
+ pick('terrace',rect(165.1,-70.0,11.7,7.4))
+ c.font='700 34px system-ui';c.fillStyle='#9ec3d696'
+ for(const [b,bx,bz] of [['C1 公寓',201,-67],['C2 公寓',146,-113],['C3 公寓',150,-43]]){
+  c.fillText(b,X(bx),Z(bz))
+ }
 }
 function connector({c,X,Z,scale,poly,line,room,tag,pick}){
- // C5, the two sports areas outside the apartments and the tea room
- // below the east spur share a different scale from the B1 floor plans.
  for(const points of footprints){
-  if(points.every(([x,z])=>x< -49||x>213||z< -107||z>55))continue
+  if(points.every(([x,z])=>x< -49||x>213||z< -116||z>55))continue
   poly(points,'#364f61','#425e70',1.5)
+ }
+ c.font='700 28px system-ui';c.fillStyle='#b8d9e8b8'
+ for(const [b,bx,bz] of [['C1',205,-86],['C2',139,-106],['C3',146,-24],['C4',84,15],['C5',40,-21],['C6',61,-64.2],['C7',25,-92],['C8',-42,-88],['C9',-36,-21]]){
+  c.fillText(b,X(bx),Z(bz))
  }
  const spine=[[46.42,-111.5],[62.6,-79.6],[76.5,-49.7],[88.5,-23.4],[117.1,33.9],
               [147.5,44.9],[157.7,48.7],[167.9,56.62]]
@@ -104,56 +133,52 @@ function connector({c,X,Z,scale,poly,line,room,tag,pick}){
   for(let s=.25;s<length;s+=1.21)line([[s,-w*.47],[s,w*.47]].map(project),'#ffdbab',2.5)
  }
  c.lineCap='butt'
- line([[82.5,-67],[103,-68],[143.2,-78.4],[151.7,-83.4]],'#58707a',5.46*scale)
- room('court',rect(-39,-71,60,32))
+ line([[82.5,-67],[101,-70],[116.5,-76.0]],'#58707a',4.6*scale)
+ room('court',courtVoid)
  room('shops',northVoid)
- line([[-9,-71],[-9,-39]],'#70a49c',6.1*scale)
- for(const [id,x,z,w,d] of [['pingpong',111.6,-79.7,16.7,9.4],['bars',131.3,-86.7,16.1,9.48]]){
-  const project=local(x,z,-.38)
+ room('quanhui',rect(-7.4,-4.9,14.8,9.8).map(local(61.8,-63.2,1.1356-Math.PI)))
+ line([[-11,-68.8],[-11,-41.2]],'#c27143',6.8*scale)
+ for(const [id,x,z,w,d,ang] of [['pingpong',190.5,-99.0,13.6,8.8,1.42],['bars',154.0,-112.0,15.2,9.2,.15]]){
+  const project=local(x,z,ang)
   room(id,rect(-w/2,-d/2,w,d).map(project))
   for(const side of [-1,1]){
    if(id==='pingpong'){
-    poly(rect(3.62*side-1.15,-1.72,2.3,3.44).map(project),'#669bd4','#cadff1',1.6)
+    poly(rect(3.4*side-1.15,-1.72,2.3,3.44).map(project),'#669bd4','#cadff1',1.6)
    }else for(const row of [-1,1]){
-    line([[side*3.83-2.1,1.96*row],[side*3.83+2.1,1.96*row]].map(project),'#e1c363',4)
+    line([[side*3.65-1.6,1.85*row],[side*3.65+1.6,1.85*row]].map(project),'#e1c363',4)
    }
   }
  }
  poly(outer.map(localEast),'#e3b678','#966c4f',2)
  deck(spine,7.5)
  line(spine,'#c4723e',2.4*scale)
- deck([[62.6,-79.6],[74.2,-81.8],[82,-78.1]],5.64)
- deck([[102.28,-68.48],[82,-78.1]],5.64,true)
- deck([[88.5,-23.4],[70.74,-21.06]],6.45)
  deck([[51.4,-49.7],[76.5,-49.7]],13.2)
  deck([[29.1,-49.7],[51.4,-49.7]],13.2,true)
  for(const z of [-45.715,-44.055])line([[29.1,z],[51.4,z]],dark,4)
- // Include the crest of the last riser in the platform hit target.
  pick('landing',rect(51.14,-56.3,25.36,13.2))
  pick('grand',rect(29.1,-56.3,22.3,9.8))
  pick('ride',rect(29.1,-46.5,22.3,3.4))
- pick('threshold',[[70.32,-24.26],[88.08,-26.6],[88.92,-20.2],[71.16,-17.86]])
+ pick('threshold',rect(84.5,-27.4,8.0,8.0))
  deck([stairFoot,stairHead],12,true)
  const length=Math.hypot(stairFoot[0]-stairHead[0],stairFoot[1]-stairHead[1])
  const step=local(...stairHead,stairAngle)
  for(const t of [3.464,5.124])line([[-length,t],[0,t]].map(step),dark,4)
  deck([landing,fork],12)
- // The opening follows the local (s,t) frame of the east spur. Keep the
- // triangular light well clear and dash the room beneath the bridge.
  poly(opening.map(localEast),'#213747','#8dbac2',3)
  c.setLineDash([8,5])
  room('tea',rect(0,-18,8,16).map(localEast))
  c.setLineDash([])
  room('lift',rect(-2.1,-2.1,4.2,4.2).map(local(...lift,axis)).map(localEast))
  c.lineCap='round'
- tag('court','学院 B1',[-9,-55])
- tag('grand','大台阶',[21.1,-80.1],[38.5,-49.7])
- tag('landing','桥头平台',[65,-88.9],[54,-49.7])
+ tag('court','学院 B1',[-11,-55])
+ tag('grand','大台阶',[18.5,-80.1],[38.5,-49.7])
+ tag('landing','桥头平台',[82,-52],[60,-49.7])
+ tag('quanhui','C6 全惠便利店',[56,-95],[61.8,-63.2])
  tag('ride','双扶梯',[30,-27],[40.4,-44.85])
- tag('threshold','C5 接驳口',[65,-8.9],[70.74,-21.06])
- tag('pingpong','乒乓球',[109,-57.1],[111.6,-79.7])
- tag('bars','单双杠',[163.4,-87.1],[131.3,-86.7])
- tag('shops','公寓 B1',[175,-49.9],[165.78,-73.4])
+ tag('threshold','C5 北侧连廊',[65,-8.9],[88.5,-23.4])
+ tag('pingpong','乒乓球',[184,-86],[190.5,-99.0])
+ tag('bars','单双杠',[154,-96],[154.0,-112.0])
+ tag('shops','公寓 B1',[175,-45],[162,-73])
  tag('tea','桥下茶舍',[32,18.5],localEast([4,-10]))
  tag('teaplan','天井俯视',[133.1,18.2],localEast([16,-12]))
  tag('lift','电梯',[124.6,-6.8],localEast(lift))
@@ -248,8 +273,6 @@ export function floorPlan(c,level,pos,yaw,selected){
   c.fillStyle='#b6ffac';c.fill();c.strokeStyle=dark;c.lineWidth=4;c.stroke()
  }
  c.restore()
- // The name and the actual room polygon are both touch targets. Prioritize
- // a direct label hit over the neighbouring label's expanded hit padding.
  return (x,z)=>{
   for(const margin of [0,17]){
    const tag=tags.find(t=>Math.abs(t.x-x)<t.w+margin&&Math.abs(t.z-z)<t.h+margin)

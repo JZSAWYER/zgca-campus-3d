@@ -1,16 +1,18 @@
 import * as T from 'three'
 
 // Static horizontal light field for the two lower courtyards. Each half of
-// the atlas covers 80 m x 56 m. R is light from fittings, G is occlusion
-// below furniture. Store linear coefficients, not the surface colour.
-const scale=4,W=640,H=224
+// the atlas covers 92 m x 64 m:
+// - South half (x < 80): Zone C θ sunken plaza (x ∈ [-56, +36], z ∈ [-86, -22])
+// - North half (x >= 80): C1–C3 expanded two-court sunken plaza (x ∈ [102, 194], z ∈ [-102, -38])
+const scale=4,W=736,H=256
 export const atlas=new T.DataTexture(new Uint8Array(W*H*4),W,H)
 atlas.minFilter=atlas.magFilter=T.LinearFilter
 
 export function bakeCourts(model){
  const energy=new Float32Array(W*H),shadow=new Float32Array(W*H)
  function stamp(x,z,r,power,map){
-  const u=(x+(x>100?-58:48))*scale-.5,v=(z+(x>100?104:84))*scale-.5
+  const north=x>80
+  const u=(x+(north?-10:56))*scale-.5,v=(z+(north?102:86))*scale-.5
   const radius=r*scale,falloff=4/(radius*radius)
   for(let j=Math.max(0,Math.floor(v-radius));j<Math.min(H,v+radius);j++){
    for(let i=Math.max(0,Math.floor(u-radius));i<Math.min(W,u+radius);i++){
@@ -25,12 +27,11 @@ export function bakeCourts(model){
   if(!lit&&!['solid','signStone'].includes(m.userData.kind))continue
   const {position:p,normal:n}=m.geometry.attributes
   const indices=m.geometry.index.array
-  // Boxes and slabs emit two triangles sharing the diagonal from 0 to 2.
   for(let t=0;t+5<indices.length;t+=3){
    const i=indices[t]
    if(n.getY(i)>-.99||indices[t+3]!==i||indices[t+4]!==i+2||indices[t+5]!==i+3)continue
    t+=3
-   const x=p.getX(i),z=p.getZ(i),y=p.getY(i),height=y+(x>100?4.65:5.24)
+   const x=p.getX(i),z=p.getZ(i),y=p.getY(i),height=y+(x>80?4.65:5.24)
    const dx=p.getX(i+1)-x,dz=p.getZ(i+1)-z,ex=p.getX(i+3)-x,ez=p.getZ(i+3)-z
    const w=Math.hypot(dx,dz),d=Math.hypot(ex,ez),area=w*d
    if(lit){
@@ -55,8 +56,8 @@ export function bakeCourts(model){
 
 export const indirect=`
  if(wp.y<-.16){
-  bool northSide=wp.x>100.;
-  vec2 uv=(wp.xz+(northSide?vec2(-58.,104.):vec2(48.,84.)))/vec2(160.,56.);
+  bool northSide=wp.x>80.;
+  vec2 uv=(wp.xz+(northSide?vec2(-10.,102.):vec2(56.,86.)))/vec2(184.,64.);
   vec2 atlasRG=texture2D(courtLight,uv).rg;
   float h=wp.y+(northSide?4.65:5.24);
   float spread=smoothstep(.01,.84,atlasRG.x);

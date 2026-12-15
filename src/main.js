@@ -3,7 +3,7 @@ import {escalator} from './grandStair.js'
 import {bakeCourts} from './indirect.js'
 import {places} from './places.js'
 import {roads} from './approach.js'
-import {northVoid} from './lowerNorth.js'
+import {northVoid,inLowerShop} from './lowerNorth.js'
 import {ground,hit} from './walking.js'
 import * as pano from './panorama.js'
 import {surfacesReady,region,preparePlaza} from './light.js'
@@ -40,15 +40,15 @@ const spots=[
  ['学院入口','gate','entry',[4.8,1.55,18.45],[0,6.85,2.1],68],
  ['C 区鸟瞰','air','aerial',[56,94,124],[0,2,-32],51],
  ['C5-1 门厅','door','c5',[23.8,1.69,8.5],[15.3,4.36,-1.4],68],
- ['彩绘连桥','pin','bridge',[-9.25,1.7,-54.6],[-11.76,2.54,-66.2],64],
- ['C5 下沉广场','garden','court',[-2.19,-3.54,-50.91],[-6.63,-2.69,-56.79],58,'C5 · B1','庭院 底商'],
+ ['跨庭连桥','pin','bridge',[-11.0,1.7,-43.5],[-11.0,1.65,-66.5],64],
+ ['C 区下沉广场','garden','court',[18.5,-3.54,-50.5],[-12.0,-2.6,-55.0],60,'C 区 · θ 下沉广场','庭院 底商'],
  ['C 区连廊','bridge','skywalk',[85.9,11.03,-29.6],[116,11,13],44],
  ['楼前长街','gate','avenue',[76,8.76,14.68],[37,7.8,-3.9],62],
  ['西侧球场','pin','field',[-64,5,-143],[-40,.45,-157],61],
  ['两院名牌','pin','sign',[-2.9,1.4,11.24],[0,1.41,4.5],48],
- ['C2 北庭','garden','c2',[79,12.3,-65],[120,8,-92],58],
- ['C3 内街','door','c3',[174,4,-55],[145,10,-62],59],
- ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-331.19, 8.2, -79.11], 57,'D 区 · 北纬社区','展厅'],
+ ['C2 西门','gate','c2',[116.37,1.73,-121.43],[121.04,2.35,-109.84],62,'C2 · 西侧拐角大堂','公寓 宏丰渠东路 17号院2 拐角入口'],
+ ['C3 南门','gate','c3',[122.46,1.73,-31.07],[134.01,2.35,-35.84],62,'C3 · 南侧拐角大堂','公寓 17号院3 拐角入口'],
+ ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-336.0, 1.8, -76.0], 64,'D 区 · 北纬社区下沉中庭','展厅 下沉广场'],
  ["D3 楼前广场", "gate", "d3", [-288.37, 1.72, -145.08], [-282.21, 7.6, -169.67], 61],
  ["D2 玻璃连廊", "bridge", "dglass", [-251.52, 1.72, -79.81], [-253.79, 2.14, -104.2], 68],
  ['D 区连廊','bridge','dwalk',[-228.28,11.02,-149.08],[-273.24,11.7,-170.4],52],
@@ -63,16 +63,16 @@ const spots=[
  ['跨街连廊','bridge','mallwalk',[205.4,11.02,85.6],[274,13.85,129],34],
  ['华为店前','door','stores',[246.5,11.02,116.7],[277,13,138],43],
  ['连廊分岔','air','fork',[203,55,88.5],[296,7.5,116],43],
- ['C5 接驳口','door','threshold',[87.6,11.03,-23.4],[69.4,11.3,-20.94],51],
+ ['C5 北侧连廊','bridge','threshold',[88.5,11.03,-23.4],[62.0,9.5,-21.0],52],
  ...places
 ]
 const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id)).filter(i=>i>=0)
 const groups=[
- ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court shops tea lift ride'),
- ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing vista pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
- ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
+ ids('park dwalk skywalk mallwalk stores entry d5 datrium c2 d3 joy flags bridge square court shops tea lift ride'),
+ ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing quanhui tjunction vista pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops billiardsdeck c5 galbot galbot9 east eastpark circle c7 c8 avenue field westpark sign c1 c1n c2 c3'),
+ ids('d5 datrium dcourt dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
  ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
- ids('court dining library police harbor tims shops pool gym salon binghun terrace')
+ ids('court dining library police tims shops pool gym salon print binghun billiards billiardsdeck terrace datrium dcourt')
 ]
 let group=1
 function tabs(g,move=false){
@@ -232,18 +232,49 @@ function zoom(d){
  dirty=true;moveStamp=performance.now()
 }
 function allowed(x,z){
+ const stuck=hit(pos.x,pos.z,pos.y)
  if(hit(x,z,pos.y))return false
+ if(stuck)return true
  let current=ground(pos.x,pos.z,pos.y-1.69),next=ground(x,z,pos.y-1.69)
  if(walking&&Math.abs(current-next)>1.1)return false
  if(next>pos.y-.98)return false
  return true
 }
+function safeGround(x,z,yHint){
+ if(x < -545||x>552||z < -330||z>305)return null
+ if(footprints.some(poly=>inside(poly,x,z)))return null
+ // When descending from flight above street level, land on 1F street rather than
+ // teleporting underground into a B1 shop interior under the street slab.
+ const feetHint=yHint>1.4&&inLowerShop(x,z)?.05:yHint-1.69
+ const h=ground(x,z,feetHint)
+ if(hit(x,z,h+1.7))return null
+ let free=0
+ for(let k=0;k<8;k++){
+  const a=k*PI/4,nx=x+.58*Math.cos(a),nz=z+.58*Math.sin(a)
+  const nh=ground(nx,nz,h)
+  if(!hit(nx,nz,nh+1.7)&&Math.abs(nh-h)<.65)free++
+ }
+ return free>=6?h:null
+}
+function findLanding(x,z,yHint){
+ const direct=safeGround(x,z,yHint)
+ if(direct!==null)return [x,direct,z]
+ for(let r=.65;r<=15;r+=.65){
+  const steps=Math.max(12,Math.round(r*8))
+  for(let k=0;k<steps;k++){
+   const a=k*tau/steps,nx=x+r*Math.cos(a),nz=z+r*Math.sin(a)
+   const h=safeGround(nx,nz,yHint)
+   if(h!==null)return [nx,h,nz]
+  }
+ }
+ return null
+}
 function land(){
  free()
  orbit=null
- if(pos.x < -545||pos.x>552||pos.z < -330||pos.z>305||hit(pos.x,pos.z,1.7)||footprints.some(poly=>inside(poly,pos.x,pos.z))){msg('先移动到楼外空地');return}
- let h=ground(pos.x,pos.z,pos.y-1.69)
- pos.y=h+1.7;walking=true;dirty=true
+ const spot=findLanding(pos.x,pos.z,pos.y)
+ if(!spot){msg('先移动到楼外空地');return}
+ pos.set(spot[0],spot[1]+1.7,spot[2]);walking=true;dirty=true
 }
 function move(dt){
  let has=k=>keys.has(k)?1:0
@@ -278,7 +309,7 @@ function closePanels(){
  for(let k of ['lightPanel','prefs','chart'])$(k).hidden=true
  for(let k of ['sun','settings','locate'])$(k).classList.remove('on')
 }
-const connectorStops=new Set(['threshold','tea','lift','teaplan','liftfront','backstair','tearoom','teacorner','teastairs','ride','grand','landing','pingpong','bars'])
+const connectorStops=new Set(['threshold','quanhui','tea','lift','teaplan','liftfront','backstair','tearoom','teacorner','teastairs','ride','grand','landing','pingpong','bars'])
 function currentLayer(){
  const id=spots[selected]?.[2]
  if(id==='shops'||id==='terrace')return 2
@@ -412,29 +443,50 @@ function layer(n){
   b.classList.toggle('active',i===n)
   b.setAttribute('aria-pressed',String(i===n))
  }
- $('mapHelp').textContent=['点绿圈看全景，点空地移动','点名称进入 · 图书馆楼层估测','点名称进入 · 铺位估测','点名称查看 · 虚线为桥下'][n]
+ $('mapHelp').textContent=['点绿圈看全景，点空地移动','点名称直达对应位置 · θ 下沉庭院','点名称进入 · 铺位估测','点名称查看 · 虚线为桥下'][n]
  map()
 }
 ;[...$('layers').children].forEach((b,i)=>b.onclick=()=>{
  layer(i)
  $('plan').scrollIntoView({block:'nearest'})
 })
+const mapBuildings=[
+ ['C1',219,-86,'c1n'],['C2',142,-116,'c2'],['C3',146,-24,'c3'],
+ ['C4',84,15,'tea'],['C5',40,-21,'c5'],['C6',61,-64.2,'quanhui'],
+ ['C7',25,-92,'c7'],['C8',-46,-88,'c8'],['C9',-40,-21,'c52'],
+ ['D1',-211,-38,'d1'],['D2',-224,-116,'d2'],['D3',-307,-186,'d3'],
+ ['D4',-369,-173,'d4'],['D5',-312,-100,'d5'],['D6',-278,-21,'d6'],
+ ['D7',-345,-5,'d7'],['D8',-390,-76,'d8'],['D9',-428,-126,'d9']
+]
 function map(){
  const c=$('plan').getContext('2d')
  c.shadowBlur=0;c.fillStyle='#203548';c.fillRect(0,0,1220,720)
- c.strokeStyle='#9dcecf30';c.lineWidth=2
+ c.strokeStyle='#9dcecf28';c.lineWidth=2
  for(let i=0;i<1220;i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i,720);c.moveTo(0,i);c.lineTo(1220,i);c.stroke()}
  c.lineCap='round';c.lineJoin='round'
  if(floor){pickRoom=floorPlan(c,floor,pos,yaw,spots[selected]?.[2]);return}
- for(let line of [[[-522,51],[166,52],[267,-49],[280,-119]],[[-135,-250],[-135,72]],[[-504,59],[-501,-245],[322,-245]],[[270,-54],[529,-57],[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]],...roads]){
+ // Hongfengqu (宏丰渠) canal ribbon along the West flank of Zone D & Zone C.
+ c.beginPath()
+ for(let [x,z] of [[-520,-282],[-310,-268],[-135,-236],[-45,-222],[45,-214],[130,-208],[295,-190]])c.lineTo(mx(x),mz(z))
+ c.lineWidth=14;c.strokeStyle='#274e5c';c.stroke()
+ c.lineWidth=7;c.strokeStyle='#3f7989';c.stroke()
+ // Arterial & internal roads (with true NNE-angled 宏丰渠东路 hugging West of D3 -> C8 -> C2).
+ const westArterial=[[-504,59],[-501,-245],[-415,-242],[-310,-236],[-215,-218],[-135,-204],[-45,-190],[45,-182],[130,-176],[284,-158]]
+ for(let line of [[[-522,51],[166,52],[267,-49],[284,-158]],[[-135,-204],[-135,72]],westArterial,[[270,-54],[529,-57],[532,237],[397,270],[267,302],[251,260],[232,210],[214,161],[164,50]],...roads]){
   c.beginPath();for(let [x,z] of line)c.lineTo(mx(x),mz(z))
   c.lineWidth=11;c.strokeStyle='#3d5567';c.stroke()
  }
- c.fillStyle='#152937';c.fillRect(mx(-39),mz(-71),60*scale,32*scale)
+ // Sunken courts: Zone C θ plaza, C1–C3 apartment plaza, and Zone D D5–D8 sunken spine.
+ c.fillStyle='#152937';c.fillRect(mx(-47.5),mz(-68.8),73*scale,27.6*scale)
  c.beginPath();for(let [x,z] of northVoid)c.lineTo(mx(x),mz(z));c.closePath();c.fill()
+ c.beginPath();for(let [x,z] of [[-292,-112],[-394,-53],[-385,-37],[-283,-96]])c.lineTo(mx(x),mz(z));c.closePath();c.fill()
+ // Distinguish primary campus & Joy City footprints from background residential context blocks.
  for(let pts of footprints){
+  const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cz=pts.reduce((s,p)=>s+p[1],0)/pts.length
+  const offCampus=(cz>68&&cx<235)||cx<-520
   c.beginPath();for(let [x,z] of pts)c.lineTo(mx(x),mz(z))
-  c.closePath();c.fillStyle='#87a9b8';c.fill()
+  c.closePath();c.fillStyle=offCampus?'#3a5366':'#89aec0';c.fill()
+  if(!offCampus){c.strokeStyle='#b6dae855';c.lineWidth=1.4;c.stroke()}
  }
  for(let p of paths){
   c.save();c.translate(mx(p.x),mz(p.z));c.rotate(Math.atan2(p.s,p.c));c.fillStyle=p.y>0?'#e1af74':'#a1cec0';c.fillRect(-p.w*scale,-p.d*scale,p.w*2*scale,p.d*2*scale);c.restore()
@@ -445,15 +497,44 @@ function map(){
  c.lineTo(mx(endX),mz(endZ))
  c.lineWidth=12;c.strokeStyle='#a46932';c.stroke()
  c.lineWidth=7;c.strokeStyle='#ffcb84';c.stroke()
- c.font='bold 32px system-ui';c.shadowColor='#0e1e2e';c.shadowBlur=5;c.textAlign='center'
- for(let [s,x,z] of [['C5',1,54],['C 区',74,-176],['C1–C3',169,-23],['D 区',-313,-226],['D5',-355,-31],['D3',-298,-166],['D9',-439,-86],['大悦城',354,126]]){
-  c.fillStyle='#fff';c.fillText(s,mx(x),mz(z))
- }
+ // Panorama green circles (drawn underneath building number pills so numbers stay 100% legible).
  for(let i of listed){
   let [x,,z]=spots[i][3]
-  c.fillStyle=i===selected?'#d1ffa8':'#213947';c.strokeStyle='#c6ffc4';c.lineWidth=3
-  c.beginPath();c.arc(mx(x),mz(z),9,0,tau);c.fill();c.stroke()
+  c.fillStyle=i===selected?'#d1ffa8':'#213947';c.strokeStyle='#c6ffc4';c.lineWidth=2.6
+  c.beginPath();c.arc(mx(x),mz(z),8,0,tau);c.fill();c.stroke()
  }
+ // Crisp pill badges for all 18 campus buildings (C1–C9 & D1–D9).
+ c.textAlign='center';c.textBaseline='middle';c.font='700 20px system-ui'
+ const activeId=spots[selected]?.[2]
+ for(const [labelText,bx,bz,spotId] of mapBuildings){
+  const px=mx(bx),pz=mz(bz),isOn=activeId===spotId
+  const pw=labelText.length>2?27:21,ph=13
+  c.fillStyle=isOn?'#baf4cc':'#0e2333e8'
+  c.strokeStyle=isOn?'#ffffff':'#8cc4dad0';c.lineWidth=1.8
+  c.beginPath();c.roundRect(px-pw,pz-ph,pw*2,ph*2,8);c.fill();c.stroke()
+  c.fillStyle=isOn?'#102c3a':'#f6fbff'
+  c.fillText(labelText,px,pz+1)
+ }
+ // District & landmark headers in warm gold.
+ c.shadowColor='#0c1b29';c.shadowBlur=6;c.font='700 28px system-ui';c.fillStyle='#f7d8a6'
+ for(const [s,x,z] of [['D 区 · 19号院',-318,-256],['C 区 · 17号院',78,-192],['海淀大悦城',366,128]]){
+  c.fillText(s,mx(x),mz(z))
+ }
+ c.font='600 20px system-ui';c.fillStyle='#86c4d4'
+ c.fillText('宏丰渠',mx(-38),mz(-222))
+ c.fillStyle='#9db8c9'
+ c.fillText('大牛房二环路',mx(-85),mz(69))
+ c.shadowBlur=0
+ // Top-right North Compass Rose (Geographic North ≈ [+0.94, -0.34] in map x,z -> ~20° above right).
+ c.save();c.translate(1156,56)
+ c.fillStyle='#102434dc';c.strokeStyle='#7eb0c488';c.lineWidth=2
+ c.beginPath();c.arc(0,0,32,0,tau);c.fill();c.stroke()
+ c.save();c.rotate(Math.atan2(-.34,.94)+PI/2)
+ c.fillStyle='#f06449';c.beginPath();c.moveTo(0,-22);c.lineTo(6,0);c.lineTo(-6,0);c.closePath();c.fill()
+ c.fillStyle='#9ec0d0';c.beginPath();c.moveTo(0,18);c.lineTo(5,0);c.lineTo(-5,0);c.closePath();c.fill()
+ c.restore()
+ c.font='800 16px system-ui';c.fillStyle='#fff4e2';c.fillText('N',21,-14)
+ c.restore();c.textBaseline='alphabetic'
  c.save();c.translate(clamp(mx(pos.x),12,1208),clamp(mz(pos.z),12,708));c.rotate(-yaw)
  c.fillStyle='#c6ffc461';c.beginPath();c.moveTo(0,0);c.lineTo(-27,-47);c.lineTo(27,-47);c.closePath();c.fill()
  c.fillStyle='#b6ffac';c.beginPath();c.arc(0,0,8,0,tau);c.fill();c.restore()
@@ -466,15 +547,23 @@ $('plan').onclick=e=>{
   if(index>=0)jump(index)
   return
  }
+ // Direct click on any C1–C9 or D1–D9 building badge jumps straight to that building!
+ for(const [,bx,bz,spotId] of mapBuildings){
+  if(Math.abs(x-bx)<20&&Math.abs(z-bz)<13){
+   const idx=spots.findIndex(s=>s[2]===spotId)
+   if(idx>=0){jump(idx);return}
+  }
+ }
  let closest=-1,min=small?32:18
  for(let i of listed){
   const [u,,v]=spots[i][3],d=Math.hypot(x-u,z-v)
   if(d<min){closest=i;min=d}
  }
  if(closest>=0){jump(closest);return}
- if(x < -545||x>552||z < -330||z>305||hit(x,z,1.7)||footprints.some(poly=>inside(poly,x,z))){msg('请选择楼外空地');return}
+ const spot=findLanding(x,z,1.8)
+ if(!spot){msg('请选择楼外空地');return}
  endTour();free();orbit=null;active(-1)
- fade(()=>{pos.set(x,ground(x,z)+1.7,z);pitch=.035;walking=true;dirty=true});closePanels()
+ fade(()=>{pos.set(spot[0],spot[1]+1.7,spot[2]);pitch=.035;walking=true;dirty=true});closePanels()
 }
 function updateUI(){
  $('where').textContent=running?(alongBridge?'沿桥漫游':'自动导览'):spots[selected]?.[0]||(walking?'步行':'飞行')
@@ -487,7 +576,7 @@ const takes=[
  ['学院入口',[10,2.8,24],[-3,1.9,18.5],[0,6.7,-1],[0,5,-2],68,8],
  ['格栅长廊',[7.85,2.75,5],[5.31,3.2,-24],[4,6,-19],[-2,6,-43],73,9],
  ['C5 下沉广场',[26,9.12,-45.08],[5,3.04,-49.06],[-10,-1.2,-54.4],[-10,-2.08,-54.4],54,7],
- ['彩绘连桥',[-9.05,1.7,-63],[-9.05,2.7,-44],[-6,5,-37],[4,7,-21],69,8],
+ ['彩绘连桥',[-10.2,1.7,-63],[-10.2,2.7,-44],[-6,5,-37],[4,7,-21],69,8],
  ['跨街连廊',[165,11.03,54.3],[228,11.03,102.5],[270,11.6,134.65],[270,11.6,134.65],58,8],
  ['桥下茶舍',[102.337,1.76,20.213],[92.181,1.765,15.53],[87.984,5.75,12.567],[87.69,4.75,14.61],65,8],
  ['玻璃电梯与天井',[92.181,1.765,15.53],[92.8,1.78,14.8],[95.66,5.23,10.24],[94.76,12.05,14.15],86,7],
@@ -629,8 +718,9 @@ async function start(){
  $('wordmark').src=marks.academy.src
  dimensions();materials(leafMap());campus();district();finish();bakeCourts(model)
  tabs(1)
+ const alias={harbor:'police',lecture:'c7',studio:'c7'}
  function navigate(animate){
-  const hash=location.hash.slice(1)
+  const raw=location.hash.slice(1),hash=alias[raw]||raw
   if(hash==='skyroute'||hash==='c5route')startTour(true,hash==='c5route'?.726:0)
   else jump(Math.max(0,spots.findIndex(p=>p[2]===hash)),animate)
  }

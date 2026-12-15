@@ -2,7 +2,7 @@ import {teaCut,clearCourt} from './teaDeck.js'
 import {isTeaStair,teaStair} from './teaStair.js'
 import {isGardenStair,atRearDoor,grandStair} from './grandStair.js'
 import * as T from 'three'
-import {at,box,beam,pole,slab,face,block,path,section,canvas,mats,obstacles} from './geometry.js'
+import {at,box,beam,pole,slab,face,block,path,section,canvas,label,text,mats,obstacles} from './geometry.js'
 // Survey control points from the site modules. Assemble the entire trunk
 // before sweeping the deck, so crossing a district boundary has no seam.
 const edges=[]
@@ -270,7 +270,7 @@ function parapet(line,s,y){
 function pierAllowed(p){
  if(clearCourt(...p))return false
  let [x,z]=p
- if(Math.abs(x+135)<13||Math.abs(z-52)<13&&x<166||Math.abs(x+501)<12||x>146&&x<280&&Math.abs(x+z-218)<21||Math.abs(z+124)<6&&x>-90&&x<74)return false
+ if(Math.abs(x+135)<13||Math.abs(z-52)<13&&x<166||Math.abs(x+501)<12||x>146&&x<280&&Math.abs(x+z-218)<21||Math.abs(z+125)<6.5&&x>-90&&x<76||(x>58&&x<86&&z>-132&&z<-32)||(x>-95&&x<-74&&z>-124&&z<-94)||(z<-95&&(Math.abs(x-13.5)<4.8||Math.abs(x+47)<4.8)))return false
  for(let b of obstacles)if(b.base<1&&b.top>2){
   const X=x-b.x,Z=z-b.z
   if(Math.abs(X*b.c+Z*b.s)<b.w+.83&&Math.abs(Z*b.c-X*b.s)<b.d+.83)return false
@@ -397,6 +397,22 @@ export function buildSkyway(){
  for(const [i,line] of promenade.entries()){
   section(i?'Skywalk · spur '+i:'Skywalk · main')
   deck(line)
+  if(!i){
+   // Mount the municipal "大牛房二环路 17号院 6" plaque flush on the curved North terracotta
+   // girder fascia (y = 8.42..9.255) of the main skywalk between C6 & C7 (step_2144_shot_5).
+   const row=line.rows.find(r=>r.p[0]>55&&r.p[1]>-71.5)
+   if(row){
+    const [fx,,fz]=pos(row,0,-line.w*.5)
+    at(fx,fz,Math.atan2(-row.t[1],-row.t[0]),()=>{
+     box(0,line.y-.74,.018,1.16,.52,.036,'172c6e')
+     label(0,line.y-.72,.042,1.12,.48,(c,W,H)=>{
+      c.fillStyle='#172c6e';c.fillRect(0,0,W,H);c.fillStyle='#ffffff';c.fillRect(W*.68,0,W*.32,H)
+      text(c,'大牛房二环路',W*.34,55,43,'#ffffff');text(c,'17 号 院',W*.34,159,92,'#ffffff')
+      text(c,'6',W*.84,H*.51,170,'#c3392e')
+     },512,232)
+    })
+   }
+  }
  }
  section('Skywalk · stairs')
  for(let f of flights){

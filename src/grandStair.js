@@ -119,7 +119,7 @@ export function stoneStairs(L,H,wingWidth=null){
 
 // A single uniform drives both flights. In still renders the neutral phase
 // keeps the same geometry and the walking surfaces stay independent of time.
-const phase={value:0}
+export const phase={value:0}
 export function escalator(time){
  phase.value=(time*1.24)%1
 }
@@ -238,7 +238,7 @@ function clippedBed(x,z,w,d,H,index){
  for(let j=0;j<Math.ceil(d/.32);j++){
   const u=z-d/2+.153+j*.32
   for(let k=0;k<Math.ceil(w/.355);k++){
-   const v=x-w/2+.16+k*.355,c=['7c4e37','884531','985946','744637'][(j+3*k+index)%4]
+   const v=x-w/2+.16+k*.355,c=['5b873a','6d9943','7ea84b','4e7933'][(j+3*k+index)%4]
    for(let i=0;i<3;i++){
     const t=i*PI/3+.47*Math.sin(j+k),a=.344*Math.cos(t),b=.344*Math.sin(t)
     const lo=H-.024,high=H+.389+.058*Math.sin(k+1.71*j)
@@ -267,24 +267,53 @@ function potted(x,y,z){
   face([P(4,i),[x,y+1.518,z],P(4,i+1)],'2d4d44')
  }
 }
+function hubSign(L,H){
+ const x=L-1.15,z=-5.92
+ box(x,H+.12,z,4.86,.92,.14,'1f2d3d')
+ box(x,H+.02,z,5.02,.12,.26,'aeb4b8')
+ const k='decal-hub'
+ mats[k]??=new T.MeshLambertMaterial({
+  map:canvas(1024,200,(c,W,Hh)=>{
+   c.fillStyle='#1b2938';c.fillRect(0,0,W,Hh)
+   c.strokeStyle='#ffffff';c.lineWidth=6
+   c.beginPath();c.arc(96,100,66,0,2*PI);c.stroke()
+   c.font='800 58px Arial,sans-serif';c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle'
+   c.fillText('AI',96,102)
+   c.font='800 76px "PingFang SC",Arial,sans-serif';c.fillText('中关村AI北纬社区',585,76)
+   c.font='700 30px Arial,sans-serif';c.fillStyle='#dceeff';c.fillText('ZGCA  AI  NORTH  LATITUDE  HUB',585,152)
+  }),
+  emissive:new T.Color(0x3a4858)
+ })
+ plane(x,H+.14,z-.08,4.76,.86,'ffffff',k)
+ at(x,z+.08,PI,()=>plane(0,H+.14,0,4.76,.86,'ffffff',k))
+}
 function sideGarden(L,H){
- // The planted end widens in four terraces beside the low glass stair.
- for(let j=0;j<4;j++){
-  const depth=2.73+.713*j
-  clippedBed(.773+j*1.345,-3.17-depth/2,1.293,depth,.23+j*.532,j)
+ // Multi-tiered lush green boxwood hedge terraces with orange cube & wood bench accents (SXX7609.JPG).
+ for(let j=0;j<5;j++){
+  const depth=2.95+.82*j
+  clippedBed(.78+j*1.32,-3.17-depth/2,1.29,depth,.32+j*.56,j)
  }
+ // Slatted wood bench with signature bright-orange cube block at the base terrace.
+ box(2.1,.02,-7.65,2.45,.44,.58,'9c643b')
+ slab(2.1,.465,-7.65,2.48,.61,'b97a49')
+ box(3.72,.02,-7.65,.68,.64,.66,'e36b2c')
+ block(2.55,-7.65,3.45,.68,.72,0,false)
  const top=L-2.64
  // Back the upper planters with a recessed support core and jointed cladding.
  const w=1.79
- box(top+1.42,.003,-4.745,w,H-.863,2.16,'8e847d')
+ box(top+1.42,.003,-4.745,w,H-.863,2.16,'c8c4bc')
  for(let i=0;i<4;i++){
-  box(top+.491,i*2.11,-4.745,.103,2.097,2.19,'aca59f')
-  box(top+1.42,i*2.11,-5.86,w+.107,2.097,.083,'aaa39d')
+  box(top+.491,i*2.11,-4.745,.103,2.097,2.19,'d7d3cb')
+  box(top+1.42,i*2.11,-5.86,w+.107,2.097,.083,'d2cec6')
  }
  block(top+1.42,-4.745,w+.125,2.28,H-.87,0,false)
  box(top+.435,H+.07,-4.745,.852,.108,3.42,'ded3c3')
  obstacle(top,top+.71,-4.744,3.7,H-.17,H+1.44)
- for(let j=0;j<5;j++)potted(top+.433,H+.176,-3.342-j*.685)
+ for(let j=0;j<3;j++){
+  box(top+.43,H+.18,-3.55-j*1.12,.62,.54,.62,'30373f')
+  slab(top+.43,H+.73,-3.55-j*1.12,.54,.54,'689642','lawn',2)
+ }
+ hubSign(L,H)
  box(L,H+.1,-deckHalf+.102,.063,1.13,.072,steel)
 }
 
@@ -372,12 +401,11 @@ function portal(H){
  block(6.396,7.504,.62,.55,H+1.359,H-.06,false)
 }
 
-// The adjacent short spur at the side of C5 keeps its original threshold.
 export function isGardenStair({a,b}){
  return Math.abs(a[0]-29.1)<.01&&Math.abs(a[1]+49.7)<.01&&Math.abs(b[0]-51.4)<.01
 }
-export function atRearDoor(x,z){
- return x>=51.39&&x<66.17&&Math.abs(z+43.205)<.02
+export function atRearDoor(){
+ return false
 }
 export function grandStair({a,b,h}){
  const L=b[0]-a[0]
@@ -388,7 +416,6 @@ export function grandStair({a,b,h}){
   sideGarden(L,h)
  })
  at(b[0],b[1],0,()=>{
-  // Staggered ash pavers at the stair. The dark timber starts at the door.
   for(let i=0;i<21;i++){
    const x=.143+i*.285
    let z=-6.454,k=0
@@ -400,10 +427,6 @@ export function grandStair({a,b,h}){
    }
   }
   slab(5.995,h-.009,0,.054,13.04,'646367')
-  // A single white separator crosses the stone and timber surfacing.
-  slab(10.614,h-.005,.81,21.19,2.30,'cf7d42')
-  slab(10.614,h,.81,21.19,.046,'efe5d1')
-  portal(h)
  })
  section('Skywalk · stairs')
 }

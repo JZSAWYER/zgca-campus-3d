@@ -318,10 +318,11 @@ function passage(){
   c.fillStyle='#95b3d3';c.fillRect(W*.485,H*.185,2,H*.63)
  },1024,146)
 }
+export const c7Door=[13.5,-109.85,Math.atan2(5.3,-47.0)]
 export function seminar(){
  section('C7 · seminar')
  materials()
- at(8,-84,-.09,()=>{
+ at(...c7Door,()=>{
   B(0,4.169,-11.204,41.344,.212,22.4,'f3f4f6')
   B(0,.027,-22.4,41.36,4.23,.177,'e5e5e1')
   B(0,.038,-22.293,41.26,.117,.086,'75726e')

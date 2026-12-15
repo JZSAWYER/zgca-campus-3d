@@ -21,7 +21,7 @@ function trace(points,feet,end){
 function climb(z){
  // Start at the top of the B1 flight. Change lanes on the ground and
  // again on the landing to join the shared promenade.
- const route=[[14.6,-46.36],[26,-46.36],[26,z],[53.4,z],[53.4,-49.7],[76.5,-49.7]]
+ const route=[[25.9,-46.36],[26.6,-46.36],[26.6,z],[53.4,z],[53.4,-49.7],[76.5,-49.7]]
  trace(route,0,deck)
  trace([...route].reverse(),deck,0)
 }
@@ -38,9 +38,9 @@ test('Each escalator connects the courtyard to the deck in both directions',()=>
  for(const z of [-45.715,-44.055])climb(z)
 })
 
-test('C5 rear door can be approached without passing through a balustrade',()=>{
- trace([[76.5,-49.7],[60,-49.7],[60,-42.37],[60,-49.7],[52.5,-49.7]],deck,deck)
- assert.ok(hit(60,-41.53,deck+eye),'Missing glazing at the rear door')
+test('The upper landing stays on the skywalk with a continuous guardrail instead of entering C5',()=>{
+ trace([[76.5,-49.7],[60,-49.7],[52.5,-49.7]],deck,deck)
+ assert.ok(hit(60,-43.2,deck+eye),'Missing East guardrail along grandStair upper landing')
 })
 
 test('The outer rails and glass between the two belts stop cross traffic',()=>{
