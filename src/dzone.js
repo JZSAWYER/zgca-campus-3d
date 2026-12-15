@@ -1,5 +1,6 @@
+import {ShapeUtils,Vector2} from 'three'
 import {bridge,stairs} from './site.js'
-import {at,section,span,plane,box,poly,slab,block,to,pole,label,text,pick,rnd,tint,PI} from './geometry.js'
+import {at,section,span,plane,box,poly,slab,block,to,pole,beam,face,path,label,text,pick,rnd,tint,PI} from './geometry.js'
 import {bed,tree,shrub,hedge,lamp,bench,shade} from './garden.js'
 import {letters} from './buildings.js'
 
@@ -10,6 +11,23 @@ function point(u,v){
  return [.24*a-.971*b,.971*a+.24*b]
 }
 function place(u,v,a,fn){at(...point(u,v),angle+a,fn)}
+
+// Zone D central sunken atrium & open-air sunken spine (in D5 local frame place(871, 631, -.471)):
+// - North sunken pocket: u ∈ [-7.8, 7.8], v ∈ [-19.5, 56.8] (under D5 glass skylight & forecourt)
+// - South sunken pocket: u ∈ [-6.8, 6.8], v ∈ [67.8, 122.0] (open-air sunken spine between D8 & D7)
+const dOrigin=point(871,631),dTheta=angle-.471,dCos=Math.cos(dTheta),dSin=Math.sin(dTheta)
+const dToWorld=(u,v)=>[dOrigin[0]+dCos*u-dSin*v,dOrigin[1]+dSin*u+dCos*v]
+export const dSunkenFloor=-4.60
+export const dSunkenLoops=[
+ [[-7.8,-19.5],[7.8,-19.5],[7.8,56.8],[-7.8,56.8]].map(([u,v])=>dToWorld(u,v)),
+ [[-6.8,67.8],[6.8,67.8],[6.8,122.0],[-6.8,122.0]].map(([u,v])=>dToWorld(u,v))
+]
+export function inDSunken(x,z){
+ if(x<-460||x>-255||z<-145||z>20)return false
+ const dx=x-dOrigin[0],dz=z-dOrigin[1]
+ const u=dx*dCos+dz*dSin,v=-dx*dSin+dz*dCos
+ return (Math.abs(u)<7.8&&v>-19.5&&v<56.8)||(Math.abs(u)<6.8&&v>67.8&&v<122.0)
+}
 const ivory='edeae2', ash='898886', charcoal='353a40', bronze='ad7249', metal='d4d3cc'
 const glazing=['385464','426073','405969','3e5663','495f6a','374d5e']
 function portal(id,w=7.4){
@@ -125,98 +143,313 @@ function facade(w,h,id,style,main,stone=false){
   }
  }
 }
+// Signature Zone D terracotta/bronze chamfered gable roof portal (matching step_1807_shot_3).
+function dGablePortal(l,baseY,rise=2.25,skew=.14){
+ const apex=l*skew,hL=baseY+.42,hR=baseY+.42,hA=baseY+rise
+ for(const [x0,y0,x1,y1] of [[-l/2+.3,hL,apex,hA],[apex,hA,l/2-.3,hR]]){
+  const segs=Math.max(2,Math.round(Math.abs(x1-x0)/2.5))
+  for(let k=0;k<segs;k++){
+   const t0=k/segs,t1=(k+1)/segs
+   const u0=x0+(x1-x0)*t0,u1=x0+(x1-x0)*t1
+   const v0=y0+(y1-y0)*t0,v1=y0+(y1-y0)*t1
+   face([[u0,baseY,.08],[u1,baseY,.08],[u1,v1,.08],[u0,v0,.08]],'374e5e','glass')
+   box(u0,baseY,.12,.07,v0-baseY,.16,'2c363e')
+  }
+ }
+ for(const s of [-1,1])box(s*(l/2-.35),baseY-.45,.38,.72,1.05,.96,'b5764e')
+ beam([-l/2+.15,hL+.18,.38],[apex,hA,.38],.56,'b5764e')
+ beam([apex,hA,.38],[l/2-.15,hR+.18,.38],.56,'b5764e')
+ beam([-l/2+.15,hL+.40,.42],[apex,hA+.22,.42],.16,ivory)
+ beam([apex,hA+.22,.42],[l/2-.15,hR+.40,.42],.16,ivory)
+}
+
 function pavilion(w,d,h,id,style,main=false){
  block(0,0,w+1.16,d+1.16,h+.3)
  box(0,-.06,0,w-.16,h+.05,d-.16,'434646')
- for(const [x,z,a,width] of [[0,d/2,0,w],[0,-d/2,PI,w],[w/2,0,-PI/2,d],[-w/2,0,PI/2,d]]){
+ const gableOnZ=d>=w
+ for(const [x,z,a,width,isGable] of [
+  [0,d/2,0,w,gableOnZ],[0,-d/2,PI,w,gableOnZ],
+  [w/2,0,-PI/2,d,!gableOnZ],[-w/2,0,PI/2,d,!gableOnZ]
+ ]){
   at(x,z,a,()=>{
    facade(width,h,a===(id==='D1'?PI:0)?id:'',style,main)
-   box(0,h,0,width,.62,.28,'bcbcb9')
-   box(0,h+.61,0,width+.09,.075,.37,metal)
+   box(0,h,0,width,.62,.32,'c48860')
+   box(0,h+.61,0,width+.12,.08,.40,ivory)
+   if(isGable)dGablePortal(width,h+.52,2.18,z>0||x>0?.13:-.13)
   })
  }
- slab(0,h+.02,0,w,d,'dbd9d3','roof',5)
- box(0,h+.026,-d*.15,w*.5,2.68,d*.31,'c6c6c0')
- box(0,h+2.72,-d*.15,w*.5+.27,.13,d*.31+.27,ivory)
- for(let x of [-w*.22,w*.22]){
-  for(let i=0;i<4;i++){
-   let z=d*.13+i*1.95
-   box(x,h+.04,z,2.3,1.18,1.68,'a4a6a2')
-   pole(x,h+1.22,z,.66,.11,'444a4c',10)
-   pole(x,h+1.33,z,.24,.046,'afaead',7)
-   for(let j=-2;j<=2;j++)box(x+j*.21,h+1.375,z,.025,.03,1.19,metal)
-  }
- }
- for(let s of [-1,1]){
-  box(s*w*.38,h+.07,-d*.11,.67,.52,d*.53,'abaeae')
-  box(s*w*.38,h+.59,-d*.11,.73,.056,d*.53,'cdcecb')
- }
+ // Landscaped green roof garden inset within terracotta parapet & pergola louvers (step_1807_shot_3).
+ slab(0,h+.02,0,w,d,'dcd8cf','roof',5)
+ slab(0,h+.065,0,w-4.6,d-4.6,'6f924c','lawn',5)
+ box(0,h+.04,-d*.14,w*.42,1.65,d*.26,'cfc9bf')
+ box(0,h+1.69,-d*.14,w*.42+.28,.12,d*.26+.28,ivory)
+ // Terracotta rooftop pergola louver trellis.
+ const spanL=Math.min(w,d)*.62
+ for(let k=-4;k<=4;k++)box(0,h+1.45,d*.22+k*1.15,spanL,.16,.22,'b87950')
+ for(const s of [-1,1])box(s*spanL/2,h+.04,d*.22,.28,1.52,10.2,'b87950')
 }
+
+function dGlassRail(x0,y0,x1,y1,z,collide=true){
+ const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/1.55))
+ for(let j=0;j<n;j++){
+  const t0=j/n,t1=(j+1)/n
+  const u0=x0+(x1-x0)*t0,u1=x0+(x1-x0)*t1,v0=y0+(y1-y0)*t0,v1=y0+(y1-y0)*t1
+  box(u0,v0+.04,z,.05,1.08,.06,'848b8e')
+  face([[u0,v0+.14,z],[u1,v1+.14,z],[u1,v1+1.08,z],[u0,v0+1.08,z]],'95b4be','rail')
+ }
+ beam([x0,y0+1.12,z],[x1,y1+1.12,z],.048,'cfd4d6')
+ if(collide)block((x0+x1)/2,z,Math.max(.18,Math.abs(x1-x0)),.18,Math.max(y0,y1)+1.16,Math.min(y0,y1)-.1,false)
+}
+
+// D5 Glass-Skylight Sunken Atrium + Cantilevered Wood Meeting Boxes + Sunken Spine (step_1807_shot_4 & step_1618_shot_1/2).
 function atrium(){
- const w=21.4,d=61,h=18.35
- block(0,0,w,d,h)
- for(let s of [-1,1])at(0,d*s/2,s===1?0:PI,()=>{
+ const w=21.4,d=61,h=18.35,fl=dSunkenFloor
+ // 1. Overhead blue-grid structural glass skylight spanning the entire 21.4 m × 61 m canyon.
+ slab(0,h,0,w,d,'4f7989','glass')
+ for(let i=-8;i<=8;i++)box(i*w/16,h+.025,0,i%4===0?.18:.09,i%4===0?.28:.14,d,'d8dedc')
+ for(let j=-12;j<=12;j++)box(0,h+.026,j*d/24,w,j%3===0?.34:.18,j%3===0?.22:.13,'c0cbcc')
+ for(let s of [-1,1])box(s*w/2,16.2,0,1.0,2.25,d,ivory)
+
+ // 2. North-West 1F glazed lobby entrance wall (z = -30.5) & walkable 1F viewing gallery (z = -30.4..-19.5).
+ at(0,-d/2,PI,()=>{
   for(let i=0;i<16;i++){
-   let x=(i-7.5)*w/16
-   for(let j=0;j<9;j++)plane(x,j*h/9,0,w/16,h/9,tint('427586',.75+.45*rnd()),'glass')
+   const x=(i-7.5)*w/16
+   for(let j=0;j<9;j++){
+    if(j<2&&Math.abs(x)<1.85)continue
+    plane(x,j*h/9,0,w/16,h/9,tint('427586',.78+.38*rnd()),'glass')
+   }
   }
-  for(let j=0;j<=9;j++)box(0,j*h/9,.07,w,.076,.18,'64777d')
-  for(let i=-8;i<=8;i++)box(i*w/16,0,.12,i%4?.082:.22,h,i%4?.18:.44,'9faba9')
+  for(let j=2;j<=9;j++)box(0,j*h/9,.07,w,.076,.18,'64777d')
+  for(let i=-8;i<=8;i++){
+   if(Math.abs(i)<=1)continue
+   box(i*w/16,0,.12,i%4?.082:.22,h,i%4?.18:.44,'9faba9')
+  }
   box(0,h-.14,.2,w+.46,.41,.54,metal)
-  at(0,.36,0,()=>portal(s===1?'D5-1':'D5',9.2))
-  if(s===1){
-   const colors=['#8d51c1','#ec569c','#694694','#f35a97','#8051bd','#db4131']
-   label(0,5.39,.48,17.8,11.31,(c,W,H)=>{
-    const pitch=W/6
-    colors.forEach((col,i)=>{
-     let x=(i+.5)*pitch
-     const left=x-pitch*.482
-     c.fillStyle=col;c.fillRect(left,0,pitch*.964,H)
-     for(let k=0;k<34;k++){
-      let wave=.05*Math.cos(k*.53+i*3)+.055
-      c.fillStyle='rgba(29,17,27,'+wave+')';c.fillRect(left+pitch*k*.0283,0,pitch*.0284,H)
-     }
-     text(c,i%2?'2026':'ICAIS',x,H*.388,pitch*.231,'#fff7ed','Arial',i%2?300:650)
-     text(c,'国际人工智能',x,H*.46,pitch*.115,'#fff7ed')
-     text(c,'科学家大会',x,H*.501,pitch*.115,'#fff7ed')
-     text(c,'INTERNATIONAL',x,H*.551,pitch*.056,'#fffeee')
-     text(c,'CONFERENCE ON AI SCIENTISTS',x,H*.578,pitch*.052,'#fffeee')
-    })
-   },1536,912)
-   for(let y of [5.38,16.7])box(0,y,.5,18.4,.08,.08,metal)
-  }
+  at(0,.36,0,()=>portal('D5',9.2))
+  for(const s of [-1,1])block(s*6.4,0,8.6,.55,h,0,false)
  })
- slab(0,h,0,w,d,'557881','glass')
- for(let i=-8;i<=8;i++)box(i*w/16,h+.025,0,.098,.135,d,'d6dcda')
- for(let j=-10;j<=10;j++)box(0,h+.026,j*d/20,w,.19,.136,'bcc7c7')
- for(let s of [-1,1])box(s*w/2,16.2,0,1,2.23,d,ivory)
+ slab(0,.028,-25.0,w-.4,11.0,'e5e2da','pave',4.2)
+ box(0,-.55,-25.0,w-.4,.56,11.0,'c6c2b9')
+ path(0,-25.0,w-.6,11.0,0)
+ // Guardrail along the 1F gallery edge at z = -19.5 (open at central stair [-1.9, 1.9] and escalator [4.4, 7.2]).
+ dGlassRail(-7.8,0,-2.05,0,-19.55,true)
+ dGlassRail(2.05,0,4.3,0,-19.55,true)
+
+ // 3. Cantilevered 1F side galleries (x = ±9.25) with circular white jet-nozzle HVAC fascia & B1 lower colonnades!
+ for(const s of [-1,1]){
+  slab(s*9.25,.028,5.5,2.9,50.2,'e5e2da','pave',4.2)
+  box(s*9.25,-.78,5.5,2.9,.80,50.2,'cfd3d6')
+  path(s*9.25,5.5,2.7,50.0,0)
+  dGlassRail(s*7.84,0,s*7.84,0,0,false)
+  at(s*7.84,5.5,PI/2,()=>dGlassRail(-25.0,0,25.0,0,0,true))
+  // Circular HVAC jet diffusers along the cantilevered gallery fascia (matching step_1807_shot_4!).
+  for(let z=-16;z<=24;z+=5.0){
+   at(s*7.79,z,s>0?PI/2:-PI/2,()=>{
+    pole(0,-.40,0,.19,.05,'eef2f4',14)
+    pole(0,-.40,.03,.11,.04,'323a40',12)
+   })
+  }
+  // B1 inner atrium curtain wall & warm recessed downlights.
+  at(s*10.55,5.5,s>0?PI/2:-PI/2,()=>{
+   box(0,fl,-.12,50.2,4.62,.22,'354550')
+   for(let k=-10;k<=10;k++){
+    plane(k*2.35,fl+.1,0,2.18,3.65,'456778','glass')
+    box(k*2.35-1.17,fl,.04,.07,3.8,.12,'2b343b')
+   }
+  })
+  // Cantilevered warm-wood / terracotta glass meeting boxes at 2F & 3F (step_1807_shot_4!).
+  for(const [bz,by,bw,bd] of [[-8.5,4.45,10.4,2.45],[11.5,8.82,11.2,2.55]]){
+   const zBox=bz*(s>0?1:-.75)
+   at(s*(10.6-bd/2),zBox,s>0?-PI/2:PI/2,()=>{
+    box(0,by,0,bw,.44,bd,'c48858')
+    box(0,by+3.46,0,bw,.48,bd,'c48858')
+    for(const e of [-1,1])box(e*(bw/2-.22),by+.44,0,.44,3.02,bd,'c48858')
+    plane(0,by+.46,bd/2-.04,bw-.9,2.98,'2d4b5a','glass')
+    for(let m=-2;m<=2;m++)box(m*(bw/6),by+.44,bd/2,.06,3.02,.09,'232c33')
+   })
+  }
+ }
+
+ // 4. Monumental Terraced Wood-and-Limestone Amphitheater Grand Stair (z = -19.5 -> +4.5) + Atrium Escalators!
+ slab(0,fl,18.6,15.8,76.4,'cbc7be','pave',3.8)
+ const steps=24,z0=-19.5,z1=4.5,dz=(z1-z0)/steps
+ // Walkable central limestone stair lane (x ∈ [-1.95, +1.95]).
+ at(0,(z0+z1)/2,PI/2,()=>path(0,0,z1-z0,3.9,0,fl))
+ for(let k=0;k<steps;k++){
+  const y=fl*(k+1)/steps,zc=z0+(k+.5)*dz
+  box(0,fl-.08,zc,3.95,y-fl+.08,dz+.01,k%2?'d6d1c7':'cbc5ba')
+  slab(0,y+.006,zc+dz/2-.04,3.92,.08,'edeae2')
+ }
+ // Warm-oak terraced seating bleachers on Left (x ∈ [-7.7, -2.0]) & mid-strip (x ∈ [2.0, 4.2]),
+ // plus two cantilevered glass-railed intermediate viewing platforms matching step_1807_shot_4!
+ for(let tier=0;tier<8;tier++){
+  const y=fl*(tier+1)/8,zt=z0+(tier+.5)*((z1-z0)/8),td=(z1-z0)/8
+  for(const [bx,bw] of [[-4.85,5.7],[3.1,2.15]]){
+   box(bx,fl-.08,zt,bw,y-fl+.08,td+.01,'b9855a')
+   slab(bx,y+.008,zt,bw-.06,td-.08,'c9966b','pave',2.6)
+   box(bx,y-.16,zt+td*.32,bw-.4,.14,.55,'7d563a')
+   block(bx,zt,bw,td,y+.95,fl-.1,false)
+  }
+ }
+ for(const [px,pz,py] of [[-5.2,-11.5,fl*.36],[2.8,-3.5,fl*.68]]){
+  box(px,py-.22,pz,3.8,.24,3.4,'c8c4bc')
+  slab(px,py+.02,pz,3.7,3.3,'dedad2','pave',3)
+  dGlassRail(px-1.8,py,px+1.8,py,pz+1.65,false)
+ }
+ // Paired long atrium escalators on Right (x ∈ [4.35, 7.65], z = -19.5 -> +4.5).
+ for(const ex of [5.15,6.80]){
+  at(ex,(z0+z1)/2,PI/2,()=>{
+   const run=z1-z0
+   path(0,0,run,1.15,0,fl)
+   for(let k=0;k<30;k++){
+    const u=-run/2+(k+.5)*run/30,vy=fl*(k+.5)/30
+    box(u,vy-.45,0,run/30+.02,.45,1.02,'353b40')
+    slab(u,vy+.005,0,run/30-.02,.96,'4d545a')
+   }
+   for(const s of [-1,1]){
+    dGlassRail(-run/2,0,run/2,fl,s*.58,true)
+   }
+  })
+ }
+
+ // 5. South-East Suspended Conference Bridge-Portal (z = +30.5): ICAIS 2026 banners overhead (y = 4.6..18.2),
+ //    wide-open B1 sunken passage below (y = -4.60..4.45)!
+ at(0,d/2,0,()=>{
+  for(const s of [-1,1]){
+   box(s*9.3,fl,0,2.8,h-fl,.78,'cfc9bf')
+   block(s*9.3,0,2.85,.84,h,fl,false)
+  }
+  box(0,4.55,0,w,.45,.72,'5c6870')
+  for(let i=0;i<16;i++){
+   const x=(i-7.5)*w/16
+   for(let j=3;j<9;j++)plane(x,j*h/9,0,w/16,h/9,tint('427586',.78+.38*rnd()),'glass')
+  }
+  box(0,h-.14,.2,w+.46,.41,.54,metal)
+  const colors=['#8d51c1','#ec569c','#694694','#f35a97','#8051bd','#db4131']
+  const drawBanners=(c,W,H)=>{
+   const pitch=W/6
+   colors.forEach((col,i)=>{
+    let x=(i+.5)*pitch
+    const left=x-pitch*.482
+    c.fillStyle=col;c.fillRect(left,0,pitch*.964,H)
+    for(let k=0;k<34;k++){
+     let wave=.05*Math.cos(k*.53+i*3)+.055
+     c.fillStyle='rgba(29,17,27,'+wave+')';c.fillRect(left+pitch*k*.0283,0,pitch*.0284,H)
+    }
+    text(c,i%2?'2026':'ICAIS',x,H*.388,pitch*.231,'#fff7ed','Arial',i%2?300:650)
+    text(c,'国际人工智能',x,H*.46,pitch*.115,'#fff7ed')
+    text(c,'科学家大会',x,H*.501,pitch*.115,'#fff7ed')
+    text(c,'INTERNATIONAL',x,H*.551,pitch*.056,'#fffeee')
+    text(c,'CONFERENCE ON AI SCIENTISTS',x,H*.578,pitch*.052,'#fffeee')
+   })
+  }
+  box(0,5.38,.20,17.9,11.33,.12,'27323c')
+  label(0,5.39,.48,17.8,11.31,drawBanners,1536,912)
+  at(0,0,PI,()=>label(0,5.39,.08,17.8,11.31,drawBanners,1536,912))
+  for(let y of [5.38,16.7])box(0,y,.5,18.4,.08,.08,metal)
+  letters(0,4.66,.46,2.35,.72,'D5-1')
+ })
+
+ // 6. Open-Air Forecourt Sunken Plaza (z = 30.5..56.8) + B1 Storefronts + Twin B1-to-1F Stairs up to Cross-Plaza!
+ for(const s of [-1,1]){
+  at(s*7.85,43.65,s>0?PI/2:-PI/2,()=>{
+   box(0,fl,-.18,26.3,4.64,.32,'b9b3a8')
+   // B1 glazed exhibition & cafe storefronts (z ∈ [32, 44.5]).
+   box(-6.0,fl+3.35,.08,12.4,.82,.28,s<0?'2b4356':'5a3e2e')
+   label(-6.0,fl+3.42,.24,11.6,.66,(c,W,H)=>{
+    text(c,s<0?'AI北纬社区 · 前瞻安全与机器人展厅':'北纬客厅 · 咖啡简餐  CAFE & BISTRO',W/2,H*.55,H*.62,'#fff9ee',undefined,700,W*.95)
+   },768,72)
+   for(let k=-4;k<=4;k++){
+    const ux=-6.0+k*1.32
+    plane(ux,fl+.1,.04,1.22,3.2,'4b6f80','glass')
+    box(ux-.64,fl,.06,.06,3.32,.1,'2c343a')
+   }
+   block(0,-.2,26.3,.35,-.05,fl-.1,false)
+  })
+  // Upper 1F rim guardrails along z = 31.2..56.8.
+  at(s*7.88,44.0,PI/2,()=>dGlassRail(-12.8,0,12.8,0,0,true))
+  // Twin B1-to-1F staircases at z = 45.8..56.8 (x = ±5.65, width 4.2 m), leaving central stepped flower terrace!
+  const sx=s*5.65,sRun=11.0,sN=22
+  at(sx,51.3,PI/2,()=>path(0,0,sRun,4.2,fl,0))
+  for(let k=0;k<sN;k++){
+   const y=fl+(k+1)*(-fl)/sN,zc=45.8+(k+.5)*sRun/sN
+   box(sx,fl-.06,zc,4.2,y-fl+.06,sRun/sN+.01,k%2?'c8c3b9':'bdb8ae')
+   slab(sx,y+.006,zc+sRun/sN/2-.04,4.16,.07,'eae6dd')
+  }
+  at(s*3.5,51.3,PI/2,()=>dGlassRail(-5.5,0,5.5,fl,0,true))
+ }
+ // Central stepped flower garden between the twin forecourt stairs (x ∈ [-3.4, 3.4], z = 45.8..56.8).
+ for(let t=0;t<6;t++){
+  const y=fl+(t+1)*(-fl)/6,zt=45.8+(t+.5)*(11.0/6)
+  box(0,fl-.06,zt,6.8,y-fl+.06,11.0/6+.01,'b4aea3')
+  slab(0,y+.01,zt,6.5,1.55,'5d5646')
+  hedge(0,zt,6.2,1.3,y+.02,.38,t%2?'64863f':'547435')
+  block(0,zt,6.8,1.84,y+.95,fl-.1,false)
+ }
+
+ // 7. South Open-Air Sunken Spine between D8 & D7 (z = 67.8..122.0, x ∈ [-6.8, 6.8], matching step_1618_shot_2)!
+ slab(0,fl,94.9,13.8,54.4,'c9c5bc','pave',3.8)
+ // Guardrail along North rim of South sunken pocket (z = 67.72, facing the 1F cross-plaza where #d5 & #d8 stand!).
+ dGlassRail(-6.85,0,6.85,0,67.72,true)
+ for(const s of [-1,1]){
+  at(s*6.85,94.9,s>0?PI/2:-PI/2,()=>{
+   box(0,fl,-.18,54.2,4.64,.32,'b8b2a7')
+   for(let bay=-1;bay<=1;bay++){
+    const bx=bay*14.5
+    box(bx,fl+3.3,.06,10.6,.74,.24,'374956')
+    for(let k=-3;k<=3;k++){
+     plane(bx+k*1.45,fl+.1,.03,1.34,3.16,'4a6d7d','glass')
+     box(bx+k*1.45-.72,fl,.05,.06,3.26,.1,'2c3338')
+    }
+   }
+   block(0,-.2,54.2,.35,-.05,fl-.1,false)
+  })
+  // East/West 1F rim guardrails (split around the mid-span 1F cross-bridge at z ∈ [91.8, 96.2]).
+  at(s*6.88,79.8,PI/2,()=>dGlassRail(-12.0,0,12.0,0,0,true))
+  at(s*6.88,109.1,PI/2,()=>dGlassRail(-12.9,0,12.9,0,0,true))
+ }
+ // Two sunken landscaped tree-and-bench islands on B1 (z = 81.5 & 103.5).
+ for(const iz of [81.5,103.5]){
+  box(0,fl+.02,iz,3.8,.44,7.6,'8e563a')
+  slab(0,fl+.465,iz,3.56,7.36,'57493c')
+  hedge(0,iz,3.2,6.9,fl+.47,.34,'638440')
+  tree(0,iz,5.4,fl+.48,0,1)
+  block(0,iz,3.85,7.65,fl+1.2,fl-.1,false)
+ }
+ // Mid-span 1F pedestrian link bridge across the South sunken spine (z = 94.0, width 4.2 m).
+ box(0,-.48,94.0,13.9,.50,4.2,'cdc8be')
+ slab(0,.028,94.0,13.9,4.2,'eae6dd','pave',4)
+ path(0,94.0,14.2,4.2,0)
+ dGlassRail(-6.8,0,6.8,0,91.95,true)
+ dGlassRail(-6.8,0,6.8,0,96.05,true)
+ // Broad South-East B1-to-1F grand stair rising back to street level (z = 110.5..122.0).
+ at(0,116.25,PI/2,()=>path(0,0,11.5,13.4,fl,0))
+ for(let k=0;k<23;k++){
+  const y=fl+(k+1)*(-fl)/23,zc=110.5+(k+.5)*(11.5/23)
+  box(0,fl-.06,zc,13.5,y-fl+.06,11.5/23+.01,k%2?'c8c3b9':'bdb8ae')
+  slab(0,y+.006,zc+(11.5/46)-.04,13.44,.07,'eae6dd')
+ }
 }
 
 // Crooked edges follow the garden setbacks. The three stepped blocks are not rectangles.
 function terrace(id,outline,body,entry,style=0){
  let pts=outline.map(p=>point(...p)), h=17.1
  // Clockwise in the plan, so reverse each edge for outward-facing walls.
- poly(pts,h,'dbdbd7','roof')
+ poly(pts,h,'dcd8cf','roof')
  pts.forEach((p,i)=>span(pts[(i+1)%pts.length],p,w=>{
   plane(0,-.1,-.065,w,h+.1,'393e40')
   facade(w,h,i===entry?id:'',style,false,id==='D3'&&i<=1)
-  box(0,h,0,w,.54,.27,'c7c8c3')
-  box(0,h+.54,0,w,.073,.32,ivory)
+  box(0,h,0,w,.58,.30,'c48860')
+  box(0,h+.58,0,w,.08,.36,ivory)
  }))
  for(const [u,v,a,w,d] of body)place(u,v,a,()=>{
   block(0,0,w,d,h+.55)
-  // On D3's narrow return the plant is screened behind the parapet.
-  const low=id==='D3'&&w<20,plant=low?1.13:2.4
-  box(0,h+.03,0,w*.45,plant,d*.7,'c0bcb6')
-  box(0,h+plant+.03,0,w*.45+.38,.17,d*.7+.37,'dcdad1')
-  for(let k of [-1,1]){
-   box(k*w*.32,h+.05,0,.74,.55,d*.85,'a1a5a2')
-   for(let j=0;j<3;j++){
-    let z=(j-1)*1.8
-    box(k*w*.32,h+.62,z,1.56,low?.56:1.24,1.55,'c4c4bf')
-    pole(k*w*.32,h+(low?1.18:1.86),z,.63,.06,'555958',10)
-   }
-  }
+  // Inset green roof garden & terracotta pergola crown matching step_1807_shot_3 & satellite.
+  slab(0,h+.055,0,w-3.6,d-3.6,'6f924c','lawn',5)
+  const low=id==='D3'&&w<20,plant=low?1.05:1.65
+  box(0,h+.03,0,w*.38,plant,d*.42,'cbc5bc')
+  box(0,h+plant+.03,0,w*.38+.32,.14,d*.42+.32,ivory)
+  for(let k=-2;k<=2;k++)box(0,h+1.35,k*1.35,w*.54,.15,.2,'b87950')
  })
 }
 function pavilions(){
@@ -250,28 +483,8 @@ function pavilions(){
    text(c,'19 号院',w*.36,h*.71,36,'white')
    text(c,'5',w*.847,h*.52,89,'#ae382e')
   },286,128)
-  // D5-1 has a second pair of doors on each side of the bronze portal.
-  for(const s of [-1,1])at(8.04*s,30.96,0,()=>{
-   box(0,.035,0,2.83,3.36,.38,'8a9195')
-   for(const side of [-1,1]){
-    plane(.64*side,.18,.21,1.21,3.01,'2d5265','glass')
-    box(.126*side,.71,.27,.035,1.19,.052,'c9cacf')
-    box(.64*side,.18,.235,1.22,.12,.045,'879299')
-   }
-   block(0,0,2.84,.48,3.38,0,false)
-  })
-  // A pale apron with staggered dark strips continues into the paved avenue.
-  slab(0,.049,38.23,22.36,14.79,'e7e7e9','pave',4)
-  for(let j=-17;j<=17;j++){
-   let x=j*.615,base=Math.abs(x)<4.7?33.13:31.32
-   for(let i=0;i<8;i++){
-    const a=base+i*1.82
-    if(a>44.73)break
-    const shade=(13*i+7*j+160)%17
-    if(shade<5||Math.abs(j)===5||Math.abs(j)===13)
-     slab(x,.058,a+.824,.599,1.646,shade<3?'9d9e9e':'bbbcc1','pave',3)
-   }
-  }
+  // 1F Cross-Plaza paving between North & South sunken pockets (z = 56.8..67.8, where #d5 & #d8 stand).
+  slab(0,.032,62.3,23.5,11.2,'e7e5df','pave',4)
  })
  section('D8')
  terrace('D8',[[838,765],[904,732],[932,792],[904,878],[850,862],[836,844],[843,798]],[
@@ -303,27 +516,23 @@ function gardenIsland(u,v,a,w,d,count,full=false){
  })
 }
 function boulevard(){
+ // Flanking 1F upper promenades beside the open-air sunken spine (leaving the central sunken aperture open!).
  const end=point(1017,904),start=point(903,694)
  span(start,end,L=>{
-  slab(0,.018,0,L,22.2,'edeceb','pave',5.7)
-  for(let i=-6;i<=6;i++){
-   slab(0,.028,i*1.56,L,i===0?1.95:.92,i%2?'c5baa6':'969593','pave',5.3)
-  }
-  for(let i=0;i<14;i++){
-   let x=-L/2+i*9.24
-   if(x>L/2-2)break
-   slab(x,.037,0,.22,21,'c4c3c0')
-   for(let side of [-1,1]){
-    if(i%2===0)lamp(x,side*9.85,.04)
-    else bench(x,side*9.85,.04)
-   }
-  }
   for(let s of [-1,1]){
+   slab(0,.022,s*9.3,L,4.8,'eae7e0','pave',4.8)
+   slab(0,.029,s*8.2,L,.85,'c5baa6','pave',4.8)
+   for(let i=0;i<14;i++){
+    let x=-L/2+i*9.24
+    if(x>L/2-2)break
+    if(i%2===0)lamp(x,s*10.4,.04)
+    else bench(x,s*10.4,.04)
+   }
    for(let i=0;i<9;i++){
-    let x=-L/2+8+i*12.1,z=s*11.39
+    let x=-L/2+8+i*12.1,z=s*11.9
     if(x>L/2-4)break
-    bed(x,z,7.91,1.84,.02)
-    hedge(x,z,7.4,1.25,.165,.4,'7b9846')
+    bed(x,z,7.6,1.8,.02)
+    hedge(x,z,7.1,1.2,.165,.4,'7b9846')
     tree(x,z,5+rnd()*2,.18,i%4===0?1:0,0)
    }
   }
@@ -398,8 +607,40 @@ function driveways(){
 }
 function landscape(){
  section('D grounds')
- const outer=[[600,690],[606,517],[631,482],[735,442],[893,292],[1114,348],[1130,817],[1092,866],[788,977],[720,974],[600,755]]
- poly(outer.map(p=>point(...p)),.002,'f1f1ef','pave',.12,6)
+ const outer=[[600,690],[606,517],[631,482],[735,442],[893,292],[1114,348],[1130,817],[1092,866],[788,977],[720,974],[600,755]].map(p=>point(...p))
+ // Triangulate Zone D ground slab with the two central B1 sunken plaza apertures cut cleanly out!
+ const allPts=outer.concat(...dSunkenLoops)
+ const toVec=pts=>pts.map(([x,z])=>new Vector2(x,z))
+ for(const ids of ShapeUtils.triangulateShape(toVec(outer),dSunkenLoops.map(toVec))){
+  let [a,b,d]=ids.map(i=>allPts[i])
+  if((b[0]-a[0])*(d[1]-a[1])>(d[0]-a[0])*(b[1]-a[1]))[b,d]=[d,b]
+  const tri=[a,b,d]
+  face(tri.map(([x,z])=>[x,.002,z]),'f1f1ef','pave',tri.flatMap(([x,z])=>[x/6,-z/6]),[0,1,0])
+ }
+ // Sculpted emerald central lawn & radiating white-granite garden paths in the D1–D6–D5–D2 East courtyard (step_1618_shot_1).
+ place(962,482,-.38,()=>{
+  pole(0,.02,0,17.8,.018,'dcd8cf',40)
+  pole(0,.028,0,16.2,.02,'72964e',40,16.2,'lawn')
+  for(const [tx,tz] of [[-9,-6],[8,-7],[-6,9],[9,7]])tree(tx,tz,5.6+rnd()*2.2,.04,0,1)
+ })
+ for(const [pa,pb] of [[[918,450],[1012,462]],[[932,520],[1018,555]],[[958,430],[965,542]]]){
+  span(point(...pa),point(...pb),L=>slab(0,.025,0,L,3.1,'e6e3db','pave',4.2))
+ }
+ // Zone D East Gate (东门, between D6 & D7) & West Gate (西门, between D4 & D9) architectural pylons.
+ for(const [gx,gz,ga,gName] of [[-299,28,0,'D 区 · 东门'],[-425,-206,PI,'D 区 · 西门']]){
+  at(gx,gz,ga,()=>{
+   for(const s of [-1,1]){
+    box(s*6.2,.03,0,.86,2.75,.58,'4a4d50')
+    box(s*6.2,2.78,0,.96,.09,.66,'c4885c')
+    label(s*6.2,1.5,.31,.78,1.15,(c,W,H)=>{
+     c.fillStyle='#2b3948';c.fillRect(0,0,W,H)
+     text(c,'D',W/2,H*.38,H*.44,'#f5cfa0','Arial',800)
+     text(c,gName.slice(-2),W/2,H*.76,H*.24,'#ffffff')
+    },128,192)
+    block(s*6.2,0,.92,.64,2.85,0,false)
+   }
+  })
+ }
  const loop=[[612,750],[616,618],[617,519],[636,494],[742,451],[896,303],[1111,370],[1111,837],[770,959],[724,961],[704,931],[612,750]]
  for(let i=1;i<loop.length;i++){
   span(point(...loop[i-1]),point(...loop[i]),L=>{
@@ -508,7 +749,7 @@ function highline(){
   stairs(foot,stations.at(-1),stair,0,walkLevel,true)
  }
  venueSign()
- // Covered pedestrian galleries from the glass hall to the two flanking wings.
+ // Covered pedestrian galleries & high terracotta-louvered sky-canopies + courtyard square planters (step_1807_shot_2).
  for(let [a,b,w] of [
   [[877,503],[899,546],27.8],[[846,715],[865,752],31.5],
   [[686,631],[686,665],8.2],[[701,763],[720,803],29],
@@ -519,12 +760,28 @@ function highline(){
    let h=w>20?17.15:4.32
    if(w<20)slab(0,h,0,L,w,'65808a','glass')
    for(let s of [-1,1]){
-    box(0,h-.31,s*w*.5,L,.51,.23,ivory)
+    box(0,h-.34,s*w*.5,L,.56,.26,w>20?'c78a60':ivory)
     if(w<20)for(let x=-L/2+3;x<L/2;x+=6.7){
-     box(x,.01,s*(w/2-.21),.21,h,.21,'a8a39c')
+     box(x,.01,s*(w/2-.21),.22,h,.22,'b4805c')
+    }
+    // Paired square terracotta/tan courtyard tree planters along the high-canopy pedestrian courts (step_1807_shot_2).
+    if(w>20){
+     for(let x=-L/2+3.5;x<=L/2-3.5;x+=6.2){
+      const pz=s*(w*.34)
+      box(x,.02,pz,1.72,.68,1.72,x%2?'c5855c':'d9c3a8')
+      slab(x,.705,pz,1.56,1.56,'594a3d')
+      hedge(x,pz,1.4,1.4,.71,.3,'6b8e45')
+      tree(x,pz,4.5,.73,0,1)
+      block(x,pz,1.78,1.78,1.15,0,false)
+     }
     }
    }
-   for(let x=-L/2;x<L/2;x+=1.65)box(x,h+.025,0,.15,.23,w,w>20?'c79d80':'aeb5b4')
+   for(let x=-L/2;x<L/2;x+=1.35)box(x,h-.05,0,.22,.28,w,w>20?'d49a74':'aeb5b4')
+   if(w>20){
+    // Two-tone striped granite courtyard paving under the high louvered canopy (step_1807_shot_2).
+    slab(0,.022,0,L+4,w,'e3e1dc','pave',4.2)
+    for(const sz of [-4.2,0,4.2])slab(0,.027,sz,L+4,1.1,'b8b6b0','pave',4)
+   }
    if(w<20)for(let z=-w/2;z<w/2;z+=3.1)box(0,h+.05,z,L,.13,.096,'afb5b4')
   })
  }

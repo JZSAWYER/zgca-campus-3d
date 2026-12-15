@@ -68,20 +68,20 @@ function crossing(x,z,angle,w){
 function traffic(){
  section('West · streets')
  avenue([[-512,-245],[-696,-245],[-823,-225],[-1180,-160]],24,.053)
- avenue([[312,-245],[524,-245],[740,-242],[1170,-177]],24,.054)
- avenue([[280,-119],[284,-147],[292,-191],[294,-244]],21,.062)
+ avenue([[284,-158],[529,-160],[740,-166],[1170,-152]],22,.054)
  avenue([[-501,53],[-501,254],[-475,518],[-468,844]],20,.051)
  avenue([[-501,52],[-536,52]],12,.056)
  avenue([[-535,121],[-536,52],[-539,-89],[-542,-245]],12,.055)
  avenue([[-697,-245],[-690,106],[-682,121],[-535,121],[-501,121]],10,.058)
- avenue([[529,-57],[529,-245]],16,.052)
- for(let [x,z,w,d] of [[-501,-245,21,23],[-135,-245,17,22],[294,-245,22,23],[-500,52,20,20],[529,-245,17,23]]){
+ avenue([[529,-57],[529,-160]],16,.052)
+ for(let [x,z,w,d] of [[-501,-245,21,23],[-135,-204,19,22],[284,-158,22,22],[-500,52,20,20],[529,-160,18,22]]){
   slab(x,.08,z,w,d,'adaeb0','road',8)
  }
- for(let x of [-501,-135,294,529]){
-  crossing(x,-226,Math.PI/2,x===-135?16:19)
-  crossing(x+17,-245,0,23.7)
- }
+ crossing(-501,-226,Math.PI/2,19)
+ crossing(-135,-190,Math.PI/2,16.5)
+ crossing(-118,-202,-.14,20.5)
+ // Pedestrian crosswalk across 宏丰渠东路 West of C2 leading onto the canal footbridge (step_1612_shot_2).
+ crossing(116,-177,-.10,20.5)
  crossing(-501,34,Math.PI/2,19.7)
  crossing(-462,51.3,Math.PI/2,20.8)
  crossing(-175,51.5,Math.PI/2,20.8)
@@ -136,62 +136,120 @@ function horizon(){
   previous=next
  }
 }
+function satelliteStation(){
+ section('West · open meadow and dish array')
+ // 1. Vast, clean, open emerald meadow of 三元农业科技园 West of 宏丰渠 (x = 24..310, z = -232..-455, step_1612_shot_2).
+ slab(168,.024,-342,288,216,'7b9956','lawn',14)
+ for(let band=-3;band<=3;band++){
+  slab(168,.029,-342+band*28,284,13.5,band%2===0?'83a35d':'749250','lawn',12)
+ }
+ // Prominent E–W woodland hedgerow bisecting the open meadow West of C2 (step_1612_shot_2).
+ for(let z=-236;z>-388;z-=7.5){
+  copse(96+(rand()-.5)*3.5,z,7.2+rand()*3.8,.03)
+  if(z%15===0)copse(101+(rand()-.5)*3,z-3.5,6.4+rand()*3,.03)
+ }
+
+ // 2. Fenced Satellite Earth-Station Parabolic Dish Array & Long Agricultural Greenhouse
+ //    directly West of C7/C8 across 宏丰渠 (x = -182..+18, z = -262..-435, step_1612_shot_1).
+ slab(-82,.022,-348,198,172,'7e9760','lawn',12)
+ // Internal asphalt grid lanes serving the dish pedestals.
+ for(const z of [-285,-335,-388])slab(-46,.042,z,118,4.6,'65686e','road',6)
+ for(const x of [-98,-46,4])slab(x,.044,-340,4.6,124,'65686e','road',6)
+ // Red-roofed technical control hall & gray auxiliary building (top-left of step_1612_shot_1/2).
+ at(2,-352,0,()=>{
+  box(0,.04,0,22,7.2,11.5,'d8d4cb')
+  slab(0,7.26,0,22.6,12.1,'b8332a')
+  box(-18,.04,-26,15,5.8,14,'585e66')
+ })
+ // Parabolic white satellite antennas tilted skyward toward geostationary arc.
+ for(const [dx,dz,rad,yawA] of [
+  [-82,-298,4.4,.35],[-32,-298,4.8,.22],[-82,-348,5.6,.28],[-32,-348,5.2,.18],
+  [-82,-402,6.4,.32],[-32,-402,4.2,.25],[10,-302,3.8,.20],[-58,-322,3.6,.40]
+ ]){
+  at(dx,dz,yawA,()=>{
+   slab(0,.045,0,rad*2.2,rad*2.2,'c6c3ba','pave',4)
+   pole(0,.05,0,rad*.28,2.6,'d8d6cf',12,rad*.22)
+   box(0,2.55,0,rad*.56,.65,rad*.56,'8e949a')
+   // Stepped shallow paraboloid reflector bowl + feed horn tripod.
+   pole(0,3.15,0,rad*.32,.55,'eeede8',20,rad*.72)
+   pole(0,3.70,0,rad*.72,.62,'f7f7f4',24,rad)
+   pole(0,4.30,0,rad,.08,'ffffff',24,rad*.96)
+   for(let k=0;k<3;k++){
+    const a=k*tau/3
+    beam([Math.cos(a)*rad*.78,4.22,Math.sin(a)*rad*.78],[0,4.3+rad*.68,0],.06,'cfd4d8')
+   }
+   box(0,4.3+rad*.66,0,.46,.38,.46,'5c646c')
+  })
+ }
+ // Long dark-glass modern agricultural greenhouse SW of the dish compound (step_1612_shot_1).
+ at(-128,-282,.08,()=>{
+  box(0,.04,0,76,4.4,19.5,'3b464e')
+  for(let k=-8;k<=8;k++)slab(k*4.3,4.44,0,3.95,19.2,k%2?'2f3b44':'394852')
+  for(let g=-2;g<=2;g++)slab(0,4.47,g*3.8,75.6,.18,'aeb6bc')
+ })
+}
 function farms(){
  section('West · field parcels')
- // Long agricultural strips, broad headlands and narrow farm tracks.
- const lines=[-357,-413,-493,-557,-665,-790]
+ // Outer agricultural strips beyond z = -450 (keeping the near west belt clean and faithful to satellite).
+ const lines=[-455,-525,-615,-710,-795]
  for(let j=0;j<lines.length-1;j++){
   let a=-1040+rand()*31
   while(a<1030){
-   const b=a+39+rand()*105
-   const z0=lines[j]+Math.min(0,(a+210)*.084),z1=lines[j+1]+Math.min(0,(a+210)*.084)
-   const c=choose(['9faa73','b5bd88','b0b579','9eac75','acb986','bbc090','9aa874','c0be91','b3b684','90ae78'])
+   const b=a+48+rand()*115
+   const z0=lines[j],z1=lines[j+1]
+   const c=choose(['9faa73','b5bd88','b0b579','9eac75','acb986','bbc090','9aa874'])
    at((a+b)*.5,(z0+z1)*.5,0,()=>{
     let w=b-a-2.3,d=z0-z1-3
-    slab(0,.012,0,w,d,tint(c,.75))
-    if(rand()<.82){
-     let step=4.8+rand()*6.4
-     for(let u=-w*.5+step*.6;u<w*.5-step*.33;u+=step)slab(u,.056,0,step*.39,d,tint(c,.58+.12*rand()))
-    }
-    if(rand()<.61)slab(w/2+.98,.047,0,1.75,d+1.5,'bfb999','pave',8)
+    slab(0,.012,0,w,d,tint(c,.78))
    })
    a=b
   }
   const z=lines[j+1]
-  trail([[-1020,z-68],[-210,z],[1020,z]],3.9,.105,'b8b599')
-  for(let x=-865;x<875;x+=14+rand()*9)if(rand()>.28){
-   const g=z+Math.min(0,(x+210)*.084)
-   copse(x,g+6+rand()*3,7+rand()*8,.1)
+  trail([[-1020,z],[-210,z],[1020,z]],3.9,.08,'b8b599')
+  for(let x=-865;x<875;x+=18+rand()*11)if(rand()>.32){
+   copse(x,z+6+rand()*3,7+rand()*8,.08)
   }
  }
+ satelliteStation()
 }
 function canal(){
  section('West · canal')
- const axis=[[-1130,-395],[-788,-370],[-640,-357],[-486,-336],[-358,-318],[-223,-301],[-61,-287],[54,-284],[219,-288],[392,-298],[593,-310],[822,-316],[1160,-339]]
- ribbon(axis,-19.7,19.7,.036,'91a173','lawn')
- ribbon(axis,-11.3,11.3,.089,'687c55','lawn')
- ribbon(axis,-7.9,7.9,.118,'475d4d')
- ribbon(axis,-6.9,6.9,.136,'466f71')
- ribbon(axis,-3.6,5.1,.143,'507979')
+ // True NNE-angled 宏丰渠 running directly alongside 宏丰渠东路!
+ const axis=[[-1130,-385],[-788,-355],[-520,-282],[-310,-268],[-135,-236],[-45,-222],[45,-214],[130,-208],[295,-190],[580,-196],[1160,-215]]
+ ribbon(axis,-18.5,18.5,.036,'8ca06e','lawn')
+ ribbon(axis,-10.8,10.8,.089,'687c55','lawn')
+ ribbon(axis,-7.6,7.6,.118,'475d4d')
+ ribbon(axis,-6.6,6.6,.136,'3f6c72')
+ ribbon(axis,-3.5,4.9,.143,'4b787d')
  for(const s of [-1,1]){
-  ribbon(axis,s*15.3-1.6,s*15.3+1.6,.107,s===1?'c0baac':'aea997','pave')
-  ribbon(axis,s*7.9-.42,s*7.9+.42,.15,'7c8552','lawn')
+  ribbon(axis,s*14.4-1.5,s*14.4+1.5,.107,s===1?'c4beb0':'b4ae9c','pave')
+  ribbon(axis,s*7.6-.42,s*7.6+.42,.15,'7c8552','lawn')
  }
  axis.slice(1).forEach((b,i)=>span(axis[i],b,L=>{
   for(let x=-L*.5+3;x<L*.5-4;x+=2+rand()*4){
-   slab(x,.173,rand()*10-5,1.2+rand()*4,.11+rand()*.38,choose(['71928a','517878','739592','426b6b']))
+   slab(x,.173,rand()*9-4.5,1.2+rand()*4,.11+rand()*.38,choose(['71928a','517878','739592','426b6b']))
   }
   for(const s of [-1,1]){
-   for(let x=-L*.5+3;x<L*.5-2;x+=4.4+rand()*4.7){
-    let h=6+rand()*10,z=s*(9.6+rand()*3.3)
+   for(let x=-L*.5+3;x<L*.5-2;x+=4.8+rand()*4.7){
+    let h=6+rand()*9,z=s*(9.4+rand()*3.0)
     const [u,v]=to(x,z)
-    if(s===1&&Math.abs(u)<520&&v>-319&&rand()<.39)plant(x,z,h,.15)
+    if(Math.abs(u-116)<6)continue
+    if(s===1&&Math.abs(u)<520&&rand()<.38)plant(x,z,h,.15)
     else copse(x,z,h,.15)
    }
   }
  }))
- // A public green path on the eastern bank and the widened planting beds near the bend.
- trail([[-802,-296],[-593,-292],[-508,-290],[-453,-281],[-362,-279],[-249,-274],[-96,-264],[200,-265],[388,-276],[818,-290]],3.3,.061)
+ // Pedestrian landscape footbridge spanning 宏丰渠 West of C2 (step_1612_shot_2).
+ span([115,-188],[117,-228],L=>{
+  box(0,.22,0,L,.38,4.6,'c8c3b8')
+  slab(0,.61,0,L,4.4,'b88b62','pave',3.2)
+  for(const s of [-1,1]){
+   box(0,1.58,s*2.12,L,.06,.07,'7d8386')
+   for(let x=-L/2+.8;x<=L/2-.6;x+=2.2)box(x,.58,s*2.12,.06,1.0,.06,'6c7275')
+  }
+ })
+ // Winding West-bank public greenway trail seen in step_1612_shot_1 & step_1612_shot_2.
+ trail([[-520,-302],[-310,-288],[-135,-256],[-45,-242],[45,-233],[130,-226],[295,-208],[580,-214]],3.4,.065)
 }
 
 function planting(x,z,w,d,a,count,close=false){
@@ -241,25 +299,20 @@ function basketball(x,z,a){
 }
 function westGarden(){
  section('West · recreation')
+ // 人民群众篮球场: Two side-by-side outdoor basketball half-courts on the NW woodland lawn of Zone D (step_1612_shot_3).
  basketball(-170.42,-174.21,1.33)
  basketball(-191.1,-176.2,1.33+Math.PI)
- trail([[-143,-176],[-157,-166],[-162,-159],[-188,-160],[-218,-172],[-246,-205],[-276,-225]],3.38,.052)
+ trail([[-143,-176],[-157,-166],[-162,-159],[-188,-160],[-218,-172],[-246,-202],[-276,-218]],3.38,.052)
  trail([[-184,-161],[-183,-142],[-171,-123],[-163,-107]],3.74,.053)
- trail([[-185,-189],[-195,-199],[-248,-218],[-278,-225],[-305,-233]],2.9,.052)
+ trail([[-185,-189],[-195,-196],[-248,-208],[-278,-218]],2.9,.052)
  for(let i=0;i<3;i++)bench(-165-i*9,-157,.01)
  for(let args of [
-  [-179,-210,59,17,.12,11],[-209,-192,11,23,-.52,5],[-232,-184,32,12,.79,4],
-  [-202,-156,24,8,.32,4],[-162,-145,12,26,-.21,4],[-386,-216,62,15,.08,9],
-  [-450,-193,65,31,.65,14],[-471,-161,21,49,-.2,7],[-469,-220,34,12,-.13,5],
-  [-80,-211,58,19,.18,11],[-12,-199,46,15,-.31,8],[55,-206,66,21,-.26,11],
-  [127,-193,76,18,.17,11],[198,-176,61,21,.21,10],[250,-197,29,49,.47,8]
+  [-179,-194,46,12,.14,9],[-209,-192,11,23,-.52,5],[-232,-184,32,12,.79,4],
+  [-202,-156,24,8,.32,4],[-162,-145,12,26,-.21,4],[-386,-222,58,13,.08,9],
+  [-450,-196,58,26,.65,12],[-471,-161,21,49,-.2,7],
+  [-76,-168,44,15,.16,9],[-4,-166,42,14,-.18,8],[62,-162,48,14,-.12,9],
+  [158,-154,52,13,.14,9],[226,-146,54,14,.16,9]
  ])planting(...args,args[0]>-235&&args[0]<-146)
- trail([[-118,-217],[-80,-192],[-42,-181],[11,-182],[68,-194],[141,-172],[224,-160],[278,-164]],3.32,.058)
- trail([[-82,-191],[-47,-220],[72,-220],[162,-205],[249,-221],[280,-202]],2.26,.06)
- for(let i=0;i<25;i++){
-  const x=-92+14.3*i
-  plant(x,-225+rand()*3,7.4+rand()*5,.02,i%7===0)
- }
 }
 function dGarden(){
  section('D · approach')
@@ -301,13 +354,12 @@ function dGarden(){
 }
 function outerOrchards(){
  section('West · groves')
- trail([[299,-177],[347,-193],[404,-188],[479,-152],[521,-148]],3.7,.075)
- trail([[487,-67],[470,-110],[479,-152],[495,-188],[494,-233]],3.7,.069)
- trail([[312,-66],[353,-104],[410,-108],[470,-110]],3.7,.068)
+ trail([[305,-138],[352,-142],[412,-136],[479,-118],[521,-118]],3.7,.075)
+ trail([[487,-67],[474,-98],[479,-118],[495,-138],[494,-148]],3.7,.069)
+ trail([[312,-66],[353,-94],[410,-98],[474,-98]],3.7,.068)
  for(const spec of [
-  [341,-217,65,16,-.2,10],[399,-212,59,17,.08,11],[503,-209,12,40,.01,4],
-  [332,-148,25,39,.39,9],[392,-161,56,24,.13,11],[447,-142,39,18,.41,9],
-  [454,-207,58,17,-.16,10],[419,-86,64,14,.03,11],[337,-79,22,13,.01,4],
+  [355,-122,52,16,-.1,9],[428,-122,54,16,.08,10],[503,-126,14,34,.01,4],
+  [419,-82,64,14,.03,11],[337,-76,22,13,.01,4],
   [387,0,56,12,.12,9],[488,-31,53,12,.04,10],[496,10,31,21,-.2,8],
   [-626,-217,88,16,.03,10],[-519,308,49,91,-.13,12],[-389,314,58,110,-.13,14],
   [-307,346,47,82,1,13],[-295,454,126,83,1,18],[-427,432,54,84,.1,12],
@@ -318,13 +370,8 @@ function outerOrchards(){
   const z=i*7.5-224
   if(Math.abs(z-52)>11)copse(-521+1.6*rand(),z,6+rand()*4)
  }
- for(let x=-758;x<760;x+=10+rand()*7.3){
-  if(x>-513&&x<301||Math.abs(x-529)<16||Math.abs(x+697)<16||Math.abs(x+542)<10)continue
-  const bend=x<-696?(-x-696)*.151:x>524?(x-524)*.016:0
-  for(const s of [-1,1])copse(x,-245+bend+s*16.2,8.5+rand()*4.1)
- }
- for(let j=0;j<22;j++){
-  const z=-213+j*6.7
+ for(let j=0;j<14;j++){
+  const z=-148+j*6.7
   for(const s of [-1,1])copse(529+s*12.5,z,7+rand()*5)
  }
 }

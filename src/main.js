@@ -49,7 +49,7 @@ const spots=[
  ['两院名牌','pin','sign',[-2.9,1.4,11.24],[0,1.41,4.5],48],
  ['C2 北庭','garden','c2',[79,12.3,-65],[120,8,-92],58],
  ['C3 内街','door','c3',[174,4,-55],[145,10,-62],59],
- ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-331.19, 8.2, -79.11], 57,'D 区 · 北纬社区','展厅'],
+ ["D5 玻璃中庭", "door", "d5", [-359.52, 1.72, -59.89], [-336.0, 1.8, -76.0], 64,'D 区 · 北纬社区下沉中庭','展厅 下沉广场'],
  ["D3 楼前广场", "gate", "d3", [-288.37, 1.72, -145.08], [-282.21, 7.6, -169.67], 61],
  ["D2 玻璃连廊", "bridge", "dglass", [-251.52, 1.72, -79.81], [-253.79, 2.14, -104.2], 68],
  ['D 区连廊','bridge','dwalk',[-228.28,11.02,-149.08],[-273.24,11.7,-170.4],52],
@@ -69,11 +69,11 @@ const spots=[
 ]
 const ids=names=>names.split(' ').map(id=>spots.findIndex(spot=>spot[2]===id)).filter(i=>i>=0)
 const groups=[
- ids('park dwalk skywalk mallwalk stores entry d5 c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
- ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east circle c7 lecture studio c8 avenue field sign c1 c2 c3'),
- ids('d5 dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
+ ids('park dwalk skywalk mallwalk stores entry d5 datrium c2 d3 joy flags bridge square court courtplan shops northplan tea lift ride'),
+ ids('entry c52 tea lift teaplan liftfront teacorner teastairs backstair tearoom grand ride landing courtplan courtsteps vista northplan pingpong bars terrace skywalk threshold mallwalk aerial flags square bridge court shops c5 galbot galbot9 east eastpark circle c7 lecture studio c8 avenue field westpark sign c1 c2 c3'),
+ ids('d5 datrium dcourt dwalk dair d1 d2 dglass d3 d4 d6 d7 d8 d9'),
  ids('stores mallwalk fork joy bikes southeast lawn ne sw red annex joyair'),
- ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan terrace pool gym salon binghun')
+ ids('court courtplan courtsteps vista bridge dining library police harbor tims shops northplan terrace pool gym salon binghun datrium dcourt')
 ]
 let group=1
 function tabs(g,move=false){

@@ -1,6 +1,7 @@
 import {teaLevel} from './teaDeck.js'
 import {northVoid,inLowerShop} from './lowerNorth.js'
 import {floorY,inBasement,openToSky} from './courtPlan.js'
+import {inDSunken,dSunkenFloor} from './dzone.js'
 import {paths,obstacles} from './geometry.js'
 
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
@@ -35,6 +36,7 @@ export function ground(x,z,feet=100){
  if(inBasement(x,z)){
   if(feet<-.6||openToSky(x,z))floor=floorY
  }else if(inNorthCourt(x,z))floor=-4.65
+ else if(inDSunken(x,z))floor=dSunkenFloor
  if(feet>=8.72&&teaLevel(x,z))floor=9.305
  for(const p of paths){
   let [a,b]=local(p,x,z)
